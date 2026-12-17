@@ -11,6 +11,7 @@ from app.models.user import User
 from app.models.report import Report, ReportImage
 from app.schemas.report import ReportImageOut, ReportImageListOut
 from app.services import report_service
+from app.utils.file_utils import sanitize_filename
 from app.utils.seaweedfs_utils import get_file_bytes
 
 import json
@@ -20,6 +21,38 @@ from sqlalchemy import delete
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/reports", tags=["Report Images"])
+
+_SAFE_IMAGE_MEDIA_TYPES = {
+    "png": "image/png",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "webp": "image/webp",
+    "gif": "image/gif",
+    "bmp": "image/bmp",
+    "tiff": "image/tiff",
+}
+
+
+def _build_image_response(img: ReportImage, data: bytes) -> Response:
+    fmt = (img.format or "png").strip().lower()
+    raw_tag = img.tag.replace("[", "").replace("]", "").strip() or img.sha256[:12]
+    safe_base = sanitize_filename(raw_tag, fallback="image")
+    safe_ext = fmt if fmt in _SAFE_IMAGE_MEDIA_TYPES else "bin"
+    filename = f"{safe_base}.{safe_ext}"
+    media_type = _SAFE_IMAGE_MEDIA_TYPES.get(fmt)
+    if media_type:
+        disposition = f'inline; filename="{filename}"'
+    else:
+        media_type = "application/octet-stream"
+        disposition = f'attachment; filename="{filename}"'
+    return Response(
+        content=data,
+        media_type=media_type,
+        headers={
+            "Content-Disposition": disposition,
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 async def sync_report_images_from_dict(db: AsyncSession, report_id: uuid.UUID, manifest: dict) -> bool:
@@ -200,26 +233,13 @@ async def download_report_image(
 
     try:
         data = get_file_bytes(img.seaweed_path)
-    except Exception as e:
+    except Exception:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Image file could not be retrieved from SeaweedFS: {str(e)}",
+            detail="Image file could not be retrieved from storage",
         )
 
-    clean_tag = img.tag.replace("[", "").replace("]", "").strip() or img.sha256[:12]
-    filename = f"{clean_tag}.{img.format}"
-
-    media_type = f"image/{img.format}"
-    if img.format.lower() in ("jpg", "jpeg"):
-        media_type = "image/jpeg"
-    elif img.format.lower() == "png":
-        media_type = "image/png"
-
-    return Response(
-        content=data,
-        media_type=media_type,
-        headers={"Content-Disposition": f'inline; filename="{filename}"'},
-    )
+    return _build_image_response(img, data)
 
 
 @router.get("/{report_id}/images/by-tag/{tag:path}", response_model=ReportImageOut)
@@ -280,26 +300,13 @@ async def download_report_image_by_tag(
 
     try:
         data = get_file_bytes(img.seaweed_path)
-    except Exception as e:
+    except Exception:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Image file could not be retrieved from SeaweedFS: {str(e)}",
+            detail="Image file could not be retrieved from storage",
         )
 
-    clean_tag = img.tag.replace("[", "").replace("]", "").strip() or img.sha256[:12]
-    filename = f"{clean_tag}.{img.format}"
-
-    media_type = f"image/{img.format}"
-    if img.format.lower() in ("jpg", "jpeg"):
-        media_type = "image/jpeg"
-    elif img.format.lower() == "png":
-        media_type = "image/png"
-
-    return Response(
-        content=data,
-        media_type=media_type,
-        headers={"Content-Disposition": f'inline; filename="{filename}"'},
-    )
+    return _build_image_response(img, data)
 
 
 @router.get("/{report_id}/images-manifest")

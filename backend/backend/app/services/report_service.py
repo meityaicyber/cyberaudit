@@ -14,6 +14,8 @@ from app.utils.file_utils import (
     compute_sha256,
     generate_object_name,
     extract_metadata,
+    sanitize_filename,
+    escape_like_pattern,
     _sanitize_for_json,
     MIME_TYPE_MAP,
 )
@@ -40,6 +42,8 @@ async def upload_report(
     6. Create DB records
     7. Create audit log
     """
+    filename = sanitize_filename(filename, fallback="report")
+
     # 1. Validate extension
     ext_valid, extension = validate_extension(filename)
     if not ext_valid:
@@ -71,6 +75,52 @@ async def upload_report(
             f"File content type '{detected_mime}' does not match extension '{extension}'"
         )
 
+    # 2.2 Malware Scan BEFORE invoking external converters (LibreOffice)
+    raw_sha256 = compute_sha256(file_bytes)
+    try:
+        is_clean, scan_message = await scan_file_bytes(file_bytes)
+    except Exception as e:
+        await _create_audit_log(
+            db, user_id, None, "FILE_UPLOAD", "FAILED",
+            {"reason": f"Malware scan failed: {str(e)}", "filename": filename}
+        )
+        await db.commit()
+        raise ValueError(f"Malware scan failed: {str(e)}")
+
+    if not is_clean:
+        report = Report(
+            uploaded_by=user_id,
+            original_filename=filename,
+            stored_filename="MALWARE_REJECTED",
+            file_extension=extension,
+            mime_type=detected_mime,
+            file_size=len(file_bytes),
+            sha256_hash=raw_sha256,
+            page_count=None,
+            upload_status=UploadStatus.REJECTED,
+            batch_id=batch_id,
+        )
+        db.add(report)
+        await db.flush()
+
+        validation = FileValidation(
+            report_id=report.report_id,
+            file_type_valid=True,
+            malware_scan_status="FAILED",
+            duplicate_status="UNIQUE",
+            validation_status="FAILED",
+            validation_notes=scan_message,
+        )
+        db.add(validation)
+        await db.flush()
+
+        await _create_audit_log(
+            db, user_id, report.report_id, "FILE_UPLOAD", "FAILED",
+            {"reason": scan_message, "filename": filename}
+        )
+        await db.commit()
+        raise ValueError(scan_message)
+
     # 2.5 Convert to PDF immediately (system only sees PDF from here on)
     from app.utils.pdf_converter import convert_to_pdf
     import os
@@ -99,51 +149,6 @@ async def upload_report(
             {"reason": "Duplicate file detected", "sha256": sha256_hash, "filename": filename}
         )
         raise ValueError("A file with the same content (SHA256 hash) already exists")
-
-    # 3.5 Malware Scan
-    try:
-        is_clean, scan_message = await scan_file_bytes(file_bytes)
-    except Exception as e:
-        await _create_audit_log(
-            db, user_id, None, "FILE_UPLOAD", "FAILED",
-            {"reason": f"Malware scan failed: {str(e)}", "filename": filename}
-        )
-        await db.commit()
-        raise ValueError(f"Malware scan failed: {str(e)}")
-
-    if not is_clean:
-        report = Report(
-            uploaded_by=user_id,
-            original_filename=filename,
-            stored_filename="MALWARE_REJECTED",
-            file_extension=extension,
-            mime_type=detected_mime,
-            file_size=len(file_bytes),
-            sha256_hash=sha256_hash,
-            page_count=None,
-            upload_status=UploadStatus.REJECTED,
-            batch_id=batch_id,
-        )
-        db.add(report)
-        await db.flush()
-
-        validation = FileValidation(
-            report_id=report.report_id,
-            file_type_valid=True,
-            malware_scan_status="FAILED",
-            duplicate_status="UNIQUE",
-            validation_status="FAILED",
-            validation_notes=scan_message,
-        )
-        db.add(validation)
-        await db.flush()
-
-        await _create_audit_log(
-            db, user_id, report.report_id, "FILE_UPLOAD", "FAILED",
-            {"reason": scan_message, "filename": filename}
-        )
-        await db.commit()
-        raise ValueError(scan_message)
 
     # 3.7 SimHash Partial Duplicate Check
     simhash_val = calculate_simhash(file_bytes, extension)
@@ -318,19 +323,21 @@ async def get_reports(
         selectinload(Report.report_data).load_only(ReportsData.report_id),
     )
 
-    if search:
+    if search and search.strip():
+        escaped = escape_like_pattern(search.strip()[:200])
         search_filter = or_(
-            Report.original_filename.ilike(f"%{search}%"),
-            Report.sha256_hash.ilike(f"%{search}%"),
+            Report.original_filename.ilike(f"%{escaped}%", escape="\\"),
+            Report.sha256_hash.ilike(f"%{escaped}%", escape="\\"),
         )
         query = query.where(search_filter)
 
     # Count total
     count_query = select(func.count(Report.report_id))
-    if search:
+    if search and search.strip():
+        escaped = escape_like_pattern(search.strip()[:200])
         search_filter = or_(
-            Report.original_filename.ilike(f"%{search}%"),
-            Report.sha256_hash.ilike(f"%{search}%"),
+            Report.original_filename.ilike(f"%{escaped}%", escape="\\"),
+            Report.sha256_hash.ilike(f"%{escaped}%", escape="\\"),
         )
         count_query = count_query.where(search_filter)
     count_result = await db.execute(count_query)

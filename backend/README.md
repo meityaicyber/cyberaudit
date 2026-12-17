@@ -21,11 +21,18 @@ A production-ready full-stack application for managing cybersecurity audit repor
 ### 1. Clone and Configure
 
 ```bash
-# Copy environment template
+# Copy environment template and populate all required secrets
 cp .env.example .env
-
-# (Optional) Edit .env to set secure passwords
 ```
+
+Generate strong secrets for `.env` (never use placeholders in production):
+- `DB_PASSWORD`: strong PostgreSQL password (`openssl rand -base64 24`)
+- `SECRET_KEY`: 256-bit JWT signing secret (`openssl rand -hex 32`)
+- `FILE_ENCRYPTION_KEY`: Fernet encryption key (`python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`)
+- `AI_PIPELINE_API_KEY`: internal service-to-service API key (`openssl rand -hex 32`)
+- `SERVICES_DASHBOARD_TOKEN`: optional token if running `backend/services/server.js`
+
+For local HTTPS via Nginx, generate self-signed development certificates in `frontend/certs/` (`cert.pem` and `key.pem` are git-ignored; see [setup_cert.md](setup_cert.md)).
 
 ### 2. Start the Application
 
@@ -51,10 +58,37 @@ This will:
 
 ### 4. Login
 
-```
-Username: admin
-Password: Admin@123
-```
+If bootstrapping a fresh database, set `SEED_DEFAULT_ADMIN=true` and a strong `DEFAULT_ADMIN_PASSWORD` in `.env` for the first run, then disable `SEED_DEFAULT_ADMIN=false` and rotate credentials immediately.
+
+## Security & SSDLC Controls
+
+### Required Environment Variables
+| Variable | Purpose | Production Requirement |
+|---|---|---|
+| `ENVIRONMENT` | Runtime mode (`production` / `development`) | Set to `production` |
+| `DEBUG` | Debug mode toggle | Must be `false` |
+| `ENABLE_API_DOCS` | Expose Swagger/OpenAPI docs | `false` in production |
+| `DB_PASSWORD` | PostgreSQL password | Strong random secret |
+| `SECRET_KEY` | JWT HS256 signing key | >= 32 chars random hex |
+| `FILE_ENCRYPTION_KEY` | Fernet key for stored report encryption | Unique Fernet key |
+| `AI_PIPELINE_API_KEY` | Shared key between `backend` and `ai-pipeline` | >= 24 chars random hex |
+| `CLAMAV_REQUIRED` | Fail closed when ClamAV is unreachable | `true` |
+| `LOCAL_IMPORT_ALLOWED_DIRS` | Permitted server directories for local import | Explicit safe mount (e.g. `/home/aicloud`) |
+| `CORS_ORIGINS` | Allowed browser origins | Explicit origin list |
+| `SERVICES_DASHBOARD_TOKEN` | Auth token for Node `services/server.js` | Random hex token |
+
+### Security Assumptions
+- TLS termination in production must use valid CA-signed certificates mounted to `/etc/nginx/certs`.
+- Internal services (`postgres`, `seaweedfs-*`, `clamav`, `ai-pipeline`, `vllm`, `adminer`) are bound to `127.0.0.1` and not exposed on external interfaces.
+- `ai-pipeline` is an internal microservice authenticated via `X-API-Key` and restricted CORS.
+
+### SSDLC Hardening Changelog (by Module)
+- **Infrastructure & Nginx (`docker-compose.yml`, `nginx.conf`, Dockerfiles)**: Removed fallback secrets; bound internal ports to `127.0.0.1`; gated `adminer` behind `tools` profile; switched Python images to non-root `appuser`; added Nginx security headers (CSP, HSTS, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `server_tokens off`), strong TLS ciphers, and bounded upload size (`2048m`).
+- **Node Service Dashboard (`services/server.js`, `views/*.ejs`)**: Eliminated OS command injection by replacing `exec` with `execFile` + strict container name regex and live allowlist; added fail-closed token auth (`SERVICES_DASHBOARD_TOKEN`), localhost binding, CSP nonces, log secret redaction, and sanitized error responses.
+- **FastAPI Auth, Config & RBAC (`app/config.py`, `main.py`, `dependencies.py`, `auth_service.py`, `users.py`, `audit_service.py`)**: Enforced fail-closed startup secret checks in production; disabled `/docs` by default; tightened CORS; added login sliding-window rate limiting/lockout; added `sid`/`iat`/`jti`/`iss` JWT claims and session revocation checks; enforced Argon2id, password complexity, role validation, self-demotion guards, LIKE wildcard escaping, and audit detail redaction.
+- **FastAPI Ingestion, Storage & Analytics (`reports.py`, `report_images.py`, `batches.py`, `pipeline.py`, `zip_service.py`, `report_service.py`, `batch_service.py`, `seaweedfs_utils.py`, `file_utils.py`, `analytics_service.py`)**: Restricted local folder/file imports to `LOCAL_IMPORT_ALLOWED_DIRS` without symlinks; enforced `ADMIN`/`AUDITOR` RBAC and owner checks on mutating batch/pipeline routes; moved ClamAV scan ahead of LibreOffice conversion; added ZIP bomb limits (entry count, streaming size, compression ratio, symlink check); sanitized filenames & image `Content-Disposition`/MIME types; parameterized SQL time-window filters.
+- **AI Pipeline (`backend/ai_pipeline/main.py`)**: Added `X-API-Key` auth, restricted CORS, `report_id` regex validation, upload size/extension checks, and sanitized SSE error events.
+- **Frontend (`backend/frontend/src/`)**: Added safe JSON parsing in `AuthContext`, production error masking in `GlobalErrorBoundary`, prototype-pollution key filtering and spreadsheet formula-injection sanitization in `UploadReportPage`.
 
 ## Features
 

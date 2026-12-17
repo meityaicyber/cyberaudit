@@ -10,6 +10,7 @@ Endpoints for managing server-side batch report processing:
 
 import asyncio
 import json
+import logging
 import uuid
 from typing import Optional, List
 
@@ -17,8 +18,9 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query, UploadFile
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_roles
 from app.models.user import User
 from app.schemas.batch import (
     BatchCreateServerPathRequest,
@@ -28,14 +30,25 @@ from app.schemas.batch import (
     BatchItemOut,
 )
 from app.services import batch_service, audit_service
+from app.utils.file_utils import sanitize_filename
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/batches", tags=["Batches"])
+
+
+def _ensure_batch_owner_or_admin(batch, current_user: User) -> None:
+    is_admin = any(r.role and r.role.role_name == "ADMIN" for r in (current_user.roles or []))
+    if not is_admin and batch.created_by != current_user.user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized to modify this batch",
+        )
 
 
 @router.post("", response_model=BatchJobOut, status_code=status.HTTP_201_CREATED)
 async def create_batch_from_server_path(
     req: BatchCreateServerPathRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("ADMIN", "AUDITOR")),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -82,10 +95,11 @@ async def create_batch_from_server_path(
         )
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
-    except Exception as e:
+    except Exception:
+        logger.exception("Failed to create server-path batch")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to create batch: {str(e)}",
+            detail="Failed to create batch",
         )
 
 
@@ -97,7 +111,7 @@ async def create_batch_from_upload(
     concurrency: int = Form(4),
     password_map: Optional[str] = Form(None),
     bulk_passwords: Optional[str] = Form(None),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("ADMIN", "AUDITOR")),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -118,10 +132,24 @@ async def create_batch_from_upload(
         except Exception:
             pass
 
+    max_single_bytes = settings.MAX_FILE_SIZE_MB * 1024 * 1024
+    max_total_bytes = settings.MAX_ZIP_EXTRACTED_MB * 1024 * 1024
+    total_bytes = 0
     file_tuples = []
     for f in files:
         contents = await f.read()
-        file_tuples.append((f.filename, contents))
+        if len(contents) > max_single_bytes:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail=f"File '{sanitize_filename(f.filename)}' exceeds maximum allowed size of {settings.MAX_FILE_SIZE_MB}MB",
+            )
+        total_bytes += len(contents)
+        if total_bytes > max_total_bytes:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail=f"Total batch upload exceeds maximum allowed size of {settings.MAX_ZIP_EXTRACTED_MB}MB",
+            )
+        file_tuples.append((sanitize_filename(f.filename), contents))
 
     try:
         batch = await batch_service.create_upload_batch(
@@ -163,10 +191,11 @@ async def create_batch_from_upload(
         )
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
-    except Exception as e:
+    except Exception:
+        logger.exception("Failed to create upload batch")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to create batch: {str(e)}",
+            detail="Failed to create batch",
         )
 
 
@@ -178,7 +207,7 @@ async def create_batch_from_zip_upload(
     concurrency: int = Form(4),
     password_map: Optional[str] = Form(None),
     bulk_passwords: Optional[str] = Form(None),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("ADMIN", "AUDITOR")),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -206,6 +235,12 @@ async def create_batch_from_zip_upload(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Uploaded ZIP file is empty",
+        )
+    max_zip_bytes = settings.MAX_FILE_SIZE_MB * 1024 * 1024
+    if len(zip_bytes) > max_zip_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"ZIP archive exceeds maximum allowed size of {settings.MAX_FILE_SIZE_MB}MB",
         )
 
     try:
@@ -241,10 +276,11 @@ async def create_batch_from_zip_upload(
         )
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
-    except Exception as e:
+    except Exception:
+        logger.exception("Failed to process ZIP batch")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to process ZIP batch: {str(e)}",
+            detail="Failed to process ZIP batch",
         )
 
 
@@ -433,13 +469,14 @@ async def stream_batch_progress(
 @router.post("/{batch_id}/pause")
 async def pause_batch(
     batch_id: uuid.UUID,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("ADMIN", "AUDITOR")),
     db: AsyncSession = Depends(get_db),
 ):
     """Pause an active batch."""
     batch = await batch_service.get_batch_by_id(db, batch_id, load_items=False)
     if not batch:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Batch not found")
+    _ensure_batch_owner_or_admin(batch, current_user)
     await batch_service.pause_batch(batch_id)
     return {"message": "Batch paused successfully"}
 
@@ -447,13 +484,14 @@ async def pause_batch(
 @router.post("/{batch_id}/resume")
 async def resume_batch(
     batch_id: uuid.UUID,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("ADMIN", "AUDITOR")),
     db: AsyncSession = Depends(get_db),
 ):
     """Resume a paused batch. A cancelled batch cannot be resumed."""
     batch = await batch_service.get_batch_by_id(db, batch_id, load_items=False)
     if not batch:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Batch not found")
+    _ensure_batch_owner_or_admin(batch, current_user)
     if batch.status == batch_service.BatchStatus.CANCELLED:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -474,13 +512,14 @@ async def resume_batch(
 @router.post("/{batch_id}/cancel")
 async def cancel_batch(
     batch_id: uuid.UUID,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("ADMIN", "AUDITOR")),
     db: AsyncSession = Depends(get_db),
 ):
     """Cancel a batch, stopping processing and deleting all queued unprocessed files and records."""
     batch = await batch_service.get_batch_by_id(db, batch_id, load_items=False)
     if not batch:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Batch not found")
+    _ensure_batch_owner_or_admin(batch, current_user)
     await batch_service.cancel_batch(batch_id)
     await audit_service.create_audit_log(
         db,
@@ -496,13 +535,14 @@ async def cancel_batch(
 @router.post("/{batch_id}/retry-failed")
 async def retry_failed_items(
     batch_id: uuid.UUID,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("ADMIN", "AUDITOR")),
     db: AsyncSession = Depends(get_db),
 ):
     """Retry all items in a batch that previously failed."""
     batch = await batch_service.get_batch_by_id(db, batch_id, load_items=False)
     if not batch:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Batch not found")
+    _ensure_batch_owner_or_admin(batch, current_user)
     if batch.status == batch_service.BatchStatus.CANCELLED:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -520,7 +560,7 @@ async def retry_failed_items(
 @router.delete("/{batch_id}")
 async def delete_batch(
     batch_id: uuid.UUID,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("ADMIN", "AUDITOR")),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -531,9 +571,7 @@ async def delete_batch(
     if not batch:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Batch not found")
 
-    is_admin = any(r.role.role_name == "ADMIN" for r in current_user.roles)
-    if not is_admin and batch.created_by != current_user.user_id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to delete this batch")
+    _ensure_batch_owner_or_admin(batch, current_user)
 
     try:
         await batch_service.delete_batch(db, batch_id)
@@ -548,5 +586,6 @@ async def delete_batch(
         return {"message": "Batch deleted successfully"}
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Failed to delete batch: {str(e)}")
+    except Exception:
+        logger.exception("Failed to delete batch %s", batch_id)
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to delete batch")

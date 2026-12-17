@@ -1,10 +1,15 @@
 from cryptography.fernet import Fernet
 from app.config import settings
 
+_PLACEHOLDER_FERNET_KEY = "REDACTED_HISTORICAL_TOKEN"
+
+
 def get_fernet() -> Fernet:
     """Returns a Fernet instance using the configured encryption key."""
-    # Ensure the key is bytes
-    key = settings.FILE_ENCRYPTION_KEY.encode('utf-8')
+    raw_key = (settings.FILE_ENCRYPTION_KEY or "").strip()
+    if not raw_key or raw_key == _PLACEHOLDER_FERNET_KEY:
+        raise ValueError("FILE_ENCRYPTION_KEY is not configured or uses an insecure placeholder.")
+    key = raw_key.encode("utf-8")
     return Fernet(key)
 
 def encrypt_file(data: bytes) -> bytes:

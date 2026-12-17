@@ -30,7 +30,9 @@ function GlobalErrorBoundary({ error, resetErrorBoundary }) {
           Oops! Something went wrong.
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
-          {error?.message || 'An unexpected error occurred in the application.'}
+          {import.meta.env.DEV && error?.message
+            ? error.message
+            : 'An unexpected error occurred in the application.'}
         </Typography>
         <Button
           variant="contained"

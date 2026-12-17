@@ -25,19 +25,38 @@ class UnsafeArchiveError(Exception):
 
 
 def iter_members(path: str) -> Iterator[Tuple[str, bytes]]:
-    """Yield (name, bytes) for each member, enforcing zip-bomb limits."""
+    """Yield (name, bytes) for each member, enforcing zip-bomb limits on actual streamed bytes."""
     with zipfile.ZipFile(path) as z:
         infos = z.infolist()
         if len(infos) > MAX_MEMBERS:
             raise UnsafeArchiveError(f"{len(infos)} archive members (limit {MAX_MEMBERS})")
-        total = sum(i.file_size for i in infos)
-        if total > MAX_TOTAL_UNCOMPRESSED:
-            raise UnsafeArchiveError(f"{total} bytes uncompressed (limit {MAX_TOTAL_UNCOMPRESSED})")
+        declared_total = sum(i.file_size for i in infos)
+        if declared_total > MAX_TOTAL_UNCOMPRESSED:
+            raise UnsafeArchiveError(f"{declared_total} bytes uncompressed (limit {MAX_TOTAL_UNCOMPRESSED})")
+        actual_total = 0
         for info in infos:
+            mode = (info.external_attr >> 16) & 0o170000
+            if mode == 0o120000:
+                raise UnsafeArchiveError(f"Symlink member not permitted in OOXML container: {info.filename}")
             if info.file_size > 10 * 1024 * 1024 and info.compress_size and \
                     info.file_size / info.compress_size > MAX_RATIO:
                 raise UnsafeArchiveError(f"{info.filename} decompresses {info.file_size // info.compress_size}x")
-            yield info.filename, z.read(info)
+            chunks = []
+            member_len = 0
+            with z.open(info, "r") as zmember:
+                while True:
+                    chunk = zmember.read(65536)
+                    if not chunk:
+                        break
+                    member_len += len(chunk)
+                    actual_total += len(chunk)
+                    if actual_total > MAX_TOTAL_UNCOMPRESSED:
+                        raise UnsafeArchiveError(f"Decompressed archive exceeds limit ({MAX_TOTAL_UNCOMPRESSED} bytes)")
+                    if member_len > 10 * 1024 * 1024 and info.compress_size and \
+                            (member_len / info.compress_size) > MAX_RATIO:
+                        raise UnsafeArchiveError(f"{info.filename} exceeded compression ratio limit ({MAX_RATIO}x)")
+                    chunks.append(chunk)
+            yield info.filename, b"".join(chunks)
 
 
 def _external_targets(rels_xml: str) -> List[str]:

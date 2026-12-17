@@ -41,6 +41,8 @@ def load_manifest(path: Path = MANIFEST_PATH) -> Dict:
 
 
 def _api(url: str) -> object:
+    if not url.startswith("https://huggingface.co/"):
+        raise ValueError(f"Refusing non-HuggingFace URL: {url}")
     req = urllib.request.Request(url, headers={"User-Agent": "report-to-json"})
     token = os.environ.get("HF_TOKEN")
     if token:
@@ -116,10 +118,13 @@ def _file_digest(path: Path, algorithm: str, prefix: bytes = b"") -> str:
 def verify(key: str, folder: Optional[Path] = None, manifest: Optional[Dict] = None) -> List[str]:
     """Problems found in a local copy of a model (empty list = the copy is complete and intact)."""
     model = (manifest or load_manifest())["models"][key]
-    folder = folder or (config.models_dir() / model["local_folder"])
+    folder = (folder or (config.models_dir() / model["local_folder"])).resolve()
     problems = []
     for entry in model["files"]:
-        path = folder / entry["path"]
+        path = (folder / entry["path"]).resolve()
+        if not path.is_relative_to(folder):
+            problems.append(f"invalid path outside model folder: {entry['path']}")
+            continue
         if not path.is_file():
             problems.append(f"missing: {entry['path']}")
             continue

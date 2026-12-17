@@ -74,7 +74,17 @@ Update the `vllm` service in your `docker-compose.yml` to point to the new Nemot
 
 ## 4. Setting up Local SSL Certificates (Localhost HTTPS)
 
-Some frontend features might require a secure context (HTTPS) to function properly even when testing locally. We can use Caddy to automatically generate a self-signed local certificate for `localhost`.
+To generate a self-signed development certificate directly into `backend/frontend/certs/` (ignored by git):
+
+```bash
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  -keyout frontend/certs/key.pem \
+  -out frontend/certs/cert.pem \
+  -subj "/CN=localhost" \
+  -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+```
+
+Alternatively, some frontend features might require a secure context (HTTPS) to function properly even when testing locally. We can use Caddy to automatically generate a self-signed local certificate for `localhost`.
 
 Create a new file named `Caddyfile` in your `backend/` directory:
 

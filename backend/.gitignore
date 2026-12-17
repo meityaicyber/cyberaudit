@@ -4,6 +4,8 @@
 venv/
 env/
 ENV/
+frontend/certs/*.pem
+frontend/certs/*.key
 
 # Python
 __pycache__/

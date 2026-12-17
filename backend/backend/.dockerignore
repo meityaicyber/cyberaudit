@@ -14,6 +14,9 @@ ENV
 .git
 .gitignore
 .dockerignore
+.env
+.env.*
+!.env.example
 tests
 *.sqlite3
 storage

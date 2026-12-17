@@ -53,13 +53,15 @@ def apply_orm_filters(query, agency_id: Optional[UUID] = None, report_id: Option
 
 
 def apply_raw_filters(where_clauses, params, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None):
+    from datetime import timedelta
     if time_range and time_range != 'ALL':
         days = 0
         if time_range == '30_DAYS': days = 30
         elif time_range == '6_MONTHS': days = 180
         elif time_range == '1_YEAR': days = 365
         if days > 0:
-            where_clauses.append(f"v.created_at >= (CURRENT_TIMESTAMP - INTERVAL '{days} days')")
+            where_clauses.append("v.created_at >= :min_created_at")
+            params["min_created_at"] = datetime.now(timezone.utc) - timedelta(days=days)
 
     if severities:
         mapped_sev = []

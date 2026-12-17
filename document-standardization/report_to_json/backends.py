@@ -61,9 +61,15 @@ def _png_data_url(image: Image.Image) -> str:
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise BackendError(f"Refusing HTTP redirect ({code}) from model endpoint {req.full_url}")
+
+
 def _build_opener() -> urllib.request.OpenerDirector:
     # An empty ProxyHandler: HTTP(S)_PROXY in the environment must not route model traffic elsewhere.
-    return urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    # Disallow redirects so a compromised local server cannot bounce requests elsewhere.
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirectHandler())
 
 
 _OPENER = _build_opener()
@@ -74,8 +80,13 @@ def _open(req: urllib.request.Request, timeout: float):
 
 
 def require_local(base_url: str) -> None:
-    """Raise BackendError unless every address ``base_url``'s host resolves to is local or private."""
-    host = urllib.parse.urlsplit(base_url).hostname
+    """Raise BackendError unless ``base_url`` uses http(s) and resolves only to local/private IPs."""
+    parsed = urllib.parse.urlsplit(base_url)
+    if parsed.scheme not in ("http", "https"):
+        raise BackendError(f"Refusing model endpoint {base_url!r}: scheme must be http or https")
+    if parsed.username or parsed.password:
+        raise BackendError(f"Refusing model endpoint {base_url!r}: credentials in URL are not allowed")
+    host = parsed.hostname
     if not host:
         raise BackendError(f"Model endpoint {base_url!r} has no host")
     try:

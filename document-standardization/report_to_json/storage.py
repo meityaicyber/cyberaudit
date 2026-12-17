@@ -15,9 +15,36 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Protocol
+
+_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+_SAFE_ID_RE = re.compile(r"^[A-Za-z0-9_.-]{1,128}$")
+_SAFE_EXT_RE = re.compile(r"^[a-z0-9]{1,10}$")
+_SAFE_REPORT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+
+
+def _validate_sha256(sha256: str) -> str:
+    cleaned = (sha256 or "").strip().lower()
+    if not _SHA256_RE.match(cleaned):
+        raise ValueError("Invalid SHA-256 digest")
+    return cleaned
+
+
+def _validate_doc_id(document_id: str) -> str:
+    cleaned = (document_id or "").strip()
+    if not _SAFE_ID_RE.match(cleaned) or ".." in cleaned or cleaned in (".", ".."):
+        raise ValueError("Invalid document_id")
+    return cleaned
+
+
+def _validate_ext(ext: str) -> str:
+    cleaned = (ext or "").lower().lstrip(".") or "bin"
+    if not _SAFE_EXT_RE.match(cleaned):
+        return "bin"
+    return cleaned
 
 
 @dataclass
@@ -48,14 +75,24 @@ class LocalDeepStorage:
     """``<root>/objects/ab/cd/<sha256>.<ext>`` plus ``<root>/manifests/<document_id>.json``."""
 
     def __init__(self, root: Path):
-        self.root = Path(root)
+        self.root = Path(root).resolve()
 
     def _object_path(self, sha256: str, ext: str) -> Path:
-        return self.root / "objects" / sha256[:2] / sha256[2:4] / f"{sha256}.{ext}"
+        digest = _validate_sha256(sha256)
+        safe_ext = _validate_ext(ext)
+        return self.root / "objects" / digest[:2] / digest[2:4] / f"{digest}.{safe_ext}"
+
+    def _manifest_path(self, document_id: str) -> Path:
+        safe_id = _validate_doc_id(document_id)
+        manifests_root = (self.root / "manifests").resolve()
+        candidate = (manifests_root / f"{safe_id}.json").resolve()
+        if not candidate.is_relative_to(manifests_root):
+            raise ValueError("Invalid document_id path")
+        return candidate
 
     def put(self, data: bytes, ext: str) -> tuple[str, str]:
         sha256 = hashlib.sha256(data).hexdigest()
-        path = self._object_path(sha256, ext.lower().lstrip(".") or "bin")
+        path = self._object_path(sha256, ext)
         if not path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)
             tmp = path.with_suffix(path.suffix + ".tmp")
@@ -64,19 +101,21 @@ class LocalDeepStorage:
         return sha256, path.resolve().as_uri()
 
     def get(self, sha256: str) -> bytes:
-        matches = list((self.root / "objects" / sha256[:2] / sha256[2:4]).glob(f"{sha256}.*"))
+        digest = _validate_sha256(sha256)
+        obj_dir = self.root / "objects" / digest[:2] / digest[2:4]
+        matches = list(obj_dir.glob(f"{digest}.*")) if obj_dir.is_dir() else []
         if not matches:
             raise KeyError(sha256)
         return matches[0].read_bytes()
 
     def write_manifest(self, document_id: str, manifest: dict) -> str:
-        path = self.root / "manifests" / f"{document_id}.json"
+        path = self._manifest_path(document_id)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
         return str(path)
 
     def read_manifest(self, document_id: str) -> dict:
-        return json.loads((self.root / "manifests" / f"{document_id}.json").read_text(encoding="utf-8"))
+        return json.loads(self._manifest_path(document_id).read_text(encoding="utf-8"))
 
 
 class SeaweedFSDeepStorage:
@@ -94,58 +133,61 @@ class SeaweedFSDeepStorage:
 
     def __init__(self, filer_url: str, report_id: str):
         self.filer_url = filer_url.rstrip("/")
-        self.report_id = str(report_id)
+        rid = str(report_id).strip()
+        if not _SAFE_REPORT_ID_RE.match(rid):
+            raise ValueError("Invalid report_id for SeaweedFSDeepStorage")
+        self.report_id = rid
         self._seen: Dict[str, str] = {}  # sha256 -> seaweed_path (dedup within a run)
 
     def _upload(self, path: str, data: bytes, filename: str) -> None:
         import httpx
         url = f"{self.filer_url}/{path}"
-        resp = httpx.post(url, files={"file": (filename, data)}, timeout=60.0)
-        resp.raise_for_status()
+        with httpx.Client(trust_env=False, timeout=60.0) as client:
+            resp = client.post(url, files={"file": (filename, data)})
+            resp.raise_for_status()
 
     def put(self, data: bytes, ext: str) -> tuple[str, str]:
         """Store image bytes; return (sha256, seaweed_path). Idempotent."""
         sha256 = hashlib.sha256(data).hexdigest()
-        ext = ext.lower().lstrip(".") or "bin"
+        safe_ext = _validate_ext(ext)
         if sha256 in self._seen:
             return sha256, self._seen[sha256]
-        path = f"images/{self.report_id}/figures/{sha256}.{ext}"
-        self._upload(path, data, f"{sha256}.{ext}")
+        path = f"images/{self.report_id}/figures/{sha256}.{safe_ext}"
+        self._upload(path, data, f"{sha256}.{safe_ext}")
         self._seen[sha256] = path
         return sha256, path
 
     def put_layout(self, data: bytes, ext: str) -> tuple[str, str]:
         """Store a layout image (icon, rule, background) under layout/."""
         sha256 = hashlib.sha256(data).hexdigest()
-        ext = ext.lower().lstrip(".") or "bin"
+        safe_ext = _validate_ext(ext)
         if sha256 in self._seen:
             return sha256, self._seen[sha256]
-        path = f"images/{self.report_id}/layout/{sha256}.{ext}"
-        self._upload(path, data, f"{sha256}.{ext}")
+        path = f"images/{self.report_id}/layout/{sha256}.{safe_ext}"
+        self._upload(path, data, f"{sha256}.{safe_ext}")
         self._seen[sha256] = path
         return sha256, path
 
     def get(self, sha256: str) -> bytes:
         """Retrieve an image by its SHA-256 from SeaweedFS."""
+        digest = _validate_sha256(sha256)
         import httpx
-        if sha256 in self._seen:
-            url = f"{self.filer_url}/{self._seen[sha256]}"
-            resp = httpx.get(url, timeout=60.0)
-            if resp.status_code == 200:
-                return resp.content
-        # Try figures/ then layout/
-        for subdir in ("figures", "layout"):
-            # We don't know the extension, so list the directory
-            base = f"images/{self.report_id}/{subdir}"
-            url = f"{self.filer_url}/{base}/?prefix={sha256}"
-            resp = httpx.get(url, timeout=30.0)
-            if resp.status_code == 200:
-                # Try direct fetch with common extensions
-                for ext in ("png", "jpg", "jpeg", "gif", "bmp", "tiff", "bin"):
-                    fetch = httpx.get(f"{self.filer_url}/{base}/{sha256}.{ext}", timeout=30.0)
-                    if fetch.status_code == 200:
-                        return fetch.content
-        raise KeyError(f"Image {sha256} not found in SeaweedFS for report {self.report_id}")
+        with httpx.Client(trust_env=False, timeout=60.0) as client:
+            if digest in self._seen:
+                url = f"{self.filer_url}/{self._seen[digest]}"
+                resp = client.get(url)
+                if resp.status_code == 200:
+                    return resp.content
+            for subdir in ("figures", "layout"):
+                base = f"images/{self.report_id}/{subdir}"
+                url = f"{self.filer_url}/{base}/?prefix={digest}"
+                resp = client.get(url, timeout=30.0)
+                if resp.status_code == 200:
+                    for ext in ("png", "jpg", "jpeg", "gif", "bmp", "tiff", "bin"):
+                        fetch = client.get(f"{self.filer_url}/{base}/{digest}.{ext}", timeout=30.0)
+                        if fetch.status_code == 200:
+                            return fetch.content
+        raise KeyError(f"Image {digest} not found in SeaweedFS for report {self.report_id}")
 
     def write_manifest(self, document_id: str, manifest: dict) -> str:
         """Write the image manifest to SeaweedFS; return the seaweed path."""
@@ -158,11 +200,12 @@ class SeaweedFSDeepStorage:
         """Read the image manifest from SeaweedFS."""
         import httpx
         path = f"images/{self.report_id}/manifest.json"
-        resp = httpx.get(f"{self.filer_url}/{path}", timeout=30.0)
-        if resp.status_code == 404:
-            raise KeyError(f"Manifest not found for report {self.report_id}")
-        resp.raise_for_status()
-        return resp.json()
+        with httpx.Client(trust_env=False, timeout=30.0) as client:
+            resp = client.get(f"{self.filer_url}/{path}")
+            if resp.status_code == 404:
+                raise KeyError(f"Manifest not found for report {self.report_id}")
+            resp.raise_for_status()
+            return resp.json()
 
     def stored_images(self) -> list:
         """Return all StoredImage-like dicts that were put() during this run."""
