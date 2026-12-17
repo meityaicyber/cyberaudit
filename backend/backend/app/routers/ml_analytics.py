@@ -84,8 +84,8 @@ async def severity_assessment(
         
     try:
         pipe = get_nlp_pipeline()
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        raise HTTPException(status_code=500, detail="NLP model initialization failed")
         
     candidate_labels = ["Critical Risk", "High Risk", "Medium Risk", "Low Risk"]
     
@@ -132,9 +132,9 @@ async def severity_assessment(
 async def audit_score_anomalies(
     contamination: float = Query(0.10, ge=0.01, le=0.35, description="Expected proportion of outliers in the data"),
     n_estimators: int = Query(100, ge=50, le=300, description="Number of trees in Isolation Forest"),
-    filter_status: str = Query("ALL", description="Filter results: ALL, OUTLIER, or NORMAL"),
+    filter_status: str = Query("ALL", max_length=20, description="Filter results: ALL, OUTLIER, or NORMAL"),
     agency_id: Optional[uuid.UUID] = Query(None, description="Filter reports by agency"),
-    search: Optional[str] = Query(None, description="Search report by title, filename, or agency"),
+    search: Optional[str] = Query(None, max_length=200, description="Search report by title, filename, or agency"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):

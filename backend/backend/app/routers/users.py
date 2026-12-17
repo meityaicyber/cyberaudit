@@ -115,6 +115,17 @@ async def update_user(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a user (admin only)."""
+    if user_id == current_user.user_id:
+        if user_data.is_active is False:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cannot deactivate your own account",
+            )
+        if user_data.roles is not None and "ADMIN" not in user_data.roles:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cannot remove ADMIN role from your own account",
+            )
     try:
         user = await user_service.update_user(
             db,

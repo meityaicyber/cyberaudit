@@ -491,8 +491,22 @@ function UploadReportPage() {
         return;
       }
 
+      // Sanitize cells against spreadsheet formula injection
+      const sanitizeCell = (val) => {
+        const s = String(val ?? '');
+        return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+      };
+      const safeMappingData = mappingData.map((row) => {
+        const clean = {};
+        for (const [k, v] of Object.entries(row)) {
+          if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+          clean[k] = sanitizeCell(v);
+        }
+        return clean;
+      });
+
       // Create Excel
-      const worksheet = XLSX.utils.json_to_sheet(mappingData);
+      const worksheet = XLSX.utils.json_to_sheet(safeMappingData);
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, "Mapping");
       
@@ -569,9 +583,12 @@ function UploadReportPage() {
       return;
     }
 
-    let passwordMap = {};
+    let passwordMap = Object.create(null);
     if (excelFile) {
       try {
+        if (excelFile.size > 10 * 1024 * 1024) {
+          throw new Error('Excel mapping file exceeds 10MB limit');
+        }
         const data = await excelFile.arrayBuffer();
         const workbook = XLSX.read(data);
         const sheetName = workbook.SheetNames[0];
@@ -579,17 +596,23 @@ function UploadReportPage() {
         const rows = XLSX.utils.sheet_to_json(sheet);
         
         rows.forEach(row => {
-          const auditKey = Object.keys(row).find(k => {
+          const keys = Object.keys(row).filter(
+            (k) => k !== '__proto__' && k !== 'constructor' && k !== 'prototype'
+          );
+          const auditKey = keys.find(k => {
             const low = k.toLowerCase();
             return low.includes('audit') || low.includes('no') || low.includes('id') || low.includes('unique') || low.includes('file');
           });
-          const passKey = Object.keys(row).find(k => {
+          const passKey = keys.find(k => {
             const low = k.toLowerCase();
             return low.includes('pass') || low.includes('pwd');
           });
           
           if (auditKey && row[auditKey]) {
-            passwordMap[String(row[auditKey]).toLowerCase()] = passKey ? row[passKey] : '';
+            const mapKey = String(row[auditKey]).toLowerCase();
+            if (mapKey !== '__proto__' && mapKey !== 'constructor' && mapKey !== 'prototype') {
+              passwordMap[mapKey] = passKey ? String(row[passKey] ?? '') : '';
+            }
           }
         });
       } catch (err) {

@@ -1,5 +1,6 @@
 import hashlib
 import os
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, Any, Optional, Tuple
@@ -15,10 +16,64 @@ MIME_TYPE_MAP = {
     ".txt": "text/plain",
 }
 
+_SAFE_FILENAME_RE = re.compile(r"[^A-Za-z0-9._ -]")
+
+
+def sanitize_filename(filename: Optional[str], fallback: str = "report") -> str:
+    """Return a safe single-segment filename without path separators or header injection chars."""
+    if not filename:
+        return fallback
+    # Normalize slashes and take only the final path segment
+    base = filename.replace("\\", "/").split("/")[-1]
+    base = base.replace("\x00", "").replace("\r", "").replace("\n", "").strip()
+    base = _SAFE_FILENAME_RE.sub("_", base).strip(". ")
+    if not base:
+        return fallback
+    return base[:200]
+
+
+def validate_local_path(raw_path: str, must_be_dir: bool = False) -> Path:
+    """
+    Resolve a server-side path and verify it stays strictly within configured
+    LOCAL_IMPORT_ALLOWED_DIRS without crossing symlinks.
+    """
+    if not raw_path or "\x00" in raw_path:
+        raise ValueError("Invalid path")
+
+    allowed_roots = settings.get_allowed_local_dirs()
+    if not allowed_roots:
+        raise ValueError("Server local import directories are not configured")
+
+    cleaned = raw_path.strip().strip('"').strip("'")
+    candidate = Path(cleaned)
+    if candidate.is_symlink():
+        raise ValueError("Symlink paths are not permitted")
+
+    try:
+        resolved = candidate.resolve(strict=True)
+    except OSError:
+        raise ValueError("Requested path does not exist on server")
+
+    if not any(resolved.is_relative_to(root) for root in allowed_roots):
+        raise ValueError("Access denied: path is outside permitted import directories")
+
+    if must_be_dir and not resolved.is_dir():
+        raise ValueError("Requested path is not a directory")
+    if not must_be_dir and not resolved.is_file():
+        raise ValueError("Requested path is not a file")
+
+    return resolved
+
+
+def escape_like_pattern(value: str) -> str:
+    """Escape SQL LIKE/ILIKE wildcards."""
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
 
 def validate_extension(filename: str) -> Tuple[bool, str]:
     """Validate file extension against allowed list. Returns (is_valid, extension)."""
-    ext = os.path.splitext(filename)[1].lower()
+    safe_name = sanitize_filename(filename, fallback="")
+    ext = os.path.splitext(safe_name)[1].lower()
     return ext in settings.ALLOWED_EXTENSIONS, ext
 
 

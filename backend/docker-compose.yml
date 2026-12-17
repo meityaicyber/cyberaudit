@@ -17,11 +17,13 @@ services:
     environment:
       POSTGRES_DB: cyber_audit
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-supersecretpassword}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d cyber_audit"]
       interval: 5s
@@ -36,7 +38,9 @@ services:
     volumes:
       - seaweedfs_master_data:/data
     ports:
-      - "9333:9333"
+      - "127.0.0.1:9333:9333"
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:9333/cluster/status"]
       interval: 5s
@@ -54,7 +58,9 @@ services:
     volumes:
       - seaweedfs_data:/data
     ports:
-      - "8082:8082"
+      - "127.0.0.1:8082:8082"
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
 
   seaweedfs-filer:
@@ -69,7 +75,9 @@ services:
     volumes:
       - seaweedfs_filer_data:/data
     ports:
-      - "8888:8888"
+      - "127.0.0.1:8888:8888"
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8888/"]
       interval: 5s
@@ -90,26 +98,32 @@ services:
       ai-pipeline:
         condition: service_started
     environment:
-      DATABASE_URL: postgresql+asyncpg://postgres:${DB_PASSWORD:-supersecretpassword}@postgres:5432/cyber_audit
-      SECRET_KEY: ${SECRET_KEY:-change-this-to-a-secure-256-bit-key-in-production}
-      FRONTEND_URL: http://localhost:3000
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      DEBUG: ${DEBUG:-false}
+      ENABLE_API_DOCS: ${ENABLE_API_DOCS:-false}
+      DATABASE_URL: postgresql+asyncpg://postgres:${DB_PASSWORD:?Set DB_PASSWORD in .env}@postgres:5432/cyber_audit
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      FILE_ENCRYPTION_KEY: ${FILE_ENCRYPTION_KEY:?Set FILE_ENCRYPTION_KEY in .env}
+      AI_PIPELINE_API_KEY: ${AI_PIPELINE_API_KEY:?Set AI_PIPELINE_API_KEY in .env}
+      FRONTEND_URL: ${FRONTEND_URL:-https://localhost:3443}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://localhost:3443,http://localhost:3000}
       SEAWEEDFS_FILER_URL: ${SEAWEEDFS_FILER_URL:-http://seaweedfs-filer:8888}
       AI_PIPELINE_URL: http://ai-pipeline:8001
+      CLAMAV_REQUIRED: ${CLAMAV_REQUIRED:-true}
+      SEED_DEFAULT_ADMIN: ${SEED_DEFAULT_ADMIN:-false}
+      DEFAULT_ADMIN_USERNAME: ${DEFAULT_ADMIN_USERNAME:-admin}
+      DEFAULT_ADMIN_PASSWORD: ${DEFAULT_ADMIN_PASSWORD:-}
+      DEFAULT_ADMIN_EMAIL: ${DEFAULT_ADMIN_EMAIL:-admin@cyberaudit.local}
       HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-0}
       TRANSFORMERS_OFFLINE: ${TRANSFORMERS_OFFLINE:-0}
     volumes:
-      - ./backend/app:/app/app
-      - ./models_cache:/root/.cache/huggingface
+      - ./backend/app:/app/app:ro
+      - ./models_cache:/app/.cache/huggingface
       - /home/aicloud:/home/aicloud:ro
     ports:
-      - "8002:8002"
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
+      - "127.0.0.1:8002:8002"
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
 
   ai-pipeline:
@@ -118,28 +132,32 @@ services:
       dockerfile: backend/ai_pipeline/Dockerfile
     container_name: cyber-audit-ai-pipeline
     volumes:
-      - ./models_cache:/root/.cache/huggingface
-      - ../document-standardization:/document-standardization
+      - ./models_cache:/app/.cache/huggingface
+      - ../document-standardization:/document-standardization:ro
     environment:
+      - ENVIRONMENT=${ENVIRONMENT:-production}
       - R2J_MODEL_ENDPOINT=http://vllm:8000/v1
       - MODEL_CONCURRENCY=64
       - SEAWEEDFS_FILER_URL=http://seaweedfs-filer:8888
+      - AI_PIPELINE_API_KEY=${AI_PIPELINE_API_KEY:?Set AI_PIPELINE_API_KEY in .env}
+      - AI_PIPELINE_ALLOWED_ORIGINS=${AI_PIPELINE_ALLOWED_ORIGINS:-http://backend:8002}
     ports:
-      - "8001:8001"
+      - "127.0.0.1:8001:8001"
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
     depends_on:
       seaweedfs-filer:
         condition: service_healthy
-      vllm:
-        condition: service_started
 
   vllm:
+    profiles: ["gpu"]
     image: vllm/vllm-openai:latest
     container_name: cyber-audit-vllm
     volumes:
-      - ../document-standardization:/document-standardization
+      - ../document-standardization:/document-standardization:ro
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     command: >
       --model /document-standardization/models/nemotron
       --served-model-name nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16
@@ -174,14 +192,19 @@ services:
     ports:
       - "3000:80"
       - "3443:443"
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
 
   adminer:
+    profiles: ["tools"]
     image: adminer:latest
     container_name: cyber-audit-adminer
     restart: unless-stopped
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       - postgres
 
@@ -192,4 +215,6 @@ services:
     volumes:
       - clamav_data:/var/lib/clamav
     ports:
-      - "3310:3310"
+      - "127.0.0.1:3310:3310"
+    security_opt:
+      - no-new-privileges:true

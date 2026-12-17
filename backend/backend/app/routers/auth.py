@@ -7,6 +7,7 @@ from app.models.user import User
 from app.schemas.auth import LoginRequest, TokenResponse, RefreshRequest
 from app.schemas.user import UserOut
 from app.services import auth_service, audit_service
+from app.services.auth_service import login_rate_limiter
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
@@ -21,10 +22,29 @@ async def login(
     ip_address = request.client.host if request.client else None
     user_agent = request.headers.get("user-agent")
 
+    if login_rate_limiter.is_blocked(login_data.username, ip_address):
+        await audit_service.create_audit_log(
+            db,
+            action="USER_LOGIN_LOCKED",
+            status="FAILED",
+            details={
+                "attempted_username": login_data.username,
+                "reason": "Too many failed login attempts",
+            },
+            ip_address=ip_address,
+            user_agent=user_agent,
+        )
+        await db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many failed login attempts. Please try again later.",
+        )
+
     user = await auth_service.authenticate_user(
         db, login_data.username, login_data.password
     )
     if not user:
+        login_rate_limiter.record_failure(login_data.username, ip_address)
         await audit_service.create_audit_log(
             db,
             action="USER_LOGIN_FAILED",
@@ -42,11 +62,12 @@ async def login(
             detail="Invalid username or password",
         )
 
+    login_rate_limiter.reset(login_data.username, ip_address)
     tokens = await auth_service.create_session(
         db, user, ip_address=ip_address, user_agent=user_agent
     )
 
-    role_names = [ur.role.role_name for ur in user.roles] if user.roles else []
+    role_names = [ur.role.role_name for ur in user.roles if ur.role] if user.roles else []
     await audit_service.create_audit_log(
         db,
         action="USER_LOGIN",
@@ -71,10 +92,12 @@ async def refresh_token(
     """Refresh access token using refresh token."""
     tokens = await auth_service.refresh_session(db, refresh_data.refresh_token)
     if not tokens:
+        await db.commit()
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired refresh token",
         )
+    await db.commit()
     return tokens
 
 

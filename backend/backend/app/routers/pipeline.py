@@ -5,6 +5,7 @@ Proxy endpoint that downloads a report from storage,
 forwards it to the AI Pipeline service, and returns the results.
 """
 
+import logging
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -16,19 +17,21 @@ from datetime import datetime, timezone
 import httpx
 
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_roles
 from app.models.user import User
 from app.models.report import ReportsData, DetailedObservation, ReportImage, ObservationSeverity, ObservationStatus, ObservationImpact, ObservationLikelihood, ObservationNewRepeat
 from app.services import report_service, audit_service
 from app.config import settings
+from app.utils.file_utils import sanitize_filename
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/reports", tags=["Pipeline"])
 
 
 @router.post("/{report_id}/run-pipeline")
 async def run_pipeline(
     report_id: uuid.UUID,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("ADMIN", "AUDITOR")),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -56,10 +59,10 @@ async def run_pipeline(
     object_name = report.storage.encrypted_file_path
     try:
         encrypted_data = get_file_bytes(object_name)
-    except Exception as e:
+    except Exception:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"File not found in storage: {e}",
+            detail="File not found in storage",
         )
 
     # 3. Decrypt if needed
@@ -87,12 +90,17 @@ async def run_pipeline(
         
         async def event_generator():
             try:
+                pipeline_headers = {}
+                if settings.AI_PIPELINE_API_KEY:
+                    pipeline_headers["X-API-Key"] = settings.AI_PIPELINE_API_KEY
+                safe_filename = sanitize_filename(report.original_filename, fallback="report.pdf")
                 async with httpx.AsyncClient(timeout=None) as client:
                     async with client.stream(
                         "POST",
                         pipeline_url,
+                        headers=pipeline_headers,
                         data={"report_id": str(report_id)},
-                        files={"file": (report.original_filename, file_data, report.mime_type)},
+                        files={"file": (safe_filename, file_data, report.mime_type)},
                     ) as response:
                         response.raise_for_status()
                         
@@ -223,7 +231,8 @@ async def run_pipeline(
 
 
             except httpx.HTTPStatusError as e:
-                err_msg = f"AI Pipeline service returned an error: {e.response.text}"
+                logger.error("AI Pipeline returned HTTP %s for report %s", e.response.status_code, report_id)
+                err_msg = f"AI Pipeline service returned HTTP {e.response.status_code}"
                 try:
                     from app.database import AsyncSessionLocal
                     async with AsyncSessionLocal() as session:
@@ -240,7 +249,8 @@ async def run_pipeline(
                     pass
                 yield f"data: {json.dumps({'type': 'error', 'message': err_msg})}\n\n"
             except Exception as e:
-                err_msg = f"Failed to communicate with AI Pipeline service: {str(e)}"
+                logger.exception("Failed to communicate with AI Pipeline service for report %s", report_id)
+                err_msg = "Failed to communicate with AI Pipeline service"
                 try:
                     from app.database import AsyncSessionLocal
                     async with AsyncSessionLocal() as session:
@@ -250,7 +260,7 @@ async def run_pipeline(
                             status="FAILED",
                             user_id=current_user.user_id,
                             report_id=report_id,
-                            details={"reason": err_msg, "filename": report.original_filename},
+                            details={"reason": f"{err_msg}: {type(e).__name__}", "filename": report.original_filename},
                         )
                         await session.commit()
                 except Exception:
@@ -258,10 +268,11 @@ async def run_pipeline(
                 yield f"data: {json.dumps({'type': 'error', 'message': err_msg})}\n\n"
 
         return StreamingResponse(event_generator(), media_type="text/event-stream")
-    except Exception as e:
+    except Exception:
+        logger.exception("Failed to setup pipeline stream for report %s", report_id)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to setup stream: {str(e)}",
+            detail="Failed to setup pipeline stream",
         )
 
 @router.get("/{report_id}/results")

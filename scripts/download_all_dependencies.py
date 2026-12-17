@@ -45,6 +45,7 @@ MODELS_CACHE_DIR = BACKEND_DIR / "models_cache"
 DOC_STANDARDIZATION_DIR = REPO_ROOT / "document-standardization"
 MODELS_DIR = DOC_STANDARDIZATION_DIR / "models"
 WHEELS_DIR = BACKEND_DIR / "backend" / "wheels"
+AI_PIPELINE_WHEELS_DIR = BACKEND_DIR / "ai_pipeline" / "wheels"
 
 DOCKER_IMAGES = [
     "postgres:16",
@@ -143,45 +144,106 @@ def download_vlm_model(model_key: str = "qwen3-vl-4b-instruct-awq"):
         print(f" [ERROR] VLM download failed: {e}")
 
 
-def download_pip_wheels():
-    log_header("STEP 4: Pre-downloading Python Wheels to backend/backend/wheels")
-    req_file = BACKEND_DIR / "backend" / "requirements.txt"
-    if not req_file.exists():
-        print(f"Requirements file not found at {req_file}")
+def _docker_available() -> bool:
+    """Return True when the Docker CLI and daemon are reachable."""
+    if not shutil.which("docker"):
+        return False
+    res = subprocess.run(["docker", "info"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+    return res.returncode == 0
+
+
+def _download_wheels_for_target(
+    label: str,
+    image: str,
+    py_version: str,
+    req_files: list[Path],
+    dest_dir: Path,
+    use_docker: bool,
+):
+    """Download Linux-compatible pip wheels/packages for a containerized Python service."""
+    missing = [str(p) for p in req_files if not p.exists()]
+    if missing:
+        print(f" [SKIP] Missing requirements file(s) for {label}: {', '.join(missing)}")
         return
 
-    WHEELS_DIR.mkdir(parents=True, exist_ok=True)
-    print(f"Target wheels folder: {WHEELS_DIR}")
-    print("Downloading binary wheels for backend requirements...")
-    cmd = [
-        sys.executable,
-        "-m",
-        "pip",
-        "download",
-        "-r",
-        str(req_file),
-        "-d",
-        str(WHEELS_DIR),
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    print(f"\n--> Downloading {label} packages into {dest_dir}...")
+
+    if use_docker:
+        docker_cmd = [
+            "docker", "run", "--rm",
+            "-v", f"{REPO_ROOT}:/workspace:ro",
+            "-v", f"{dest_dir}:/wheels",
+            image,
+            "pip", "download",
+            "--default-timeout", "300",
+            "--retries", "15",
+            "--prefer-binary",
+            "-d", "/wheels",
+        ]
+        for req in req_files:
+            rel = req.relative_to(REPO_ROOT).as_posix()
+            docker_cmd.extend(["-r", f"/workspace/{rel}"])
+        try:
+            subprocess.run(docker_cmd, check=True)
+            print(f" [OK] {label} wheels downloaded via {image}.")
+            return
+        except subprocess.CalledProcessError as e:
+            print(f" [WARNING] Docker wheel download for {label} failed ({e}); trying host pip fallback...")
+
+    base_cmd = [
+        sys.executable, "-m", "pip", "download",
+        "--default-timeout", "300",
+        "--retries", "15",
         "--prefer-binary",
+        "-d", str(dest_dir),
+    ]
+    for req in req_files:
+        base_cmd.extend(["-r", str(req)])
+
+    linux_cmd = [
+        *base_cmd,
+        "--python-version", py_version,
+        "--platform", "manylinux2014_x86_64",
+        "--platform", "manylinux_2_17_x86_64",
+        "--platform", "manylinux_2_28_x86_64",
         "--only-binary=:all:",
     ]
     try:
-        subprocess.run(cmd, check=True)
-        print(" [OK] Wheels downloaded successfully.")
+        subprocess.run(linux_cmd, check=True)
+        print(f" [OK] {label} binary wheels downloaded.")
     except subprocess.CalledProcessError:
-        print(" [Notice] Pure binary download had minor fallback; retrying with standard download...")
-        cmd_fallback = [
-            sys.executable,
-            "-m",
-            "pip",
-            "download",
-            "-r",
-            str(req_file),
-            "-d",
-            str(WHEELS_DIR),
-            "--prefer-binary",
-        ]
-        subprocess.run(cmd_fallback, check=False)
+        print(f" [Notice] Pure binary download for {label} hit a package without a wheel; retrying with sdist fallback...")
+        subprocess.run(base_cmd, check=False)
+
+
+def download_pip_wheels():
+    log_header("STEP 4: Pre-downloading Python Wheels (backend & ai-pipeline)")
+    use_docker = _docker_available()
+    if use_docker:
+        print("Using Docker containers so downloaded wheels match Linux container ABIs.")
+    else:
+        print("[Notice] Docker daemon unavailable; falling back to host pip download.")
+
+    _download_wheels_for_target(
+        label="backend (Python 3.12)",
+        image="python:3.12-slim",
+        py_version="3.12",
+        req_files=[BACKEND_DIR / "backend" / "requirements.txt"],
+        dest_dir=WHEELS_DIR,
+        use_docker=use_docker,
+    )
+    _download_wheels_for_target(
+        label="ai-pipeline (Python 3.11)",
+        image="python:3.11-slim",
+        py_version="3.11",
+        req_files=[
+            BACKEND_DIR / "ai_pipeline" / "requirements.txt",
+            DOC_STANDARDIZATION_DIR / "requirements.txt",
+        ],
+        dest_dir=AI_PIPELINE_WHEELS_DIR,
+        use_docker=use_docker,
+    )
 
 
 def get_dir_size_gb(directory: Path) -> float:
@@ -218,11 +280,12 @@ def main():
         log_header("Current Cached Dependencies Status")
         print(f"backend/models_cache:            {get_dir_size_gb(MODELS_CACHE_DIR):.2f} GB")
         print(f"document-standardization/models: {get_dir_size_gb(MODELS_DIR):.2f} GB")
-        if WHEELS_DIR.exists():
-            count = len(list(WHEELS_DIR.glob("*.whl")))
-            print(f"backend/backend/wheels:          {count} wheels ({get_dir_size_gb(WHEELS_DIR)*1024:.1f} MB)")
-        else:
-            print("backend/backend/wheels:          Not created yet")
+        for label, d in [("backend/backend/wheels", WHEELS_DIR), ("backend/ai_pipeline/wheels", AI_PIPELINE_WHEELS_DIR)]:
+            if d.exists():
+                count = len(list(d.glob("*.whl")))
+                print(f"{label + ':':33s}{count} wheels ({get_dir_size_gb(d)*1024:.1f} MB)")
+            else:
+                print(f"{label + ':':33s}Not created yet")
         return
 
     run_any = False

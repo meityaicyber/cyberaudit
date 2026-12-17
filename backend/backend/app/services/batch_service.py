@@ -32,7 +32,7 @@ from app.models.report import (
     ObservationNewRepeat,
 )
 from app.services import report_service
-from app.utils.file_utils import validate_extension
+from app.utils.file_utils import validate_extension, sanitize_filename, validate_local_path
 from app.utils.encryption_utils import (
     is_pdf_encrypted,
     decrypt_pdf,
@@ -325,9 +325,8 @@ async def process_batch_item(
             # 1. Read file bytes
             if source_type == BatchSourceType.SERVER_PATH:
                 file_full_path = item.stored_file_path or os.path.join(server_path or "", item.original_filename)
-                if not os.path.exists(file_full_path):
-                    raise FileNotFoundError(f"File not found on server: {file_full_path}")
-                with open(file_full_path, "rb") as f:
+                resolved_file = validate_local_path(file_full_path, must_be_dir=False)
+                with open(resolved_file, "rb") as f:
                     file_bytes = f.read()
             else:
                 # Raw upload stored in SeaweedFS
@@ -406,11 +405,15 @@ async def process_batch_item(
             final_manifest = None
 
             async with httpx.AsyncClient(timeout=None) as client:
+                pipeline_headers = {}
+                if settings.AI_PIPELINE_API_KEY:
+                    pipeline_headers["X-API-Key"] = settings.AI_PIPELINE_API_KEY
                 async with client.stream(
                     "POST",
                     pipeline_url,
+                    headers=pipeline_headers,
                     data={"report_id": str(report_id)},
-                    files={"file": (item.original_filename, file_bytes, "application/pdf")},
+                    files={"file": (sanitize_filename(item.original_filename, fallback="report.pdf"), file_bytes, "application/pdf")},
                 ) as response:
                     response.raise_for_status()
 
@@ -497,8 +500,9 @@ async def process_batch_item(
                 return
 
             item.status = BatchItemStatus.FAILED
-            item.error_message = str(exc)
-            item.detail = f"Failed: {str(exc)[:200]}"
+            safe_err = str(exc) if isinstance(exc, ValueError) else f"Processing failed ({type(exc).__name__})"
+            item.error_message = safe_err[:500]
+            item.detail = f"Failed: {safe_err[:200]}"
             item.completed_at = datetime.now(timezone.utc)
 
             # Increment batch failed_files
@@ -701,23 +705,24 @@ async def create_server_path_batch(
     bulk_passwords: Optional[list] = None,
 ) -> BatchJob:
     """Creates a batch from an existing directory on the server filesystem."""
-    clean_path = os.path.abspath(server_path.strip().strip('"').strip("'"))
-    if not os.path.exists(clean_path) or not os.path.isdir(clean_path):
-        raise ValueError(f"Directory does not exist or is not accessible: {clean_path}")
+    resolved_dir = validate_local_path(server_path, must_be_dir=True)
+    clean_path = str(resolved_dir)
 
-    # Scan files
+    # Scan files (never follow symlinks)
     valid_exts = {".pdf", ".docx", ".doc"}
     matched_files = []
     extracted_passwords = list(bulk_passwords or [])
 
-    for root, _, files in os.walk(clean_path):
+    for root, _, files in os.walk(clean_path, followlinks=False):
         for f in sorted(files):
             if f.startswith("."):
                 continue
             ext = os.path.splitext(f)[1].lower()
             full_p = os.path.join(root, f)
+            if os.path.islink(full_p):
+                continue
             if ext in valid_exts:
-                matched_files.append((f, full_p))
+                matched_files.append((sanitize_filename(f, fallback="report"), full_p))
             elif ext == ".txt":
                 # Check for password txt file
                 try:
@@ -730,7 +735,7 @@ async def create_server_path_batch(
                     pass
 
     if not matched_files:
-        raise ValueError(f"No valid reports (.pdf, .docx, .doc) found in directory: {clean_path}")
+        raise ValueError("No valid reports (.pdf, .docx, .doc) found in the specified directory")
 
     batch_name = name or os.path.basename(clean_path.rstrip("/\\")) or f"Batch {datetime.now().strftime('%Y-%m-%d %H:%M')}"
 
@@ -812,16 +817,17 @@ async def create_upload_batch(
 
     # Upload raw staging files to SeaweedFS
     for filename, file_bytes in valid_files:
-        staging_path = f"raw_batches/{batch_id}/{filename}"
+        safe_name = sanitize_filename(filename, fallback="report")
+        staging_path = f"raw_batches/{batch_id}/{uuid.uuid4()}_{safe_name}"
         try:
             upload_file(staging_path, file_bytes)
         except Exception as e:
-            logger.error(f"Failed to stage uploaded file {filename}: {e}")
-            raise ValueError(f"Failed to stage file {filename} in storage: {e}")
+            logger.error(f"Failed to stage uploaded file {safe_name}: {e}")
+            raise ValueError(f"Failed to stage file {safe_name} in storage")
 
         item = BatchItem(
             batch_id=batch.batch_id,
-            original_filename=filename,
+            original_filename=safe_name,
             stored_file_path=staging_path,
             status=BatchItemStatus.PENDING,
             detail="Queued",
@@ -896,13 +902,13 @@ async def create_zip_batch(
 
     for r in reports:
         item_id = uuid.uuid4()
-        safe_item_name = os.path.basename(r.relative_path)
+        safe_item_name = sanitize_filename(os.path.basename(r.relative_path), fallback="report")
         staging_path = f"raw_batches/{batch_id}/{item_id}_{safe_item_name}"
         try:
             upload_file(staging_path, r.file_bytes)
         except Exception as e:
             logger.error(f"Failed to stage extracted report {r.relative_path}: {e}")
-            raise ValueError(f"Failed to stage file {r.relative_path} in storage: {e}")
+            raise ValueError(f"Failed to stage file {safe_item_name} in storage")
 
         item = BatchItem(
             item_id=item_id,

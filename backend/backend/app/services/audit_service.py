@@ -13,6 +13,37 @@ from app.models.user import User
 
 logger = logging.getLogger(__name__)
 
+_SENSITIVE_DETAIL_KEYS = {
+    "password",
+    "pass",
+    "secret",
+    "token",
+    "access_token",
+    "refresh_token",
+    "api_key",
+    "encryption_key",
+    "file_password",
+    "decryption_password",
+}
+
+
+def _sanitize_details(details: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    if not details:
+        return {}
+    sanitized: Dict[str, Any] = {}
+    for k, v in details.items():
+        if str(k).lower() in _SENSITIVE_DETAIL_KEYS:
+            sanitized[k] = "[REDACTED]"
+        elif isinstance(v, dict):
+            sanitized[k] = _sanitize_details(v)
+        else:
+            sanitized[k] = v
+    return sanitized
+
+
+def _escape_like(value: str) -> str:
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
 
 async def create_audit_log(
     db: AsyncSession,
@@ -30,11 +61,11 @@ async def create_audit_log(
     If status is FAILED or action represents a security risk, also creates a SecurityEvent.
     """
     try:
-        log_details = dict(details) if details else {}
+        log_details = _sanitize_details(details)
         if ip_address and "ip_address" not in log_details:
             log_details["ip_address"] = ip_address
         if user_agent and "user_agent" not in log_details:
-            log_details["user_agent"] = user_agent
+            log_details["user_agent"] = user_agent[:300]
 
         log = AuditLog(
             log_id=uuid.uuid4(),
@@ -201,14 +232,15 @@ async def get_audit_logs(
         count_query = count_query.where(AuditLog.created_at <= end_date)
 
     # 7. Search text
-    if search:
-        search_pattern = f"%{search.strip()}%"
+    if search and search.strip():
+        escaped = _escape_like(search.strip()[:200])
+        search_pattern = f"%{escaped}%"
         search_condition = or_(
-            AuditLog.action.ilike(search_pattern),
-            AuditLog.status.ilike(search_pattern),
-            cast(AuditLog.details, String).ilike(search_pattern),
-            User.username.ilike(search_pattern),
-            User.full_name.ilike(search_pattern),
+            AuditLog.action.ilike(search_pattern, escape="\\"),
+            AuditLog.status.ilike(search_pattern, escape="\\"),
+            cast(AuditLog.details, String).ilike(search_pattern, escape="\\"),
+            User.username.ilike(search_pattern, escape="\\"),
+            User.full_name.ilike(search_pattern, escape="\\"),
         )
         query = query.where(search_condition)
         count_query = count_query.where(search_condition)
@@ -297,7 +329,7 @@ async def get_audit_stats(db: AsyncSession) -> Dict[str, Any]:
     }
 
 
-async def get_dashboard_stats(db: AsyncSession) -> dict:
+async def get_dashboard_stats(db: AsyncSession, include_audit_details: bool = False) -> dict:
     """Get dashboard statistics with integrated real-time audit activity feed."""
     # Total reports
     reports_count = await db.execute(select(func.count(Report.report_id)))
@@ -348,11 +380,15 @@ async def get_dashboard_stats(db: AsyncSession) -> dict:
         {
             "log_id": str(l.log_id),
             "user_id": str(l.user_id) if l.user_id else None,
-            "username": l.user.username if l.user else (l.details.get("username") if l.details else "System"),
+            "username": l.user.username if l.user else (l.details.get("username") if (include_audit_details and l.details) else "System"),
             "report_id": str(l.report_id) if l.report_id else None,
             "action": l.action,
             "status": l.status,
-            "details": l.details or {},
+            "details": (
+                {k: v for k, v in (l.details or {}).items() if k not in {"ip_address", "user_agent"}}
+                if include_audit_details
+                else {}
+            ),
             "created_at": l.created_at.isoformat(),
         }
         for l in recent_logs

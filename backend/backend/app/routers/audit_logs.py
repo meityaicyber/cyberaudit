@@ -27,12 +27,12 @@ router = APIRouter(prefix="/api", tags=["Audit Logs"])
 async def list_audit_logs(
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=200),
-    action: Optional[str] = Query(None),
+    action: Optional[str] = Query(None, max_length=100),
     user_id: Optional[uuid.UUID] = Query(None),
     report_id: Optional[uuid.UUID] = Query(None),
-    status: Optional[str] = Query(None),
-    search: Optional[str] = Query(None),
-    category: Optional[str] = Query(None),
+    status: Optional[str] = Query(None, max_length=32),
+    search: Optional[str] = Query(None, max_length=200),
+    category: Optional[str] = Query(None, max_length=32),
     start_date: Optional[datetime] = Query(None),
     end_date: Optional[datetime] = Query(None),
     current_user: User = Depends(require_roles("ADMIN", "AUDITOR")),
@@ -115,5 +115,7 @@ async def get_dashboard_stats(
     db: AsyncSession = Depends(get_db),
 ):
     """Get dashboard statistics including live system activity stream."""
-    stats = await audit_service.get_dashboard_stats(db)
+    user_roles = {ur.role.role_name for ur in current_user.roles if ur.role} if current_user.roles else set()
+    include_audit_details = bool(user_roles.intersection({"ADMIN", "AUDITOR"}))
+    stats = await audit_service.get_dashboard_stats(db, include_audit_details=include_audit_details)
     return DashboardStats(**stats)

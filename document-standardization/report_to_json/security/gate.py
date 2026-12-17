@@ -154,6 +154,11 @@ def _pdf_targets(path: Path) -> Tuple[List[Target], List[Dict[str, str]]]:
         for i in range(doc.embfile_count()):
             name = doc.embfile_info(i).get("filename", f"embedded-{i}")
             data = doc.embfile_get(i)
+            budget -= len(data)
+            if budget < 0:
+                checks.append({"check": "pdf_streams", "verdict": "SUSPICIOUS",
+                               "detail": f"decompressed attachments exceed {MAX_PDF_STREAM_BYTES} bytes"})
+                break
             targets.append((f"embedded:{name}", "embedded", data))
             checks.append(_attachment_check(name, data, "embedded file"))
         for page in doc:
@@ -165,6 +170,11 @@ def _pdf_targets(path: Path) -> Tuple[List[Target], List[Dict[str, str]]]:
                     checks.append({"check": "pdf_attachment", "verdict": "SUSPICIOUS",
                                    "detail": f"unreadable attachment on page {page.number + 1}: {exc}"})
                     continue
+                budget -= len(data)
+                if budget < 0:
+                    checks.append({"check": "pdf_streams", "verdict": "SUSPICIOUS",
+                                   "detail": f"decompressed attachments exceed {MAX_PDF_STREAM_BYTES} bytes"})
+                    return targets, checks
                 targets.append((f"annotation:{name}", "embedded", data))
                 checks.append(_attachment_check(name, data, f"page {page.number + 1} attachment"))
     return targets, checks
@@ -188,6 +198,11 @@ def scan_file(path, rules=None) -> Dict[str, Any]:
     """Scan one file and return the full result (never raises for detections)."""
     rules = rules or _rules()
     path = Path(path)
+    if path.is_symlink() or not path.is_file():
+        return {"file": str(path), "size": 0, "sha256": None,
+                "verdict": "SUSPICIOUS", "rule_matches": [],
+                "checks": [{"check": "file_type", "verdict": "SUSPICIOUS",
+                            "detail": "Input is missing, not a regular file, or is a symlink"}]}
     size = path.stat().st_size
     result: Dict[str, Any] = {"file": str(path), "size": size, "sha256": None,
                               "verdict": "CLEAN", "rule_matches": [], "checks": []}

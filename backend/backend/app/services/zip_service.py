@@ -26,13 +26,14 @@ from typing import List, Dict, Tuple, Optional, Set
 
 import docx
 
+from app.config import settings
 from app.utils.encryption_utils import (
     is_pdf_encrypted,
     is_docx_encrypted,
     decrypt_pdf,
     decrypt_docx,
 )
-from app.utils.file_utils import validate_extension
+from app.utils.file_utils import validate_extension, sanitize_filename
 
 logger = logging.getLogger(__name__)
 
@@ -285,21 +286,42 @@ def analyze_and_extract_zip(
 
     report_candidates: List[Tuple[str, str, str, bytes]] = []  # (rel_path, dir_path, base_name, bytes)
 
+    max_entries = max(1, settings.MAX_ZIP_ENTRIES)
+    max_total_bytes = max(1, settings.MAX_ZIP_EXTRACTED_MB) * 1024 * 1024
+    max_single_bytes = max(1, settings.MAX_FILE_SIZE_MB) * 1024 * 1024
+    max_ratio = max(1, settings.MAX_ZIP_COMPRESSION_RATIO)
+    total_extracted = 0
+    entry_count = 0
+
     with zipfile.ZipFile(zip_io, "r") as zf:
         # Pass 1: Scan all entries for password files & report candidates
         for member in zf.infolist():
             if member.is_dir():
                 continue
 
+            entry_count += 1
+            if entry_count > max_entries:
+                raise ValueError(f"ZIP archive exceeds maximum allowed entry count ({max_entries}).")
+
+            # Reject symlinks inside ZIP archives
+            mode = (member.external_attr >> 16) & 0o170000
+            if mode == 0o120000:
+                logger.warning("Skipping symlink entry in zip: %s", member.filename)
+                continue
+
             # Zip-slip prevention & path normalization
             raw_name = member.filename.replace("\\", "/").lstrip("/")
+            if "\x00" in raw_name:
+                continue
             path_parts = [p for p in raw_name.split("/") if p and p != "."]
-            if ".." in path_parts:
+            if not path_parts or ".." in path_parts:
                 logger.warning(f"Skipping dangerous path traversal entry in zip: {member.filename}")
                 continue
 
             rel_path = "/".join(path_parts)
-            base_name = os.path.basename(rel_path)
+            base_name = sanitize_filename(os.path.basename(rel_path), fallback="")
+            if not base_name:
+                continue
             dir_path = os.path.dirname(rel_path)
 
             # Skip OS metadata and hidden files
@@ -307,7 +329,33 @@ def analyze_and_extract_zip(
                 continue
 
             ext = os.path.splitext(base_name)[1].lower()
-            file_bytes = zf.read(member)
+            if ext not in VALID_TEXT_EXTENSIONS and ext not in VALID_REPORT_EXTENSIONS:
+                continue
+
+            # Zip bomb pre-checks (declared size + ratio)
+            if member.file_size > max_single_bytes:
+                raise ValueError(f"ZIP entry '{base_name}' exceeds maximum file size limit.")
+            if member.file_size > 1024 * 1024 and (member.file_size / max(member.compress_size, 1)) > max_ratio:
+                raise ValueError(f"ZIP entry '{base_name}' rejected due to suspicious compression ratio.")
+
+            # Stream read with hard byte cap (prevents spoofed zip headers from causing OOM)
+            chunks = []
+            read_len = 0
+            with zf.open(member, "r") as zmember:
+                while True:
+                    chunk = zmember.read(65536)
+                    if not chunk:
+                        break
+                    read_len += len(chunk)
+                    total_extracted += len(chunk)
+                    if read_len > max_single_bytes:
+                        raise ValueError(f"ZIP entry '{base_name}' exceeds maximum file size limit.")
+                    if total_extracted > max_total_bytes:
+                        raise ValueError("ZIP archive total uncompressed size exceeds maximum allowed limit.")
+                    if read_len > 1024 * 1024 and (read_len / max(member.compress_size, 1)) > max_ratio:
+                        raise ValueError(f"ZIP entry '{base_name}' rejected due to suspicious compression ratio.")
+                    chunks.append(chunk)
+            file_bytes = b"".join(chunks)
 
             # 1. Text files (.txt, .csv, .tsv)
             if ext in VALID_TEXT_EXTENSIONS:

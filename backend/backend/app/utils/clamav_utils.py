@@ -43,9 +43,15 @@ async def scan_file_bytes(file_bytes: bytes) -> Tuple[bool, str]:
             return False, "File too large for ClamAV to scan"
         except clamd.ConnectionError as e:
             logger.error(f"ClamAV Connection Error: {e}")
+            if not settings.CLAMAV_REQUIRED:
+                logger.warning("CLAMAV_REQUIRED=false; skipping malware scan while scanner is unreachable.")
+                return True, "Malware scan skipped (CLAMAV_REQUIRED=false)"
             raise Exception("Malware scanner unavailable. Please try again later.")
         except Exception as e:
             logger.error(f"Error scanning file with ClamAV: {e}")
+            if not settings.CLAMAV_REQUIRED:
+                logger.warning("CLAMAV_REQUIRED=false; skipping malware scan after scanner error.")
+                return True, "Malware scan skipped (CLAMAV_REQUIRED=false)"
             raise Exception("An error occurred during malware scanning.")
 
     # Run the synchronous clamd network call in a thread pool to avoid blocking the event loop

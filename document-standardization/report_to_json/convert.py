@@ -73,7 +73,10 @@ def docx_to_pdf(docx_path: Path, out_dir: Path) -> Path:
     if converter is None:
         raise ConversionError("No DOCX converter available: install Microsoft Word with pywin32, or LibreOffice")
     out_dir.mkdir(parents=True, exist_ok=True)
-    target = out_dir / f"{docx_path.stem}.pdf"
+    safe_stem = "".join(c if (c.isalnum() or c in "._-") else "_" for c in docx_path.stem).strip(". ") or "document"
+    target = (out_dir.resolve() / f"{safe_stem}.pdf").resolve()
+    if not target.is_relative_to(out_dir.resolve()):
+        raise ConversionError("Invalid output path for converted PDF")
     # A PDF left by an earlier run must never be mistaken for this conversion's output.
     target.unlink(missing_ok=True)
     log.info("Converting %s to PDF with %s", docx_path.name, converter)
@@ -135,4 +138,6 @@ def _word_convert(src: str, dst: str) -> None:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        raise SystemExit("Usage: python -m report_to_json.convert <src> <dst>")
     _word_convert(sys.argv[1], sys.argv[2])

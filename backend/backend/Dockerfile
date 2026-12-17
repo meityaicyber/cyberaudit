@@ -8,20 +8,32 @@ RUN apt-get update && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
+ENV PIP_DEFAULT_TIMEOUT=300 \
+    PIP_RETRIES=15
+
 # Install Python dependencies (supports local pre-downloaded wheel directory if provided)
 COPY requirements.txt .
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --prefer-binary --no-compile --find-links=/app/wheels -r requirements.txt
+    --mount=type=bind,source=wheels,target=/app/wheels \
+    pip install --default-timeout=300 --retries=15 --prefer-binary --no-compile --find-links=/app/wheels -r requirements.txt
 
 
 # Copy application code
-COPY . .
+COPY alembic ./alembic
+COPY app ./app
+COPY *.ini *.py *.sh ./
 
 # Make entrypoint executable (strip Windows line-endings if present)
 RUN sed -i 's/\r$//' entrypoint.sh && chmod +x entrypoint.sh
 
-# Create storage directory
-RUN mkdir -p /storage/reports
+# Create storage directory and non-root application user
+RUN groupadd -r appuser && useradd -r -g appuser -d /app -s /sbin/nologin appuser && \
+    mkdir -p /storage/reports /app/.cache/huggingface && \
+    chown -R appuser:appuser /app /storage/reports
+
+ENV HF_HOME=/app/.cache/huggingface
+
+USER appuser
 
 EXPOSE 8002
 

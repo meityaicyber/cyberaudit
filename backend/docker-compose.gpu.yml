@@ -1,0 +1,19 @@
+# GPU override file for production / multi-GPU host (e.g. 8x H100)
+# Usage: docker compose -f docker-compose.yml -f docker-compose.gpu.yml --profile gpu up -d
+
+services:
+  backend:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  ai-pipeline:
+    depends_on:
+      seaweedfs-filer:
+        condition: service_healthy
+      vllm:
+        condition: service_started

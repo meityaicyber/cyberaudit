@@ -5,7 +5,7 @@ from sqlalchemy import select, func, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.models.user import User, Role, UserRole
+from app.models.user import User, Role, UserRole, UserSession
 from app.utils.security import hash_password
 
 
@@ -73,9 +73,10 @@ async def create_user(
                 select(Role).where(Role.role_name == role_name)
             )
             role = role_result.scalar_one_or_none()
-            if role:
-                user_role = UserRole(user_id=user.user_id, role_id=role.role_id)
-                db.add(user_role)
+            if not role:
+                raise ValueError(f"Role '{role_name}' does not exist")
+            user_role = UserRole(user_id=user.user_id, role_id=role.role_id)
+            db.add(user_role)
 
     await db.flush()
 
@@ -110,6 +111,8 @@ async def update_user(
 
     if is_active is not None:
         user.is_active = is_active
+        if not is_active:
+            await db.execute(delete(UserSession).where(UserSession.user_id == user_id))
 
     if role_names is not None:
         # Remove existing roles
@@ -122,19 +125,23 @@ async def update_user(
                 select(Role).where(Role.role_name == role_name)
             )
             role = role_result.scalar_one_or_none()
-            if role:
-                user_role = UserRole(user_id=user_id, role_id=role.role_id)
-                db.add(user_role)
+            if not role:
+                raise ValueError(f"Role '{role_name}' does not exist")
+            user_role = UserRole(user_id=user_id, role_id=role.role_id)
+            db.add(user_role)
+        # Revoke active sessions so role changes take effect immediately
+        await db.execute(delete(UserSession).where(UserSession.user_id == user_id))
 
     await db.flush()
     return await get_user_by_id(db, user_id)
 
 
 async def delete_user(db: AsyncSession, user_id: uuid.UUID) -> bool:
-    """Deactivate a user (soft delete)."""
+    """Deactivate a user (soft delete) and revoke active sessions."""
     user = await get_user_by_id(db, user_id)
     if not user:
         return False
     user.is_active = False
+    await db.execute(delete(UserSession).where(UserSession.user_id == user_id))
     await db.flush()
     return True

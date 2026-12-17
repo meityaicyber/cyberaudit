@@ -1,3 +1,4 @@
+import logging
 import uuid
 import os
 
@@ -11,7 +12,9 @@ from app.models.user import User
 from app.schemas.report import ReportOut, ReportListOut, UploadResponse
 from app.services import report_service, audit_service
 from app.config import settings
+from app.utils.file_utils import sanitize_filename, validate_local_path
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/reports", tags=["Reports"])
 
 
@@ -98,10 +101,11 @@ async def upload_report(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(e),
         )
-    except Exception as e:
+    except Exception:
+        logger.exception("Upload processing failed")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Upload processing failed: {str(e)}"
+            detail="Upload processing failed",
         )
 
 
@@ -125,23 +129,24 @@ async def list_local_folder(
     req: LocalFolderRequest,
     current_user: User = Depends(require_roles("ADMIN", "AUDITOR")),
 ):
-    """List allowed files in a server local directory."""
-    path = req.folder_path
-    if not os.path.exists(path) or not os.path.isdir(path):
-        raise HTTPException(status_code=400, detail="Folder does not exist on server")
-    
+    """List allowed files in a permitted server local directory."""
+    try:
+        resolved_dir = validate_local_path(req.folder_path, must_be_dir=True)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
     allowed_exts = {".pdf", ".docx", ".doc", ".txt"}
     files = []
     try:
-        for f in os.listdir(path):
-            full_path = os.path.join(path, f)
-            if os.path.isfile(full_path):
-                ext = os.path.splitext(f)[1].lower()
-                if ext in allowed_exts:
-                    files.append(full_path)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-    
+        for entry in sorted(resolved_dir.iterdir()):
+            if entry.is_symlink():
+                continue
+            if entry.is_file() and entry.suffix.lower() in allowed_exts:
+                files.append(str(entry))
+    except Exception:
+        logger.exception("Failed to list local folder")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to list directory")
+
     return {"files": files}
 
 @router.post("/upload-local", response_model=UploadResponse, status_code=status.HTTP_201_CREATED)
@@ -150,17 +155,24 @@ async def upload_local_file(
     current_user: User = Depends(require_roles("ADMIN", "AUDITOR")),
     db: AsyncSession = Depends(get_db),
 ):
-    """Process a local file on the server as if it were uploaded."""
-    path = req.file_path
-    if not os.path.exists(path) or not os.path.isfile(path):
-        raise HTTPException(status_code=400, detail="File does not exist on server")
-    
+    """Process a local file from a permitted directory as if it were uploaded."""
+    try:
+        resolved_file = validate_local_path(req.file_path, must_be_dir=False)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
     import asyncio
     def _read_file():
-        with open(path, "rb") as f:
+        max_bytes = settings.MAX_FILE_SIZE_MB * 1024 * 1024
+        if resolved_file.stat().st_size > max_bytes:
+            raise ValueError(f"File size exceeds maximum allowed size of {settings.MAX_FILE_SIZE_MB}MB")
+        with open(resolved_file, "rb") as f:
             return f.read()
-    
-    file_bytes = await asyncio.to_thread(_read_file)
+
+    try:
+        file_bytes = await asyncio.to_thread(_read_file)
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail=str(e))
     await asyncio.sleep(0.05) # Yield to allow concurrent requests to interleave
 
     max_size = settings.MAX_FILE_SIZE_MB * 1024 * 1024
@@ -185,7 +197,7 @@ async def upload_local_file(
     from app.utils.file_utils import validate_extension
     from app.utils.encryption_utils import is_pdf_encrypted, decrypt_pdf, is_docx_encrypted, decrypt_docx
     
-    filename = os.path.basename(path)
+    filename = sanitize_filename(resolved_file.name, fallback="report")
     ext_valid, extension = validate_extension(filename)
     is_decrypted = False
     if ext_valid:
@@ -231,8 +243,9 @@ async def upload_local_file(
         return UploadResponse(**result)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Upload processing failed: {str(e)}")
+    except Exception:
+        logger.exception("Local upload processing failed")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Upload processing failed")
 
 
 @router.post("/decrypt-file")
@@ -240,7 +253,7 @@ async def decrypt_file_endpoint(
     file: UploadFile = File(...),
     password: Optional[str] = Form(None),
     bulk_passwords: Optional[str] = Form(None),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("ADMIN", "AUDITOR")),
 ):
     """
     Pre-flight decrypt an encrypted report file.
@@ -248,6 +261,12 @@ async def decrypt_file_endpoint(
     If the file is not encrypted, returns original bytes.
     """
     contents = await file.read()
+    max_size = settings.MAX_FILE_SIZE_MB * 1024 * 1024
+    if len(contents) > max_size:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"File size exceeds maximum allowed size of {settings.MAX_FILE_SIZE_MB}MB",
+        )
     from app.utils.file_utils import validate_extension
     ext_valid, extension = validate_extension(file.filename)
     if not ext_valid:
@@ -364,10 +383,10 @@ async def download_report(
     object_name = report.storage.encrypted_file_path
     try:
         encrypted_data = get_file_bytes(object_name)
-    except Exception as e:
+    except Exception:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"File not found in storage: {e}",
+            detail="File not found in storage",
         )
 
     # Decrypt if needed
@@ -378,7 +397,7 @@ async def download_report(
         file_data = encrypted_data
 
     # All stored files are PDF (converted on upload)
-    download_filename = report.original_filename
+    download_filename = sanitize_filename(report.original_filename, fallback="report.pdf")
     if not download_filename.lower().endswith(".pdf"):
         # Replace the original extension with .pdf for the download name
         base_name = os.path.splitext(download_filename)[0]

@@ -3,6 +3,10 @@
 .env*.local
 !.env.example
 *.env
+backend/frontend/certs/*.pem
+backend/frontend/certs/*.key
+*.pfx
+*.p12
 
 # Python
 __pycache__/

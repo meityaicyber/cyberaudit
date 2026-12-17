@@ -85,6 +85,11 @@ result.status    # "ok" or "needs_review"
 result.meta      # the run report (also saved as <name>.meta.json)
 ```
 
+## Security & SSDLC Controls
+
+- **Malware Pre-Gate (`report_to_json/security/`)**: Fails closed if `yara-python` or YARA rules are missing; rejects symlinks/non-regular files; enforces streaming decompression and entry/ratio limits in `ooxml.py` and attachment byte budgets in `gate.py`.
+- **Air-Gapped Model & Storage Boundaries (`backends.py`, `storage.py`, `download.py`)**: `require_local` enforces `http`/`https` schemes without URL credentials and rejects non-local/private DNS resolutions; HTTP redirects are blocked to prevent redirect-based SSRF; proxy env vars are ignored (`ProxyHandler({})` and `httpx.Client(trust_env=False)`); `LocalDeepStorage`, `SeaweedFSDeepStorage`, and `download.verify` validate SHA-256 digests, document/report IDs, and resolved paths against traversal.
+
 ## Development
 
 ```bash

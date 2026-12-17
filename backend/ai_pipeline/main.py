@@ -6,107 +6,177 @@ runs the report_to_json standardisation pipeline, and streams its progress and J
 """
 
 import asyncio
+import hmac
+import json
 import logging
+import os
+import queue
+import re
+import sys
+import tempfile
+import threading
+from pathlib import Path
 
-# Configure logging so we can see the ML pipeline progress in Docker logs
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    force=True
+    force=True,
 )
+logger = logging.getLogger("ai_pipeline")
 
-from fastapi import FastAPI, UploadFile, File, Form
-from fastapi.middleware.cors import CORSMiddleware
+_ENVIRONMENT = os.environ.get("ENVIRONMENT", "development").lower()
+_ENABLE_DOCS = os.environ.get("ENABLE_API_DOCS", "false").lower() == "true"
+_MAX_FILE_SIZE_MB = int(os.environ.get("MAX_FILE_SIZE_MB", "1000"))
+_ALLOWED_EXTENSIONS = {".pdf", ".docx"}
+_REPORT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+
+_allowed_origins_raw = os.environ.get(
+    "AI_PIPELINE_ALLOWED_ORIGINS", "http://backend:8002,http://localhost:8002"
+)
+_ALLOWED_ORIGINS = [o.strip() for o in _allowed_origins_raw.split(",") if o.strip()]
 
 app = FastAPI(
     title="AI Pipeline Service",
     description="Report standardisation pipeline for cyber-audit reports",
     version="1.0.0",
+    docs_url="/docs" if _ENABLE_DOCS else None,
+    redoc_url="/redoc" if _ENABLE_DOCS else None,
+    openapi_url="/openapi.json" if _ENABLE_DOCS else None,
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=_ALLOWED_ORIGINS,
+    allow_methods=["POST", "GET"],
+    allow_headers=["X-API-Key", "Content-Type"],
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Cache-Control", "no-store")
+    return response
+
+
+def verify_api_key(x_api_key: str | None = Header(default=None, alias="X-API-Key")) -> None:
+    expected_key = os.environ.get("AI_PIPELINE_API_KEY", "").strip()
+    if not expected_key:
+        if _ENVIRONMENT == "production":
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Service authentication is not configured",
+            )
+        return
+
+    if not x_api_key or not hmac.compare_digest(x_api_key.encode("utf-8"), expected_key.encode("utf-8")):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or missing API key",
+        )
+
+
+def validate_report_id(report_id: str) -> str:
+    cleaned = (report_id or "").strip()
+    if not _REPORT_ID_RE.match(cleaned):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid report_id format",
+        )
+    return cleaned
 
 
 @app.post("/run")
 async def run_pipeline(
     report_id: str = Form(...),
     file: UploadFile = File(...),
+    _: None = Depends(verify_api_key),
 ):
     """
     Run the AI analysis pipeline on the uploaded report file.
     Streams logs as Server-Sent Events, ending with the final JSON result.
     """
+    safe_report_id = validate_report_id(report_id)
+
+    filename = Path(file.filename or "report.pdf").name
+    ext = Path(filename).suffix.lower()
+    if ext not in _ALLOWED_EXTENSIONS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Unsupported file type; only .pdf and .docx are allowed",
+        )
+
     file_bytes = await file.read()
-    filename = file.filename or "unknown"
-    
-    import tempfile
-    import os
-    import sys
-    import threading
-    import queue
-    import json
-    from pathlib import Path
-    from fastapi.responses import StreamingResponse
-    
+    max_bytes = _MAX_FILE_SIZE_MB * 1024 * 1024
+    if not file_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded file is empty",
+        )
+    if len(file_bytes) > max_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"File exceeds maximum allowed size of {_MAX_FILE_SIZE_MB}MB",
+        )
+
     # Add the document-standardization folder to the path dynamically
     doc_standardization_path = Path(__file__).resolve().parent.parent.parent / "document-standardization"
     if str(doc_standardization_path) not in sys.path:
         sys.path.append(str(doc_standardization_path))
-        
+
     from report_to_json.api import process_report
 
-    # Keep the upload's type: the pipeline accepts PDF and DOCX and rejects anything else.
-    tmp = tempfile.NamedTemporaryFile(delete=False, suffix=Path(filename).suffix.lower())
-    tmp.write(file_bytes)
-    tmp.close()
-    tmp_path = tmp.name
+    tmp = tempfile.NamedTemporaryFile(delete=False, suffix=ext)
+    try:
+        tmp.write(file_bytes)
+        tmp.close()
+        tmp_path = tmp.name
+    except Exception:
+        tmp.close()
+        if os.path.exists(tmp.name):
+            os.remove(tmp.name)
+        raise
 
-    log_queue = queue.Queue()
-    
-    # Use threading.local to store the report_id for the current thread
+    log_queue: queue.Queue = queue.Queue()
     thread_local = threading.local()
-    
+
     class ReportFilter(logging.Filter):
         def filter(self, record):
-            record.report_id = getattr(thread_local, 'report_id', None)
+            record.report_id = getattr(thread_local, "report_id", None)
             return True
 
     class QueueHandler(logging.Handler):
-        def __init__(self, target_report_id, *args, **kwargs):
+        def __init__(self, target_report_id: str, *args, **kwargs):
             super().__init__(*args, **kwargs)
             self.target_report_id = target_report_id
 
         def emit(self, record):
-            if getattr(record, 'report_id', None) == self.target_report_id:
+            if getattr(record, "report_id", None) == self.target_report_id:
                 log_queue.put({"type": "log", "message": self.format(record)})
 
-    handler = QueueHandler(target_report_id=report_id)
+    handler = QueueHandler(target_report_id=safe_report_id)
     handler.setFormatter(logging.Formatter("%(message)s"))
-    logger = logging.getLogger('report_to_json')
-    
-    # Ensure the filter is attached to the HANDLER so it applies to propagated records
-    report_filter = ReportFilter()
-    handler.addFilter(report_filter)
-    logger.addHandler(handler)
+    r2j_logger = logging.getLogger("report_to_json")
+    handler.addFilter(ReportFilter())
+    r2j_logger.addHandler(handler)
 
     def worker():
-        # Set the report_id for this specific worker thread
-        thread_local.report_id = report_id
+        thread_local.report_id = safe_report_id
         storage = None
         try:
             from report_to_json.storage import SeaweedFSDeepStorage
             from report_to_json.pipeline import ModelPipelineFailed
+
             seaweedfs_url = os.environ.get("SEAWEEDFS_FILER_URL", "http://seaweedfs-filer:8888")
-            storage = SeaweedFSDeepStorage(filer_url=seaweedfs_url, report_id=report_id)
+            storage = SeaweedFSDeepStorage(filer_url=seaweedfs_url, report_id=safe_report_id)
             result = process_report(tmp_path, save_to_disk=False, storage=storage)
 
-            # Include image manifest in the result so the backend can save
-            # ReportImage rows linked to this report_id
             manifest_data = None
             if result.meta.get("image_manifest"):
                 try:
@@ -120,8 +190,6 @@ async def run_pipeline(
                 "manifest_data": manifest_data,
             })
         except ModelPipelineFailed as e:
-            # When model pipeline falls back to text-layer/rule-based parser,
-            # result.data and images are still fully extracted and valid.
             result = e.result
             manifest_data = None
             if storage:
@@ -134,9 +202,10 @@ async def run_pipeline(
                 "data": result.data,
                 "manifest_data": manifest_data,
                 "status": "fallback",
-                "message": str(e),
+                "message": "Model pipeline fell back to rule-based extraction",
             })
-        except Exception as e:
+        except Exception:
+            logger.exception("AI pipeline worker failed for report_id=%s", safe_report_id)
             manifest_data = None
             if storage:
                 try:
@@ -145,29 +214,27 @@ async def run_pipeline(
                     pass
             log_queue.put({
                 "type": "error",
-                "message": str(e),
+                "message": "Pipeline processing failed",
                 "manifest_data": manifest_data,
             })
-
         finally:
-            log_queue.put(None)  # Sentinel to end the stream
+            log_queue.put(None)
             if os.path.exists(tmp_path):
                 os.remove(tmp_path)
-            logger.removeHandler(handler)
+            r2j_logger.removeHandler(handler)
 
-    thread = threading.Thread(target=worker)
+    thread = threading.Thread(target=worker, daemon=True)
     thread.start()
 
     async def event_generator():
         try:
             while True:
-                # Use asyncio.to_thread to wait for the queue without blocking the event loop
                 item = await asyncio.to_thread(log_queue.get)
                 if item is None:
                     break
                 yield f"data: {json.dumps(item)}\n\n"
         finally:
-            logger.removeHandler(handler)
+            r2j_logger.removeHandler(handler)
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
 
