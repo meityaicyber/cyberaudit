@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { getAccessToken } from '../api/tokenStore';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Box,
@@ -2245,10 +2246,11 @@ function ReportsPage() {
     setPipelineStatus((prev) => ({ ...prev, [reportId]: 'processing' }));
 
     try {
-      const token = localStorage.getItem('access_token');
+      const token = getAccessToken();
       const response = await fetch(`${api.defaults.baseURL || ''}/api/reports/${reportId}/run-pipeline`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
 
       if (!response.ok) {
