@@ -46,17 +46,25 @@ def _redact_log_message(message: str) -> str:
     return _SECRET_LOG_RE.sub("[REDACTED]", str(message or ""))
 
 
+def _ensure_doc_std_path() -> None:
+    candidates = [
+        Path("/document-standardization"),
+        Path(__file__).resolve().parent.parent.parent / "document-standardization",
+    ]
+    for c in candidates:
+        if c.exists() and str(c) not in sys.path:
+            sys.path.append(str(c))
+
+
 def verify_model_integrity_on_startup() -> None:
-    """Verify local model artifacts against manifest.json if verification is enabled."""
-    manifest_path = Path(os.environ.get("R2J_MODEL_MANIFEST", "/document-standardization/models/manifest.json"))
+    """Verify local model artifacts against manifest.json when VERIFY_MODEL_MANIFEST=true."""
     require_verify = os.environ.get("VERIFY_MODEL_MANIFEST", "false").lower() == "true"
-    if not manifest_path.exists():
-        if require_verify:
-            raise RuntimeError(f"Required model manifest not found: {manifest_path}")
+    if not require_verify:
         return
-    doc_std_path = Path(__file__).resolve().parent.parent.parent / "document-standardization"
-    if str(doc_std_path) not in sys.path:
-        sys.path.append(str(doc_std_path))
+    manifest_path = Path(os.environ.get("R2J_MODEL_MANIFEST", "/document-standardization/models/manifest.json"))
+    if not manifest_path.exists():
+        raise RuntimeError(f"Required model manifest not found: {manifest_path}")
+    _ensure_doc_std_path()
     from report_to_json import download
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -178,9 +186,7 @@ async def run_pipeline(
         )
 
     # Add the document-standardization folder to the path dynamically
-    doc_standardization_path = Path(__file__).resolve().parent.parent.parent / "document-standardization"
-    if str(doc_standardization_path) not in sys.path:
-        sys.path.append(str(doc_standardization_path))
+    _ensure_doc_std_path()
 
     from report_to_json.api import process_report
 
