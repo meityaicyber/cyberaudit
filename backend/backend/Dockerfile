@@ -15,6 +15,7 @@ ENV PIP_DEFAULT_TIMEOUT=300 \
 COPY requirements.txt .
 RUN --mount=type=cache,target=/root/.cache/pip \
     --mount=type=bind,source=wheels,target=/app/wheels \
+    pip install --upgrade "pip>=26.3.1" && \
     pip install --default-timeout=300 --retries=15 --prefer-binary --no-compile --find-links=/app/wheels -r requirements.txt
 
 

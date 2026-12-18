@@ -10,7 +10,7 @@ def extract_text_from_bytes(file_bytes: bytes, extension: str) -> str:
         if extension == ".txt":
             text = file_bytes.decode("utf-8", errors="ignore")
         elif extension == ".pdf":
-            from PyPDF2 import PdfReader
+            from pypdf import PdfReader
             reader = PdfReader(io.BytesIO(file_bytes))
             pages_text = []
             for page in reader.pages:

@@ -16,6 +16,7 @@ COPY document-standardization/requirements.txt ./req_ml.txt
 
 RUN --mount=type=cache,target=/root/.cache/pip \
     --mount=type=bind,source=backend/ai_pipeline/wheels,target=/wheels \
+    pip install --upgrade "pip>=26.3.1" && \
     pip install --default-timeout=300 --retries=15 --prefer-binary --no-compile --find-links=/wheels -r req_api.txt -r req_ml.txt
 
 # Copy application and ML code

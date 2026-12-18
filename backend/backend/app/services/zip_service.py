@@ -397,98 +397,98 @@ def analyze_and_extract_zip(
     except zipfile.BadZipFile:
         raise ValueError("Uploaded ZIP archive is corrupted or truncated.")
 
-        # Pass 2: Decrypt & prepare report candidates
-        final_reports: List[ZipExtractedReport] = []
+    # Pass 2: Decrypt & prepare report candidates
+    final_reports: List[ZipExtractedReport] = []
 
-        for rel_path, dir_path, base_name, file_bytes in report_candidates:
-            ext = os.path.splitext(base_name)[1].lower()
-            stem_name = os.path.splitext(base_name)[0].lower()
+    for rel_path, dir_path, base_name, file_bytes in report_candidates:
+        ext = os.path.splitext(base_name)[1].lower()
+        stem_name = os.path.splitext(base_name)[0].lower()
 
-            is_enc = False
-            if ext == ".pdf":
-                is_enc = is_pdf_encrypted(file_bytes)
-            elif ext == ".docx":
-                is_enc = is_docx_encrypted(file_bytes)
+        is_enc = False
+        if ext == ".pdf":
+            is_enc = is_pdf_encrypted(file_bytes)
+        elif ext == ".docx":
+            is_enc = is_docx_encrypted(file_bytes)
 
-            if not is_enc:
-                final_reports.append(
-                    ZipExtractedReport(
-                        relative_path=rel_path,
-                        filename=base_name,
-                        file_bytes=file_bytes,
-                        protection_status="No",
-                    )
+        if not is_enc:
+            final_reports.append(
+                ZipExtractedReport(
+                    relative_path=rel_path,
+                    filename=base_name,
+                    file_bytes=file_bytes,
+                    protection_status="No",
                 )
+            )
+            continue
+
+        # Prioritize candidate passwords for this specific report
+        candidates_to_try: List[str] = []
+        seen_to_try: Set[str] = set()
+
+        def queue_pwd(pwd: Optional[str]):
+            if pwd and pwd not in seen_to_try:
+                seen_to_try.add(pwd)
+                candidates_to_try.append(pwd)
+
+        # Priority 1: Exact filename match (e.g. audit_q1.pdf or audit_q1)
+        queue_pwd(global_name_map.get(stem_name))
+        queue_pwd(global_name_map.get(base_name.lower()))
+        queue_pwd(global_name_map.get(rel_path.lower()))
+
+        # Priority 2: Same directory passwords
+        for p in dir_passwords.get(dir_path, []):
+            queue_pwd(p)
+
+        # Priority 3: Ancestor directory passwords
+        curr_dir = dir_path
+        while curr_dir:
+            parent_dir = os.path.dirname(curr_dir)
+            for p in dir_passwords.get(parent_dir, []):
+                queue_pwd(p)
+            if not parent_dir or parent_dir == curr_dir:
+                break
+            curr_dir = parent_dir
+
+        # Priority 4: Root directory / global archive passwords
+        for p in dir_passwords.get("", []):
+            queue_pwd(p)
+        for p in global_passwords:
+            queue_pwd(p)
+
+        # Attempt decryption with ordered candidates
+        decrypted = False
+        decrypted_bytes = file_bytes
+
+        for candidate in candidates_to_try:
+            try:
+                if ext == ".pdf":
+                    decrypted_bytes = decrypt_pdf(file_bytes, candidate)
+                elif ext == ".docx":
+                    decrypted_bytes = decrypt_docx(file_bytes, candidate)
+                decrypted = True
+                logger.info(f"Successfully decrypted {rel_path} using harvested password")
+                break
+            except Exception:
                 continue
 
-            # Prioritize candidate passwords for this specific report
-            candidates_to_try: List[str] = []
-            seen_to_try: Set[str] = set()
-
-            def queue_pwd(pwd: Optional[str]):
-                if pwd and pwd not in seen_to_try:
-                    seen_to_try.add(pwd)
-                    candidates_to_try.append(pwd)
-
-            # Priority 1: Exact filename match (e.g. audit_q1.pdf or audit_q1)
-            queue_pwd(global_name_map.get(stem_name))
-            queue_pwd(global_name_map.get(base_name.lower()))
-            queue_pwd(global_name_map.get(rel_path.lower()))
-
-            # Priority 2: Same directory passwords
-            for p in dir_passwords.get(dir_path, []):
-                queue_pwd(p)
-
-            # Priority 3: Ancestor directory passwords
-            curr_dir = dir_path
-            while curr_dir:
-                parent_dir = os.path.dirname(curr_dir)
-                for p in dir_passwords.get(parent_dir, []):
-                    queue_pwd(p)
-                if not parent_dir or parent_dir == curr_dir:
-                    break
-                curr_dir = parent_dir
-
-            # Priority 4: Root directory / global archive passwords
-            for p in dir_passwords.get("", []):
-                queue_pwd(p)
-            for p in global_passwords:
-                queue_pwd(p)
-
-            # Attempt decryption with ordered candidates
-            decrypted = False
-            decrypted_bytes = file_bytes
-
-            for candidate in candidates_to_try:
-                try:
-                    if ext == ".pdf":
-                        decrypted_bytes = decrypt_pdf(file_bytes, candidate)
-                    elif ext == ".docx":
-                        decrypted_bytes = decrypt_docx(file_bytes, candidate)
-                    decrypted = True
-                    logger.info(f"Successfully decrypted {rel_path} using harvested password")
-                    break
-                except Exception:
-                    continue
-
-            if decrypted:
-                final_reports.append(
-                    ZipExtractedReport(
-                        relative_path=rel_path,
-                        filename=base_name,
-                        file_bytes=decrypted_bytes,
-                        protection_status="Decrypted",
-                    )
+        if decrypted:
+            final_reports.append(
+                ZipExtractedReport(
+                    relative_path=rel_path,
+                    filename=base_name,
+                    file_bytes=decrypted_bytes,
+                    protection_status="Decrypted",
                 )
-            else:
-                logger.warning(f"Could not decrypt protected file {rel_path} with available passwords")
-                final_reports.append(
-                    ZipExtractedReport(
-                        relative_path=rel_path,
-                        filename=base_name,
-                        file_bytes=file_bytes,
-                        protection_status="Locked",
-                    )
+            )
+        else:
+            logger.warning(f"Could not decrypt protected file {rel_path} with available passwords")
+            final_reports.append(
+                ZipExtractedReport(
+                    relative_path=rel_path,
+                    filename=base_name,
+                    file_bytes=file_bytes,
+                    protection_status="Locked",
                 )
+            )
 
     return final_reports, global_name_map, global_passwords

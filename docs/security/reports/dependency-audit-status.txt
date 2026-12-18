@@ -21,8 +21,15 @@ CyberAudit Dependency Audit Status Summary
    - Raw Report: docs/security/reports/npm-audit-services.json
    - SBOM: docs/security/reports/sbom-services.cdx.json
 
-3. Python Services (backend/backend/requirements.txt, backend/ai_pipeline/requirements.txt, document-standardization/pyproject.toml):
-   - Tool: pip-audit
-   - Host Status: BLOCKED (pip-audit binary not installed in Windows host Python environment; container build environment unavailable locally)
-   - CI Status: Configured in .github/workflows/security.yml (sast-and-secret-scans job)
-   - Declared Manifest SBOM: docs/security/reports/sbom-python-requirements.cdx.json (32 Python package declarations)
+3. Python Backend & AI Pipeline (backend/backend/requirements.txt, backend/ai_pipeline/requirements.txt):
+   - Tool: pip-audit (executed inside Linux Docker test containers after upgrading requirements)
+   - Status: EXECUTED (PASS)
+   - Findings Before Upgrade: 47 known vulns across 6 packages in backend (python-jose, ecdsa, pypdf2, python-multipart, cryptography, starlette); 28 known vulns across 2 packages in ai-pipeline (python-multipart, starlette).
+   - Remediations Applied:
+     * Replaced python-jose[cryptography]==3.3.0 (plus unpatched ecdsa dependency) with PyJWT[crypto]>=2.15.1 across security.py & dependencies.py
+     * Replaced PyPDF2==3.0.1 with pypdf>=7.4.1 across encryption_utils.py, file_utils.py, simhash_utils.py
+     * Upgraded fastapi>=0.168.3, uvicorn[standard]>=0.58.0, python-multipart>=0.0.36, cryptography>=51.0.1
+     * Upgraded pip>=26.3.1 inside backend & ai-pipeline Dockerfiles
+   - Findings After Upgrade: 0 known vulnerabilities in both pip-audit-backend.json and pip-audit-ai.json
+   - Raw Reports: docs/security/reports/pip-audit-backend.json, docs/security/reports/pip-audit-ai.json
+   - Manifest SBOM: docs/security/reports/sbom-python-requirements.cdx.json (32 Python package declarations)

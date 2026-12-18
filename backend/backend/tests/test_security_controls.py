@@ -141,10 +141,11 @@ class TestBackendSecurityControls(unittest.TestCase):
             s.validate_runtime_security()
 
     def test_jwt_strict_validation_and_argon2id_rehash(self):
-        pytest.importorskip("jose")
+        pytest.importorskip("jwt")
         pytest.importorskip("passlib")
         pytest.importorskip("pydantic_settings")
-        from jose import jwt, JWTError
+        import jwt
+        from jwt import InvalidTokenError as JWTError
         from app.config import settings
         from app.utils.security import (
             hash_password,
@@ -226,7 +227,7 @@ class TestBackendSecurityControls(unittest.TestCase):
 
     def test_agency_and_ownership_scoping_blocks_cross_user_and_cross_agency(self):
         pytest.importorskip("fastapi")
-        pytest.importorskip("jose")
+        pytest.importorskip("jwt")
         pytest.importorskip("passlib")
         pytest.importorskip("pydantic_settings")
         import uuid

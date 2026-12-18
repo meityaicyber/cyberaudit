@@ -11,12 +11,13 @@ Release Gate Policy: Releases are **BLOCKED** if any Critical/High code defect o
 - [x] **SSRF & AI Pipeline Hardening:** Private/metadata/IPv4-mapped IPv6 blocking, single-resolve DNS pinning, redirect blocking, untrusted document delimiter isolation, startup model manifest checksum hook.
 - [x] **Infrastructure Least Privilege:** Non-root app containers, pinned base images, `no-new-privileges:true`, `cap_drop: [ALL]`, `read_only: true` + `tmpfs`, resource limits, healthchecks, TLS/CSP Nginx config, secrets excluded from Git and Docker build contexts.
 - [x] **Frontend Supply Chain & Production Build:** `npm audit` = **0 vulnerabilities** (Frontend & Services); Vite production build succeeds cleanly.
-- [x] **SBOM & CI Security Gates:** CycloneDX SBOMs generated; `.github/workflows/security.yml` committed.
+- [x] **SBOM & CI Security Gates:** CycloneDX SBOMs generated; `.github/workflows/security.yml` committed & pushed to `meityaicyber/ssdlc-security-hardening`.
+- [x] **Container Unit Security Suites & Scans Executed:** `19/19` backend/infra tests, `39/39` AI/R2J tests, `16/16` Node/frontend tests, Vite production build, Bandit (`0 High / 0 Critical` across 19,197 LOC), `pip-audit` (`0` CVEs), and `npm audit` (`0` CVEs) all passed.
 
 ## Mandatory Pre-Deploy Operator Actions (Required Before Production Promotion)
-- [ ] **Execute Rotation Checklist (`ROT-01`..`ROT-05`):** Rotate TLS keypair, `SECRET_KEY`, `FILE_ENCRYPTION_KEY`, PostgreSQL `DB_PASSWORD`, and admin account password in target environment `.env`; verify owner sign-off in `SECURITY_REMEDIATION_REPORT.md`.
-- [ ] **Run Alembic Database Migration:** Apply `alembic upgrade head` (includes `g1h2i3j4k5l6_add_user_agency_id`) and assign appropriate `agency_id` values to non-admin auditor/reviewer accounts.
-- [ ] **Execute CI Pipeline / Container Scans:** Trigger `.github/workflows/security.yml` (or run inside Linux Docker build) to clear host-blocked checks (`pytest` full backend/AI suite, `bandit`, `semgrep`, `pip-audit`, `gitleaks`, `trivy`).
+- [ ] **Execute Rotation Checklist (`ROT-01`..`ROT-05`) + SeaweedFS Re-Encryption:** `cyber-audit-db` currently holds 15 users, 271 agencies, 180 reports, and 180 Fernet-encrypted `file_storage` records; `backend/.env` still holds placeholders and lacks `AI_PIPELINE_API_KEY`. Re-encrypt existing SeaweedFS files when rotating `FILE_ENCRYPTION_KEY`, rotate PostgreSQL password (`ALTER USER postgres ...`), replace dev TLS certs, and update `backend/.env`.
+- [ ] **Rebuild Stack & Apply Alembic Migration (`g1h2i3j4k5l6`):** Run `docker compose -f backend/docker-compose.yml --env-file backend/.env up -d --build` (auto-applies `alembic upgrade head` from `b4c5d6e7f8a9` → `g1h2i3j4k5l6`) and assign `agency_id` to non-admin users.
+- [ ] **Confirm GitHub Actions CI Run:** Verify `.github/workflows/security.yml` passes Semgrep, Gitleaks, and Trivy on `meityaicyber/ssdlc-security-hardening`.
 - [ ] **Verify Container Runtime Health:** Run `docker compose up -d --build` in staging and confirm `postgres`, `seaweedfs-*`, `clamav`, `backend`, `ai-pipeline`, and `frontend` reach `healthy` status.
 - [ ] *(Optional Post-Rotation)* Approve and execute `git-filter-repo` history purge for legacy `key.pem`/`cert.pem` commits (`<= 5c70289`).
 
