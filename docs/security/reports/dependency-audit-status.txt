@@ -1,0 +1,28 @@
+CyberAudit Dependency Audit Status Summary
+=========================================
+
+1. Frontend Node.js (backend/frontend/package-lock.json):
+   - Tool: npm audit --json
+   - Status: EXECUTED (PASS)
+   - Dependencies Audited: 306 total (214 prod, 93 dev, 52 optional)
+   - Vulnerabilities: 0 critical, 0 high, 0 moderate, 0 low, 0 info
+   - Key Remediations Applied:
+     * Removed SheetJS xlsx@0.18.5 (CVE-2023-30533 Prototype Pollution & ReDoS; unpatched in npm)
+     * Migrated Excel workbook generation/import to write-excel-file + read-excel-file
+     * Upgraded vite to ^6.4.6 and react-router-dom to ^7.18.8
+   - Raw Report: docs/security/reports/npm-audit-frontend.json
+   - SBOM: docs/security/reports/sbom-frontend.cdx.json
+
+2. Node Services Dashboard (backend/services/package-lock.json):
+   - Tool: npm audit --json
+   - Status: EXECUTED (PASS)
+   - Dependencies Audited: 70 prod
+   - Vulnerabilities: 0 critical, 0 high, 0 moderate, 0 low, 0 info
+   - Raw Report: docs/security/reports/npm-audit-services.json
+   - SBOM: docs/security/reports/sbom-services.cdx.json
+
+3. Python Services (backend/backend/requirements.txt, backend/ai_pipeline/requirements.txt, document-standardization/pyproject.toml):
+   - Tool: pip-audit
+   - Host Status: BLOCKED (pip-audit binary not installed in Windows host Python environment; container build environment unavailable locally)
+   - CI Status: Configured in .github/workflows/security.yml (sast-and-secret-scans job)
+   - Declared Manifest SBOM: docs/security/reports/sbom-python-requirements.cdx.json (32 Python package declarations)

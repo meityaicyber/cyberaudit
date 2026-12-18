@@ -1,0 +1,400 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:31992ddf-f3ac-4f7b-995d-b0ff5b74f3af",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-18T04:56:24.656735+00:00",
+    "component": {
+      "type": "application",
+      "name": "cyberaudit-python-services",
+      "version": "1.0.0"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "fastapi",
+      "version": "0.115.0",
+      "purl": "pkg:pypi/fastapi@0.115.0",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "uvicorn[standard]",
+      "version": "0.30.6",
+      "purl": "pkg:pypi/uvicorn@0.30.6",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "sqlalchemy[asyncio]",
+      "version": "2.0.35",
+      "purl": "pkg:pypi/sqlalchemy@2.0.35",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "asyncpg",
+      "version": "0.30.0",
+      "purl": "pkg:pypi/asyncpg@0.30.0",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "alembic",
+      "version": "1.13.3",
+      "purl": "pkg:pypi/alembic@1.13.3",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pydantic",
+      "version": "2.9.2",
+      "purl": "pkg:pypi/pydantic@2.9.2",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pydantic-settings",
+      "version": "2.5.2",
+      "purl": "pkg:pypi/pydantic-settings@2.5.2",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "python-jose[cryptography]",
+      "version": "3.3.0",
+      "purl": "pkg:pypi/python-jose@3.3.0",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "passlib[argon2]",
+      "version": "1.7.4",
+      "purl": "pkg:pypi/passlib@1.7.4",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "python-multipart",
+      "version": "0.0.12",
+      "purl": "pkg:pypi/python-multipart@0.0.12",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "python-magic",
+      "version": "0.4.27",
+      "purl": "pkg:pypi/python-magic@0.4.27",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "PyPDF2",
+      "version": "3.0.1",
+      "purl": "pkg:pypi/pypdf2@3.0.1",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "python-docx",
+      "version": "1.1.2",
+      "purl": "pkg:pypi/python-docx@1.1.2",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "httpx",
+      "version": "0.27.2",
+      "purl": "pkg:pypi/httpx@0.27.2",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "argon2-cffi",
+      "version": "23.1.0",
+      "purl": "pkg:pypi/argon2-cffi@23.1.0",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "clamd",
+      "version": "1.0.2",
+      "purl": "pkg:pypi/clamd@1.0.2",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "simhash",
+      "version": "2.1.2",
+      "purl": "pkg:pypi/simhash@2.1.2",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "cryptography",
+      "version": "43.0.1",
+      "purl": "pkg:pypi/cryptography@43.0.1",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "msoffcrypto-tool",
+      "version": "6.0.0",
+      "purl": "pkg:pypi/msoffcrypto-tool",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "email-validator",
+      "version": "2.1.1",
+      "purl": "pkg:pypi/email-validator@2.1.1",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pandas",
+      "version": "2.0.0",
+      "purl": "pkg:pypi/pandas",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "joblib",
+      "version": "1.3.0",
+      "purl": "pkg:pypi/joblib",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "scikit-learn",
+      "version": "1.3.0",
+      "purl": "pkg:pypi/scikit-learn",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "statsmodels",
+      "version": "0.14.0",
+      "purl": "pkg:pypi/statsmodels",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "transformers",
+      "version": "4.30.0",
+      "purl": "pkg:pypi/transformers",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "torch",
+      "version": "2.0.0",
+      "purl": "pkg:pypi/torch",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "prophet",
+      "version": "1.1.4",
+      "purl": "pkg:pypi/prophet",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "hdbscan",
+      "version": "0.8.33",
+      "purl": "pkg:pypi/hdbscan",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "sentence-transformers",
+      "version": "2.2.0",
+      "purl": "pkg:pypi/sentence-transformers",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "timesfm",
+      "version": "3.0.0",
+      "purl": "pkg:pypi/timesfm",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "chronos-forecasting",
+      "version": "2.0.0",
+      "purl": "pkg:pypi/chronos-forecasting",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/backend/requirements.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "httpx",
+      "version": "0.27.0",
+      "purl": "pkg:pypi/httpx",
+      "properties": [
+        {
+          "name": "cyberaudit:manifest",
+          "value": "backend/ai_pipeline/requirements.txt"
+        }
+      ]
+    }
+  ]
+}
