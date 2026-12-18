@@ -12,10 +12,17 @@ from sqlalchemy import select, func, Text, cast, String
 from sqlalchemy.orm import selectinload
 
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import (
+    get_current_user,
+    ensure_report_access,
+    resolve_scoped_agency_and_owner,
+    is_admin,
+)
 from app.models.user import User
 from app.models.report import Report, DetailedObservation, ObservationStatus
 from app.models.agency import Agency
+from app.services import report_service
+from app.utils.file_utils import escape_like_pattern
 
 # Deep Learning / Advanced ML Libraries
 from transformers import pipeline
@@ -68,10 +75,21 @@ async def severity_assessment(
     Task 2: Severity and Risk Assessment
     Upgraded to Batched Zero-Shot NLP with INT8 Quantization.
     """
-    query = select(DetailedObservation)
+    if report_id is not None:
+        report = await report_service.get_report_by_id(db, report_id)
+        if not report:
+            raise HTTPException(status_code=404, detail="Report not found")
+        ensure_report_access(report, current_user)
+    scoped_agency_id, owner_user_id = resolve_scoped_agency_and_owner(current_user)
+
+    query = select(DetailedObservation).join(Report, DetailedObservation.report_id == Report.report_id)
     if report_id:
         query = query.where(DetailedObservation.report_id == report_id)
     else:
+        if owner_user_id is not None:
+            query = query.where(Report.uploaded_by == owner_user_id)
+        elif scoped_agency_id is not None:
+            query = query.where(Report.agency_id == scoped_agency_id)
         # For massive scale, limit independent un-filtered assessments to top 500
         # to prevent OOM API crashes when viewing global data.
         query = query.limit(500)
@@ -150,6 +168,8 @@ async def audit_score_anomalies(
     agency_id = _val(agency_id, None)
     search = _val(search, None)
 
+    scoped_agency_id, owner_user_id = resolve_scoped_agency_and_owner(current_user, agency_id)
+
     query = (
         select(
             Report.report_id,
@@ -173,8 +193,10 @@ async def audit_score_anomalies(
         .outerjoin(DetailedObservation, Report.report_id == DetailedObservation.report_id)
     )
 
-    if agency_id:
-        query = query.where(Report.agency_id == agency_id)
+    if owner_user_id is not None:
+        query = query.where(Report.uploaded_by == owner_user_id)
+    elif scoped_agency_id:
+        query = query.where(Report.agency_id == scoped_agency_id)
 
     result = await db.execute(query)
     rows = result.all()
@@ -466,6 +488,7 @@ async def report_anomaly_detail(
         raise HTTPException(status_code=404, detail="Report not found")
 
     report, agency = row
+    ensure_report_access(report, current_user)
 
     # Fetch findings for this report
     obs_res = await db.execute(
@@ -552,15 +575,17 @@ async def agency_anomaly_detail(
     """
     Detailed telemetry and audit breakdown for an individual agency (legacy/secondary endpoint).
     """
+    resolve_scoped_agency_and_owner(current_user, agency_id)
     agency_res = await db.execute(select(Agency).where(Agency.agency_id == agency_id))
     agency = agency_res.scalar_one_or_none()
     if not agency:
         raise HTTPException(status_code=404, detail="Agency not found")
 
+    reports_query = select(Report).where(Report.agency_id == agency_id)
+    if not is_admin(current_user) and getattr(current_user, "agency_id", None) is None:
+        reports_query = reports_query.where(Report.uploaded_by == current_user.user_id)
     reports_res = await db.execute(
-        select(Report)
-        .where(Report.agency_id == agency_id)
-        .order_by(Report.created_at.desc())
+        reports_query.order_by(Report.created_at.desc())
     )
     reports = reports_res.scalars().all()
 
@@ -685,16 +710,20 @@ async def task_prioritization(
         else:
             query = query.where(DetailedObservation.status.in_([ObservationStatus.OPEN, ObservationStatus.PARTIALLY_REMEDIATED]))
 
-    if agency_id:
-        query = query.where(Agency.agency_id == agency_id)
+    scoped_agency_id, owner_user_id = resolve_scoped_agency_and_owner(current_user, agency_id)
+
+    if owner_user_id is not None:
+        query = query.where(Report.uploaded_by == owner_user_id)
+    elif scoped_agency_id:
+        query = query.where(Agency.agency_id == scoped_agency_id)
 
     if severity and severity.lower() != "all":
         # Match severity string (case insensitive)
         query = query.where(func.lower(DetailedObservation.severity.cast(Text)) == severity.lower())
 
     if search:
-        s = f"%{search.strip().lower()}%"
-        query = query.where(func.lower(DetailedObservation.title).like(s))
+        s = f"%{escape_like_pattern(search.strip().lower()[:200])}%"
+        query = query.where(func.lower(DetailedObservation.title).like(s, escape="\\"))
 
     query = query.order_by(DetailedObservation.cvss_score.desc()).limit(limit)
 
@@ -926,6 +955,8 @@ async def task_prioritization_detail(
         raise HTTPException(status_code=404, detail="Finding not found")
 
     obs, rep_filename, rep_id, aid, aname, acode = row
+    rep_check = await report_service.get_report_by_id(db, rep_id)
+    ensure_report_access(rep_check, current_user)
 
     now = datetime.now(timezone.utc)
     days_open = max((now - obs.created_at).days, 0) if obs.created_at else 0

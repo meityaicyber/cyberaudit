@@ -47,8 +47,9 @@ async def create_user(
     password: str,
     full_name: Optional[str] = None,
     role_names: List[str] = None,
+    agency_id: Optional[uuid.UUID] = None,
 ) -> User:
-    """Create a new user with specified roles."""
+    """Create a new user with specified roles and optional agency assignment."""
     # Check existing
     existing = await db.execute(
         select(User).where((User.username == username) | (User.email == email))
@@ -61,6 +62,7 @@ async def create_user(
         email=email,
         password_hash=hash_password(password),
         full_name=full_name,
+        agency_id=agency_id,
         is_active=True,
     )
     db.add(user)
@@ -91,6 +93,7 @@ async def update_user(
     full_name: Optional[str] = None,
     is_active: Optional[bool] = None,
     role_names: Optional[List[str]] = None,
+    agency_id: Optional[uuid.UUID] = None,
 ) -> Optional[User]:
     """Update an existing user."""
     user = await get_user_by_id(db, user_id)
@@ -108,6 +111,9 @@ async def update_user(
 
     if full_name is not None:
         user.full_name = full_name
+
+    if agency_id is not None:
+        user.agency_id = agency_id
 
     if is_active is not None:
         user.is_active = is_active

@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List
 
 from app.database import get_db
-from app.dependencies import get_current_user, require_roles
+from app.dependencies import get_current_user, require_roles, resolve_scoped_agency_and_owner
 from app.models.user import User
 from app.schemas.agency import AgencyCreate, AgencyUpdate, AgencyOut, AgencyListOut, AgencyStatsOut
 from app.services import agency_service, audit_service
@@ -66,6 +66,7 @@ async def get_agency(
     db: AsyncSession = Depends(get_db),
 ):
     """Get a single agency."""
+    resolve_scoped_agency_and_owner(current_user, agency_id)
     agency = await agency_service.get_agency_by_id(db, agency_id)
     if not agency:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Agency not found")
@@ -79,6 +80,7 @@ async def get_agency_stats(
     db: AsyncSession = Depends(get_db),
 ):
     """Get statistics for a single agency."""
+    resolve_scoped_agency_and_owner(current_user, agency_id)
     agency = await agency_service.get_agency_by_id(db, agency_id)
     if not agency:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Agency not found")

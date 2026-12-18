@@ -7,12 +7,18 @@ from fastapi.responses import FileResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.dependencies import get_current_user, require_roles
+from app.dependencies import (
+    get_current_user,
+    require_roles,
+    ensure_report_access,
+    resolve_scoped_agency_and_owner,
+    is_admin,
+)
 from app.models.user import User
 from app.schemas.report import ReportOut, ReportListOut, UploadResponse
 from app.services import report_service, audit_service
 from app.config import settings
-from app.utils.file_utils import sanitize_filename, validate_local_path
+from app.utils.file_utils import sanitize_filename, validate_local_path, read_upload_with_limit
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/reports", tags=["Reports"])
@@ -28,13 +34,23 @@ async def upload_report(
     db: AsyncSession = Depends(get_db),
 ):
     """Upload a report file (PDF, DOCX, or TXT)."""
-    # Check file size
-    file_bytes = await file.read()
+    if not is_admin(current_user):
+        user_agency_id = getattr(current_user, "agency_id", None)
+        if agency_id is not None and user_agency_id is not None and agency_id != user_agency_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to upload reports for another agency",
+            )
+        if agency_id is None and user_agency_id is not None:
+            agency_id = user_agency_id
+
     max_size = settings.MAX_FILE_SIZE_MB * 1024 * 1024
-    if len(file_bytes) > max_size:
+    try:
+        file_bytes = await read_upload_with_limit(file, max_size)
+    except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail=f"File size exceeds maximum allowed size of {settings.MAX_FILE_SIZE_MB}MB",
+            detail=str(e),
         )
 
     import json
@@ -260,12 +276,13 @@ async def decrypt_file_endpoint(
     Returns the plaintext decrypted file bytes directly.
     If the file is not encrypted, returns original bytes.
     """
-    contents = await file.read()
     max_size = settings.MAX_FILE_SIZE_MB * 1024 * 1024
-    if len(contents) > max_size:
+    try:
+        contents = await read_upload_with_limit(file, max_size)
+    except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail=f"File size exceeds maximum allowed size of {settings.MAX_FILE_SIZE_MB}MB",
+            detail=str(e),
         )
     from app.utils.file_utils import validate_extension
     ext_valid, extension = validate_extension(file.filename)
@@ -331,9 +348,16 @@ async def list_reports(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """List all reports with optional search."""
+    """List reports scoped by current user's role, agency, and ownership."""
+    scoped_agency_id, owner_user_id = resolve_scoped_agency_and_owner(current_user)
     reports, total = await report_service.get_reports(
-        db, skip=skip, limit=limit, search=search
+        db,
+        skip=skip,
+        limit=limit,
+        search=search,
+        scoped_agency_id=scoped_agency_id,
+        owner_user_id=owner_user_id,
+        requester_user_id=current_user.user_id,
     )
     return ReportListOut(
         reports=[ReportOut.from_orm_with_uploader(r) for r in reports],
@@ -354,6 +378,7 @@ async def get_report(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Report not found",
         )
+    ensure_report_access(report, current_user)
     return ReportOut.from_orm_with_uploader(report)
 
 
@@ -373,6 +398,7 @@ async def download_report(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Report not found",
         )
+    ensure_report_access(report, current_user)
 
     if not report.storage or not report.storage.encrypted_file_path:
         raise HTTPException(

@@ -1,12 +1,16 @@
 from typing import Optional
 from uuid import UUID
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import (
+    get_current_user,
+    ensure_report_access,
+    resolve_scoped_agency_and_owner,
+)
 from app.models.user import User
-from app.services import analytics_service
+from app.services import analytics_service, report_service
 from app.schemas.analytics import (
     AnalyticsSummary,
     SeverityDistribution,
@@ -34,6 +38,20 @@ from app.schemas.analytics import (
 router = APIRouter(prefix="/api/analytics", tags=["Analytics"])
 
 
+async def _scope_analytics(
+    db: AsyncSession,
+    current_user: User,
+    agency_id: Optional[UUID],
+    report_id: Optional[UUID],
+) -> tuple[Optional[UUID], Optional[UUID]]:
+    if report_id is not None:
+        report = await report_service.get_report_by_id(db, report_id)
+        if not report:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not found")
+        ensure_report_access(report, current_user)
+    return resolve_scoped_agency_and_owner(current_user, agency_id)
+
+
 @router.get("/summary", response_model=AnalyticsSummary)
 async def get_summary(
     agency_id: Optional[UUID] = None,
@@ -42,7 +60,8 @@ async def get_summary(
     db: AsyncSession = Depends(get_db),
 ):
     """Get high-level vulnerability analytics summary."""
-    data = await analytics_service.get_summary(db, agency_id, report_id)
+    scoped_agency_id, owner_user_id = await _scope_analytics(db, current_user, agency_id, report_id)
+    data = await analytics_service.get_summary(db, scoped_agency_id, report_id, owner_user_id=owner_user_id)
     return AnalyticsSummary(**data)
 
 
@@ -54,7 +73,8 @@ async def get_severity_distribution(
     db: AsyncSession = Depends(get_db),
 ):
     """Get vulnerability count per severity level."""
-    items = await analytics_service.get_severity_distribution(db, agency_id, report_id)
+    scoped_agency_id, owner_user_id = await _scope_analytics(db, current_user, agency_id, report_id)
+    items = await analytics_service.get_severity_distribution(db, scoped_agency_id, report_id, owner_user_id=owner_user_id)
     return SeverityDistribution(data=[SeverityItem(**i) for i in items])
 
 
@@ -66,7 +86,8 @@ async def get_status_distribution(
     db: AsyncSession = Depends(get_db),
 ):
     """Get vulnerability count per status."""
-    items = await analytics_service.get_status_distribution(db, agency_id, report_id)
+    scoped_agency_id, owner_user_id = await _scope_analytics(db, current_user, agency_id, report_id)
+    items = await analytics_service.get_status_distribution(db, scoped_agency_id, report_id, owner_user_id=owner_user_id)
     return StatusDistribution(data=[StatusItem(**i) for i in items])
 
 
@@ -78,7 +99,8 @@ async def get_cvss_distribution(
     db: AsyncSession = Depends(get_db),
 ):
     """Get CVSS score histogram buckets."""
-    items = await analytics_service.get_cvss_distribution(db, agency_id, report_id)
+    scoped_agency_id, owner_user_id = await _scope_analytics(db, current_user, agency_id, report_id)
+    items = await analytics_service.get_cvss_distribution(db, scoped_agency_id, report_id, owner_user_id=owner_user_id)
     return CvssDistribution(data=[CvssBucket(**i) for i in items])
 
 
@@ -90,7 +112,8 @@ async def get_category_breakdown(
     db: AsyncSession = Depends(get_db),
 ):
     """Get top vulnerability categories by count."""
-    items = await analytics_service.get_category_breakdown(db, agency_id, report_id)
+    scoped_agency_id, owner_user_id = await _scope_analytics(db, current_user, agency_id, report_id)
+    items = await analytics_service.get_category_breakdown(db, scoped_agency_id, report_id, owner_user_id=owner_user_id)
     return CategoryBreakdown(data=[CategoryItem(**i) for i in items])
 
 
@@ -102,7 +125,8 @@ async def get_trend(
     db: AsyncSession = Depends(get_db),
 ):
     """Get vulnerability count by month (last 12 months)."""
-    items = await analytics_service.get_trend(db, agency_id, report_id)
+    scoped_agency_id, owner_user_id = await _scope_analytics(db, current_user, agency_id, report_id)
+    items = await analytics_service.get_trend(db, scoped_agency_id, report_id, owner_user_id=owner_user_id)
     return VulnTrend(data=[TrendItem(**i) for i in items])
 
 
@@ -114,7 +138,8 @@ async def get_top_cwe(
     db: AsyncSession = Depends(get_db),
 ):
     """Get top 10 CWE IDs by frequency."""
-    items = await analytics_service.get_top_cwe(db, agency_id, report_id)
+    scoped_agency_id, owner_user_id = await _scope_analytics(db, current_user, agency_id, report_id)
+    items = await analytics_service.get_top_cwe(db, scoped_agency_id, report_id, owner_user_id=owner_user_id)
     return TopCwe(data=[CweItem(**i) for i in items])
 
 
@@ -126,7 +151,8 @@ async def get_top_cve(
     db: AsyncSession = Depends(get_db),
 ):
     """Get top 10 CVE IDs by frequency."""
-    items = await analytics_service.get_top_cve(db, agency_id, report_id)
+    scoped_agency_id, owner_user_id = await _scope_analytics(db, current_user, agency_id, report_id)
+    items = await analytics_service.get_top_cve(db, scoped_agency_id, report_id, owner_user_id=owner_user_id)
     return TopCve(data=[CveItem(**i) for i in items])
 
 
@@ -138,7 +164,8 @@ async def get_affected_assets(
     db: AsyncSession = Depends(get_db),
 ):
     """Get top most-attacked assets."""
-    items = await analytics_service.get_affected_assets(db, agency_id, report_id)
+    scoped_agency_id, owner_user_id = await _scope_analytics(db, current_user, agency_id, report_id)
+    items = await analytics_service.get_affected_assets(db, scoped_agency_id, report_id, owner_user_id=owner_user_id)
     return AffectedAssets(data=[AssetItem(**i) for i in items])
 
 
@@ -150,7 +177,8 @@ async def get_new_vs_repeat(
     db: AsyncSession = Depends(get_db),
 ):
     """Get count of New vs Repeat findings."""
-    items = await analytics_service.get_new_vs_repeat(db, agency_id, report_id)
+    scoped_agency_id, owner_user_id = await _scope_analytics(db, current_user, agency_id, report_id)
+    items = await analytics_service.get_new_vs_repeat(db, scoped_agency_id, report_id, owner_user_id=owner_user_id)
     return NewVsRepeat(data=[NewVsRepeatItem(**i) for i in items])
 
 
@@ -162,8 +190,11 @@ async def get_recent_vulns(
     db: AsyncSession = Depends(get_db),
 ):
     """Get latest 10 vulnerabilities."""
-    items = await analytics_service.get_recent_vulns(db, agency_id, report_id)
+    scoped_agency_id, owner_user_id = await _scope_analytics(db, current_user, agency_id, report_id)
+    items = await analytics_service.get_recent_vulns(db, scoped_agency_id, report_id, owner_user_id=owner_user_id)
     return RecentVulns(data=[RecentVuln(**i) for i in items])
+
+
 @router.get("/vulnerabilities-raw")
 async def get_all_vulnerabilities_raw(
     agency_id: Optional[UUID] = None,
@@ -180,12 +211,15 @@ async def get_all_vulnerabilities_raw(
     from app.models.report import DetailedObservation, Report, ObservationSeverity, ObservationStatus
     from datetime import datetime, timedelta, timezone
 
+    scoped_agency_id, owner_user_id = await _scope_analytics(db, current_user, agency_id, report_id)
     query = select(DetailedObservation, Report.agency_id).join(Report, DetailedObservation.report_id == Report.report_id)
     
     if report_id:
         query = query.where(DetailedObservation.report_id == report_id)
-    if agency_id:
-        query = query.where(Report.agency_id == agency_id)
+    elif owner_user_id:
+        query = query.where(Report.uploaded_by == owner_user_id)
+    elif scoped_agency_id:
+        query = query.where(Report.agency_id == scoped_agency_id)
         
     if time_range and time_range != 'ALL':
         days = 0
@@ -261,16 +295,17 @@ async def get_dashboard_aggregates(
     db: AsyncSession = Depends(get_db),
 ):
     """Fetch all dashboard analytics in a single highly-optimized payload."""
-    summary = await analytics_service.get_summary(db, agency_id, report_id, time_range, severities, statuses)
-    severity_dist = await analytics_service.get_severity_distribution(db, agency_id, report_id, time_range, severities, statuses)
-    status_dist = await analytics_service.get_status_distribution(db, agency_id, report_id, time_range, severities, statuses)
-    cvss_dist = await analytics_service.get_cvss_distribution(db, agency_id, report_id, time_range, severities, statuses)
-    trend = await analytics_service.get_trend(db, agency_id, report_id, time_range, severities, statuses)
-    categories = await analytics_service.get_category_breakdown(db, agency_id, report_id, time_range, severities, statuses)
-    top_cwe = await analytics_service.get_top_cwe(db, agency_id, report_id, time_range, severities, statuses)
-    top_cve = await analytics_service.get_top_cve(db, agency_id, report_id, time_range, severities, statuses)
-    affected_assets = await analytics_service.get_affected_assets(db, agency_id, report_id, time_range, severities, statuses)
-    new_vs_repeat = await analytics_service.get_new_vs_repeat(db, agency_id, report_id, time_range, severities, statuses)
+    scoped_agency_id, owner_user_id = await _scope_analytics(db, current_user, agency_id, report_id)
+    summary = await analytics_service.get_summary(db, scoped_agency_id, report_id, time_range, severities, statuses, owner_user_id=owner_user_id)
+    severity_dist = await analytics_service.get_severity_distribution(db, scoped_agency_id, report_id, time_range, severities, statuses, owner_user_id=owner_user_id)
+    status_dist = await analytics_service.get_status_distribution(db, scoped_agency_id, report_id, time_range, severities, statuses, owner_user_id=owner_user_id)
+    cvss_dist = await analytics_service.get_cvss_distribution(db, scoped_agency_id, report_id, time_range, severities, statuses, owner_user_id=owner_user_id)
+    trend = await analytics_service.get_trend(db, scoped_agency_id, report_id, time_range, severities, statuses, owner_user_id=owner_user_id)
+    categories = await analytics_service.get_category_breakdown(db, scoped_agency_id, report_id, time_range, severities, statuses, owner_user_id=owner_user_id)
+    top_cwe = await analytics_service.get_top_cwe(db, scoped_agency_id, report_id, time_range, severities, statuses, owner_user_id=owner_user_id)
+    top_cve = await analytics_service.get_top_cve(db, scoped_agency_id, report_id, time_range, severities, statuses, owner_user_id=owner_user_id)
+    affected_assets = await analytics_service.get_affected_assets(db, scoped_agency_id, report_id, time_range, severities, statuses, owner_user_id=owner_user_id)
+    new_vs_repeat = await analytics_service.get_new_vs_repeat(db, scoped_agency_id, report_id, time_range, severities, statuses, owner_user_id=owner_user_id)
     
     results = [summary, severity_dist, status_dist, cvss_dist, trend, categories, top_cwe, top_cve, affected_assets, new_vs_repeat]
 
