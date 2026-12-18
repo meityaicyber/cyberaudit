@@ -1,0 +1,134 @@
+name: CyberAudit SSDLC Security & Verification Pipeline
+
+on:
+  pull_request:
+    branches: ["main", "master", "develop", "clustring", "ssdlc-security-hardening"]
+  push:
+    branches: ["main", "master", "ssdlc-security-hardening"]
+  schedule:
+    # Weekly scheduled dependency & image vulnerability scan (Mondays 03:00 UTC)
+    - cron: "0 3 * * 1"
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  unit-and-security-tests:
+    name: Automated Functional & Security Regression Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip pytest
+          pip install -r backend/backend/requirements.txt
+          pip install -r backend/ai_pipeline/requirements.txt
+          pip install -e document-standardization
+
+      - name: Install Node.js dependencies
+        run: |
+          npm --prefix backend/services ci
+          npm --prefix backend/frontend ci
+
+      - name: Run Infrastructure & Backend Security Tests
+        env:
+          PYTHONPATH: backend/backend
+        run: pytest backend/backend/tests/
+
+      - name: Run AI Pipeline Security Tests
+        env:
+          PYTHONPATH: backend/ai_pipeline
+        run: pytest backend/ai_pipeline/test_ai_pipeline_security.py
+
+      - name: Run Document Standardization Security & Backend Tests
+        env:
+          PYTHONPATH: document-standardization
+        run: pytest document-standardization/tests/test_security_hardening.py document-standardization/tests/test_backends.py
+
+      - name: Run Node Services Dashboard Security Tests
+        run: npm --prefix backend/services test
+
+      - name: Run Frontend Unit Tests & Production Build
+        run: |
+          node --test backend/frontend/src/api/tokenStore.test.mjs backend/frontend/src/utils/excelMapping.test.mjs
+          npm --prefix backend/frontend run build
+
+  sast-and-secret-scans:
+    name: SAST, Dependency Audit, Container Scan & SBOM
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Scanners (Bandit, Semgrep, pip-audit, CycloneDX)
+        run: |
+          python -m pip install --upgrade pip bandit semgrep pip-audit cyclonedx-bom
+          mkdir -p scan-reports
+
+      - name: Run Bandit SAST (fail on HIGH/CRITICAL severity)
+        run: |
+          bandit -r backend/backend/app backend/ai_pipeline document-standardization/report_to_json -ll -ii -f json -o scan-reports/bandit.json || true
+          bandit -r backend/backend/app backend/ai_pipeline document-standardization/report_to_json --severity-level high --confidence-level medium
+
+      - name: Run Semgrep SAST
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: p/security-audit p/owasp-top-ten p/python p/javascript
+          generateSarif: "1"
+
+      - name: Run pip-audit on Python manifests
+        run: |
+          pip-audit -r backend/backend/requirements.txt -f json -o scan-reports/pip-audit-backend.json
+          pip-audit -r backend/ai_pipeline/requirements.txt -f json -o scan-reports/pip-audit-ai.json
+
+      - name: Run npm audit (fail on high/critical)
+        run: |
+          npm --prefix backend/frontend ci
+          npm --prefix backend/frontend audit --audit-level=high
+          npm --prefix backend/services ci
+          npm --prefix backend/services audit --audit-level=high
+
+      - name: Run Gitleaks Secret Scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate CycloneDX SBOMs
+        run: |
+          npm --prefix backend/frontend sbom --sbom-format cyclonedx > scan-reports/sbom-frontend.cdx.json
+          npm --prefix backend/services sbom --sbom-format cyclonedx > scan-reports/sbom-services.cdx.json
+          cyclonedx-py requirements backend/backend/requirements.txt -o scan-reports/sbom-backend.cdx.json
+
+      - name: Run Trivy Filesystem & Dockerfile Misconfiguration Scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          severity: "CRITICAL,HIGH"
+          exit-code: "1"
+
+      - name: Upload Security Scan & SBOM Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ssdlc-security-reports
+          path: scan-reports/
