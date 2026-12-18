@@ -8,6 +8,7 @@ import {
 } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
 import api from '../api/axios';
+import { getAccessToken } from '../api/tokenStore';
 import { generateMappingWorkbookBlob, parseMappingExcelFile } from '../utils/excelMapping';
 import { useBulkUpload } from '../contexts/BulkUploadContext';
 import BatchHistoryPanel from '../components/BatchHistoryPanel';
@@ -72,6 +73,11 @@ function UploadReportPage() {
     async (acceptedFiles) => {
       if (acceptedFiles.length === 0) return;
       const file = acceptedFiles[0];
+      const MAX_UPLOAD_BYTES = 1000 * 1024 * 1024;
+      if (file.size > MAX_UPLOAD_BYTES) {
+        setError('File exceeds maximum allowed size of 1000 MB.');
+        return;
+      }
       setError(''); setResult(null); setUploading(true); setProgress(0);
 
       const formData = new FormData();
@@ -90,10 +96,11 @@ function UploadReportPage() {
           enqueueSnackbar('File uploaded successfully! Running AI pipeline...', { variant: 'info' });
           setPipelineLog('Starting AI pipeline...');
           
-          const token = localStorage.getItem('access_token');
+          const token = getAccessToken();
           const streamRes = await fetch(`${api.defaults.baseURL || ''}/api/reports/${reportId}/run-pipeline`, {
             method: 'POST',
-            headers: { 'Authorization': `Bearer ${token}` }
+            credentials: 'include',
+            headers: token ? { 'Authorization': `Bearer ${token}` } : {},
           });
           if (!streamRes.ok) {
             const errText = await streamRes.text();
@@ -208,10 +215,11 @@ function UploadReportPage() {
         setPasswordRequired(false); setPasswordInput(''); setPendingFile(null);
         setPipelineLog('Starting AI pipeline...');
         
-        const token = localStorage.getItem('access_token');
+        const token = getAccessToken();
         const streamRes = await fetch(`${api.defaults.baseURL || ''}/api/reports/${reportId}/run-pipeline`, {
           method: 'POST',
-          headers: { 'Authorization': `Bearer ${token}` }
+          credentials: 'include',
+          headers: token ? { 'Authorization': `Bearer ${token}` } : {},
         });
         if (!streamRes.ok) {
           const errText = await streamRes.text();

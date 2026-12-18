@@ -1,36 +1,34 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import api from '../api/axios';
+import api, { refreshAccessToken } from '../api/axios';
+import {
+  clearAuthMemory,
+  getAccessToken,
+  getCsrfToken,
+  setAccessToken,
+  setCsrfToken,
+} from '../api/tokenStore';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem('user');
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      localStorage.removeItem('user');
-      return null;
-    }
-  });
+  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   const fetchMe = useCallback(async () => {
-    const token = localStorage.getItem('access_token');
-    if (!token) {
-      setLoading(false);
-      return;
-    }
     try {
+      if (!getAccessToken()) {
+        if (!getCsrfToken()) {
+          setUser(null);
+          setLoading(false);
+          return;
+        }
+        await refreshAccessToken();
+      }
       const response = await api.get('/api/auth/me');
-      const userData = response.data;
-      setUser(userData);
-      localStorage.setItem('user', JSON.stringify(userData));
+      setUser(response.data);
     } catch {
       setUser(null);
-      localStorage.removeItem('user');
-      localStorage.removeItem('access_token');
-      localStorage.removeItem('refresh_token');
+      clearAuthMemory();
     } finally {
       setLoading(false);
     }
@@ -42,23 +40,28 @@ export function AuthProvider({ children }) {
 
   const login = async (username, password) => {
     const response = await api.post('/api/auth/login', { username, password });
-    const { access_token, refresh_token } = response.data;
-    localStorage.setItem('access_token', access_token);
-    localStorage.setItem('refresh_token', refresh_token);
+    const { access_token, csrf_token } = response.data || {};
+    setAccessToken(access_token);
+    if (csrf_token) {
+      setCsrfToken(csrf_token);
+    }
     await fetchMe();
     return response.data;
   };
 
   const logout = async () => {
     try {
-      await api.post('/api/auth/logout');
+      const csrfToken = getCsrfToken();
+      await api.post(
+        '/api/auth/logout',
+        {},
+        csrfToken ? { headers: { 'X-CSRF-Token': csrfToken } } : undefined
+      );
     } catch {
       // ignore errors on logout
     }
     setUser(null);
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('refresh_token');
-    localStorage.removeItem('user');
+    clearAuthMemory();
   };
 
   const hasRole = (role) => {

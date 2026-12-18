@@ -1,6 +1,7 @@
 import React, { createContext, useState, useContext, useRef, useEffect, useCallback } from 'react';
 import { useSnackbar } from 'notistack';
 import api from '../api/axios';
+import { getAccessToken } from '../api/tokenStore';
 
 const BulkUploadContext = createContext();
 
@@ -62,14 +63,13 @@ export const BulkUploadProvider = ({ children }) => {
     setStreamStatus('connecting');
 
     const streamUrl = `${api.defaults.baseURL || ''}/api/batches/${batchId}/stream`;
-    const token = localStorage.getItem('access_token');
+    const token = getAccessToken();
 
     (async () => {
       try {
         const response = await fetch(streamUrl, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          credentials: 'include',
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
           signal: controller.signal,
         });
 
