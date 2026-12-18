@@ -2,13 +2,18 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const {
+    createApp,
     createAuthMiddleware,
+    createCorsMiddleware,
+    createRateLimiter,
     extractTokenFromRequest,
+    getAllowedContainers,
     hasRecentErrors,
     isValidToken,
     listContainers,
     redactSensitiveLogs,
     securityHeadersMiddleware,
+    truncateLogs,
     validateContainerName,
 } = require('../server');
 
@@ -138,6 +143,134 @@ test('listContainers and hasRecentErrors use argv execution without shell interp
     assert.equal(containers.length, 1);
     assert.equal(containers[0].name, 'cyber-audit-backend');
     assert.equal(await hasRecentErrors('bad;name', mockExec), false);
+    assert.equal(await hasRecentErrors('unrelated-container', mockExec), false);
     assert.equal(calls.length, 1);
     assert.equal(calls[0][0], 'docker');
+});
+
+test('validateContainerName enforces strict service allowlist when provided', () => {
+    const allowed = getAllowedContainers('cyber-audit-backend,cyber-audit-db');
+    assert.equal(validateContainerName('cyber-audit-backend', allowed), true);
+    assert.equal(validateContainerName('arbitrary-container', allowed), false);
+});
+
+test('createCorsMiddleware blocks untrusted origins and allows trusted origins', () => {
+    const cors = createCorsMiddleware(['http://127.0.0.1:8005']);
+    const makeRes = () => ({
+        statusCode: 200,
+        headers: {},
+        body: '',
+        setHeader(k, v) { this.headers[k] = v; },
+        status(code) { this.statusCode = code; return this; },
+        send(msg) { this.body = msg; return this; },
+        end() { return this; },
+    });
+
+    let nextCalled = false;
+    const blockedRes = makeRes();
+    cors({ headers: { origin: 'https://evil.example' }, method: 'GET' }, blockedRes, () => { nextCalled = true; });
+    assert.equal(blockedRes.statusCode, 403);
+    assert.equal(nextCalled, false);
+
+    const allowedRes = makeRes();
+    cors({ headers: { origin: 'http://127.0.0.1:8005' }, method: 'GET' }, allowedRes, () => { nextCalled = true; });
+    assert.equal(nextCalled, true);
+    assert.equal(allowedRes.headers['Access-Control-Allow-Origin'], 'http://127.0.0.1:8005');
+});
+
+test('createRateLimiter enforces request ceiling with 429', () => {
+    let now = 1000;
+    const limiter = createRateLimiter({ windowMs: 10000, maxRequests: 2, nowFn: () => now });
+    const makeRes = () => ({
+        statusCode: 200,
+        headers: {},
+        body: '',
+        setHeader(k, v) { this.headers[k] = v; },
+        status(code) { this.statusCode = code; return this; },
+        send(msg) { this.body = msg; return this; },
+    });
+
+    let passCount = 0;
+    limiter({ ip: '127.0.0.1' }, makeRes(), () => { passCount += 1; });
+    limiter({ ip: '127.0.0.1' }, makeRes(), () => { passCount += 1; });
+    const throttled = makeRes();
+    limiter({ ip: '127.0.0.1' }, throttled, () => { passCount += 1; });
+
+    assert.equal(passCount, 2);
+    assert.equal(throttled.statusCode, 429);
+    assert.equal(throttled.headers['Retry-After'], '10');
+});
+
+test('truncateLogs limits log size cleanly', () => {
+    const big = 'A'.repeat(1024);
+    const truncated = truncateLogs(big, 128);
+    assert.ok(truncated.includes('truncated older log output'));
+    assert.ok(truncated.length < big.length);
+});
+
+test('Express app rejects unauthenticated and unauthorized log requests and renders redacted logs when authorized', async () => {
+    const app = createApp({
+        getExpectedToken: () => 'super-secret-dashboard-token',
+        allowedContainers: new Set(['cyber-audit-backend']),
+        execFn: async (bin, args) => {
+            if (args[0] === 'ps') {
+                return { stdout: 'cyber-audit-backend|running|Up 5m\nother-service|running|Up 5m\n', stderr: '' };
+            }
+            return { stdout: 'INFO ok\nSECRET_KEY=topsecret123\n', stderr: '' };
+        },
+    });
+
+    // Test route middleware stack directly without binding a network socket if sandbox restricts sockets
+    const invokeRoute = (method, urlPath, headers = {}) =>
+        new Promise((resolve, reject) => {
+            const chunks = [];
+            const req = {
+                method,
+                url: urlPath,
+                originalUrl: urlPath,
+                headers: Object.fromEntries(Object.entries(headers).map(([k, v]) => [k.toLowerCase(), v])),
+                socket: { remoteAddress: '127.0.0.1' },
+                unpipe() {},
+                resume() {},
+            };
+            const res = {
+                statusCode: 200,
+                locals: {},
+                headers: {},
+                setHeader(k, v) { this.headers[k.toLowerCase()] = v; },
+                getHeader(k) { return this.headers[k.toLowerCase()]; },
+                removeHeader(k) { delete this.headers[k.toLowerCase()]; },
+                writeHead(code) { this.statusCode = code; return this; },
+                write(chunk) { chunks.push(Buffer.from(chunk)); return true; },
+                end(chunk) {
+                    if (chunk) chunks.push(Buffer.from(chunk));
+                    this.body = Buffer.concat(chunks).toString('utf8');
+                    resolve(this);
+                },
+            };
+            app.handle(req, res, reject);
+        });
+
+    const unauth = await invokeRoute('GET', '/');
+    assert.equal(unauth.statusCode, 401);
+
+    const invalidToken = await invokeRoute('GET', '/', { Authorization: 'Bearer wrong-token' });
+    assert.equal(invalidToken.statusCode, 401);
+
+    const badContainer = await invokeRoute('GET', '/logs/other-service', {
+        Authorization: 'Bearer super-secret-dashboard-token',
+    });
+    assert.equal(badContainer.statusCode, 400);
+
+    const injContainer = await invokeRoute('GET', '/logs/cyber-audit-backend;id', {
+        Authorization: 'Bearer super-secret-dashboard-token',
+    });
+    assert.equal(injContainer.statusCode, 400);
+
+    const okLogs = await invokeRoute('GET', '/logs/cyber-audit-backend', {
+        Authorization: 'Bearer super-secret-dashboard-token',
+    });
+    assert.equal(okLogs.statusCode, 200);
+    assert.ok(!okLogs.body.includes('topsecret123'));
+    assert.ok(okLogs.body.includes('[REDACTED]'));
 });

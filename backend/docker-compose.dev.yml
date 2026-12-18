@@ -1,0 +1,22 @@
+# Development override for CyberAudit
+# Usage: docker compose --env-file .env.dev -f docker-compose.yml -f docker-compose.dev.yml up -d
+# NEVER use this override in production.
+
+services:
+  backend:
+    environment:
+      APP_ENV: development
+      ENVIRONMENT: development
+      DEBUG: "true"
+      ENABLE_API_DOCS: "true"
+      COOKIE_SECURE: "false"
+      CLAMAV_REQUIRED: "false"
+    volumes:
+      - ./backend/app:/app/app:ro
+    read_only: false
+
+  ai-pipeline:
+    environment:
+      - APP_ENV=development
+      - ENVIRONMENT=development
+    read_only: false
