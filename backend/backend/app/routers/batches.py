@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.database import get_db
-from app.dependencies import get_current_user, require_roles
+from app.dependencies import get_current_user, require_roles, is_admin
 from app.models.user import User
 from app.schemas.batch import (
     BatchCreateServerPathRequest,
@@ -30,7 +30,7 @@ from app.schemas.batch import (
     BatchItemOut,
 )
 from app.services import batch_service, audit_service
-from app.utils.file_utils import sanitize_filename
+from app.utils.file_utils import sanitize_filename, read_upload_with_limit
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/batches", tags=["Batches"])
@@ -132,13 +132,24 @@ async def create_batch_from_upload(
         except Exception:
             pass
 
+    if not is_admin(current_user):
+        user_agency_id = getattr(current_user, "agency_id", None)
+        if agency_id is not None and user_agency_id is not None and agency_id != user_agency_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to create batches for another agency",
+            )
+        if agency_id is None and user_agency_id is not None:
+            agency_id = user_agency_id
+
     max_single_bytes = settings.MAX_FILE_SIZE_MB * 1024 * 1024
     max_total_bytes = settings.MAX_ZIP_EXTRACTED_MB * 1024 * 1024
     total_bytes = 0
     file_tuples = []
     for f in files:
-        contents = await f.read()
-        if len(contents) > max_single_bytes:
+        try:
+            contents = await read_upload_with_limit(f, max_single_bytes)
+        except ValueError:
             raise HTTPException(
                 status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
                 detail=f"File '{sanitize_filename(f.filename)}' exceeds maximum allowed size of {settings.MAX_FILE_SIZE_MB}MB",
@@ -230,17 +241,28 @@ async def create_batch_from_zip_upload(
         except Exception:
             pass
 
-    zip_bytes = await file.read()
+    if not is_admin(current_user):
+        user_agency_id = getattr(current_user, "agency_id", None)
+        if agency_id is not None and user_agency_id is not None and agency_id != user_agency_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to create ZIP batches for another agency",
+            )
+        if agency_id is None and user_agency_id is not None:
+            agency_id = user_agency_id
+
+    max_zip_bytes = settings.MAX_FILE_SIZE_MB * 1024 * 1024
+    try:
+        zip_bytes = await read_upload_with_limit(file, max_zip_bytes)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"ZIP archive exceeds maximum allowed size of {settings.MAX_FILE_SIZE_MB}MB",
+        )
     if not zip_bytes:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Uploaded ZIP file is empty",
-        )
-    max_zip_bytes = settings.MAX_FILE_SIZE_MB * 1024 * 1024
-    if len(zip_bytes) > max_zip_bytes:
-        raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail=f"ZIP archive exceeds maximum allowed size of {settings.MAX_FILE_SIZE_MB}MB",
         )
 
     try:

@@ -46,6 +46,7 @@ class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(..., min_length=8, max_length=128)
     full_name: Optional[str] = Field(None, max_length=255)
+    agency_id: Optional[UUID] = None
     roles: List[str] = Field(default=["AUDITOR"])
 
     @field_validator("username")
@@ -69,6 +70,7 @@ class UserCreate(BaseModel):
 class UserUpdate(BaseModel):
     email: Optional[EmailStr] = None
     full_name: Optional[str] = Field(None, max_length=255)
+    agency_id: Optional[UUID] = None
     is_active: Optional[bool] = None
     roles: Optional[List[str]] = None
 
@@ -85,6 +87,7 @@ class UserOut(BaseModel):
     username: str
     email: str
     full_name: Optional[str] = None
+    agency_id: Optional[UUID] = None
     is_active: bool
     last_login: Optional[datetime] = None
     created_at: datetime
@@ -101,6 +104,7 @@ class UserOut(BaseModel):
             username=user.username,
             email=user.email,
             full_name=user.full_name,
+            agency_id=getattr(user, "agency_id", None),
             is_active=user.is_active,
             last_login=user.last_login,
             created_at=user.created_at,

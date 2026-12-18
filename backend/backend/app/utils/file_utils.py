@@ -19,6 +19,24 @@ MIME_TYPE_MAP = {
 _SAFE_FILENAME_RE = re.compile(r"[^A-Za-z0-9._ -]")
 
 
+async def read_upload_with_limit(upload_file, max_bytes: int, chunk_size: int = 1024 * 1024) -> bytes:
+    """
+    Stream-read a FastAPI UploadFile in chunks and fail immediately if size exceeds max_bytes.
+    Prevents unbounded memory allocation before file size validation.
+    """
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        chunk = await upload_file.read(chunk_size)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > max_bytes:
+            raise ValueError(f"Upload exceeds maximum allowed size of {max_bytes // (1024 * 1024)}MB")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
 def sanitize_filename(filename: Optional[str], fallback: str = "report") -> str:
     """Return a safe single-segment filename without path separators or header injection chars."""
     if not filename:

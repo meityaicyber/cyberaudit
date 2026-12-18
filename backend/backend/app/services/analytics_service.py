@@ -8,10 +8,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.report import DetailedObservation, ReportsData, ObservationSeverity, ObservationStatus, Report
 
 
-def apply_orm_filters(query, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None):
+def apply_orm_filters(query, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None, owner_user_id: Optional[UUID] = None):
     from datetime import datetime, timedelta, timezone
     if report_id:
         query = query.where(DetailedObservation.report_id == report_id)
+    elif owner_user_id:
+        query = query.join(Report, DetailedObservation.report_id == Report.report_id).where(Report.uploaded_by == owner_user_id)
     elif agency_id:
         query = query.join(Report, DetailedObservation.report_id == Report.report_id).where(Report.agency_id == agency_id)
         
@@ -100,29 +102,29 @@ def apply_raw_filters(where_clauses, params, time_range: Optional[str] = None, s
                 where_clauses.append(f"v.status IN ({','.join(placeholders)})")
 
 
-async def get_summary(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None) -> dict:
+async def get_summary(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None, owner_user_id: Optional[UUID] = None) -> dict:
     """Get high-level vulnerability analytics summary."""
     # Total detailed_observations
     total_query = select(func.count(DetailedObservation.finding_id))
-    total_query = apply_orm_filters(total_query, agency_id, report_id, time_range, severities, statuses)
+    total_query = apply_orm_filters(total_query, agency_id, report_id, time_range, severities, statuses, owner_user_id)
     total_result = await db.execute(total_query)
     total_detailed_observations = total_result.scalar() or 0
 
     # Open detailed_observations
     open_query = select(func.count(DetailedObservation.finding_id)).where(DetailedObservation.status == ObservationStatus.OPEN)
-    open_query = apply_orm_filters(open_query, agency_id, report_id, time_range, severities, statuses)
+    open_query = apply_orm_filters(open_query, agency_id, report_id, time_range, severities, statuses, owner_user_id)
     open_result = await db.execute(open_query)
     open_detailed_observations = open_result.scalar() or 0
 
     # Closed detailed_observations
     closed_query = select(func.count(DetailedObservation.finding_id)).where(DetailedObservation.status == ObservationStatus.CLOSED)
-    closed_query = apply_orm_filters(closed_query, agency_id, report_id, time_range, severities, statuses)
+    closed_query = apply_orm_filters(closed_query, agency_id, report_id, time_range, severities, statuses, owner_user_id)
     closed_result = await db.execute(closed_query)
     closed_detailed_observations = closed_result.scalar() or 0
 
     # Average CVSS score
     avg_query = select(func.avg(DetailedObservation.cvss_score)).where(DetailedObservation.cvss_score.isnot(None))
-    avg_query = apply_orm_filters(avg_query, agency_id, report_id, time_range, severities, statuses)
+    avg_query = apply_orm_filters(avg_query, agency_id, report_id, time_range, severities, statuses, owner_user_id)
     avg_result = await db.execute(avg_query)
     avg_cvss = avg_result.scalar()
     avg_cvss_score = round(float(avg_cvss), 1) if avg_cvss is not None else None
@@ -131,13 +133,13 @@ async def get_summary(db: AsyncSession, agency_id: Optional[UUID] = None, report
     severity_counts = {}
     for level in ObservationSeverity:
         count_query = select(func.count(DetailedObservation.finding_id)).where(DetailedObservation.severity == level)
-        count_query = apply_orm_filters(count_query, agency_id, report_id, time_range, severities, statuses)
+        count_query = apply_orm_filters(count_query, agency_id, report_id, time_range, severities, statuses, owner_user_id)
         count_result = await db.execute(count_query)
         severity_counts[level.value] = count_result.scalar() or 0
 
     # Reports with detailed_observations
     reports_query = select(func.count(func.distinct(DetailedObservation.report_id)))
-    reports_query = apply_orm_filters(reports_query, agency_id, report_id, time_range, severities, statuses)
+    reports_query = apply_orm_filters(reports_query, agency_id, report_id, time_range, severities, statuses, owner_user_id)
     reports_result = await db.execute(reports_query)
     reports_with_detailed_observations = reports_result.scalar() or 0
 
@@ -155,14 +157,14 @@ async def get_summary(db: AsyncSession, agency_id: Optional[UUID] = None, report
     }
 
 
-async def get_severity_distribution(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None) -> list:
+async def get_severity_distribution(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None, owner_user_id: Optional[UUID] = None) -> list:
     """Get vulnerability count per severity level."""
     query = select(
         cast(DetailedObservation.severity, String).label("severity"),
         func.count(DetailedObservation.finding_id).label("count"),
     ).where(DetailedObservation.severity.isnot(None))
     
-    query = apply_orm_filters(query, agency_id, report_id, time_range, severities, statuses)
+    query = apply_orm_filters(query, agency_id, report_id, time_range, severities, statuses, owner_user_id)
     query = query.group_by(DetailedObservation.severity).order_by(func.count(DetailedObservation.finding_id).desc())
     
     result = await db.execute(query)
@@ -180,14 +182,14 @@ async def get_severity_distribution(db: AsyncSession, agency_id: Optional[UUID] 
     ]
 
 
-async def get_status_distribution(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None) -> list:
+async def get_status_distribution(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None, owner_user_id: Optional[UUID] = None) -> list:
     """Get vulnerability count per status."""
     query = select(
         cast(DetailedObservation.status, String).label("status"),
         func.count(DetailedObservation.finding_id).label("count"),
     ).where(DetailedObservation.status.isnot(None))
 
-    query = apply_orm_filters(query, agency_id, report_id, time_range, severities, statuses)
+    query = apply_orm_filters(query, agency_id, report_id, time_range, severities, statuses, owner_user_id)
     query = query.group_by(DetailedObservation.status).order_by(func.count(DetailedObservation.finding_id).desc())
 
     result = await db.execute(query)
@@ -205,7 +207,7 @@ async def get_status_distribution(db: AsyncSession, agency_id: Optional[UUID] = 
     ]
 
 
-async def get_cvss_distribution(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None) -> list:
+async def get_cvss_distribution(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None, owner_user_id: Optional[UUID] = None) -> list:
     """Get CVSS score histogram buckets."""
     buckets = []
     ranges = [
@@ -227,7 +229,7 @@ async def get_cvss_distribution(db: AsyncSession, agency_id: Optional[UUID] = No
             DetailedObservation.cvss_score >= low,
             DetailedObservation.cvss_score < high,
         )
-        query = apply_orm_filters(query, agency_id, report_id, time_range, severities, statuses)
+        query = apply_orm_filters(query, agency_id, report_id, time_range, severities, statuses, owner_user_id)
         result = await db.execute(query)
         count = result.scalar() or 0
         buckets.append({"range": label, "count": count})
@@ -235,7 +237,7 @@ async def get_cvss_distribution(db: AsyncSession, agency_id: Optional[UUID] = No
     return buckets
 
 
-async def get_category_breakdown(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None) -> list:
+async def get_category_breakdown(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None, owner_user_id: Optional[UUID] = None) -> list:
     """Get top 15 vulnerability categories by count."""
     query = select(
         DetailedObservation.impact_level,
@@ -244,7 +246,7 @@ async def get_category_breakdown(db: AsyncSession, agency_id: Optional[UUID] = N
     # causes asyncpg to reject the bound value as an invalid enum member.
     ).where(DetailedObservation.impact_level.isnot(None))
     
-    query = apply_orm_filters(query, agency_id, report_id, time_range, severities, statuses)
+    query = apply_orm_filters(query, agency_id, report_id, time_range, severities, statuses, owner_user_id)
     query = query.group_by(DetailedObservation.impact_level).order_by(func.count(DetailedObservation.finding_id).desc()).limit(15)
 
     result = await db.execute(query)
@@ -252,7 +254,7 @@ async def get_category_breakdown(db: AsyncSession, agency_id: Optional[UUID] = N
     return [{"impact_level": row.impact_level, "count": row.count} for row in rows]
 
 
-async def get_trend(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None) -> list:
+async def get_trend(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None, owner_user_id: Optional[UUID] = None) -> list:
     """Get vulnerability count by month (last 12 months) based on reports_data.report_date."""
     # Use raw SQL for date_trunc which is PostgreSQL specific
     base_sql = """
@@ -272,6 +274,10 @@ async def get_trend(db: AsyncSession, agency_id: Optional[UUID] = None, report_i
     if report_id:
         where_clauses.append("v.report_id = :report_id")
         params["report_id"] = str(report_id)
+    elif owner_user_id:
+        base_sql += " JOIN reports r ON v.report_id = r.report_id "
+        where_clauses.append("r.uploaded_by = :owner_user_id")
+        params["owner_user_id"] = str(owner_user_id)
     elif agency_id:
         base_sql += " JOIN reports r ON v.report_id = r.report_id "
         where_clauses.append("r.agency_id = :agency_id")
@@ -289,7 +295,7 @@ async def get_trend(db: AsyncSession, agency_id: Optional[UUID] = None, report_i
     return [{"month": row.month, "count": row.count} for row in rows]
 
 
-async def get_top_cwe(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None) -> list:
+async def get_top_cwe(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None, owner_user_id: Optional[UUID] = None) -> list:
     """Get top 10 CWE IDs by frequency (unnest the cwe array)."""
     base_sql = """
         SELECT cwe_item.cwe_id, COUNT(*) AS count
@@ -302,6 +308,10 @@ async def get_top_cwe(db: AsyncSession, agency_id: Optional[UUID] = None, report
     if report_id:
         where_clauses.append("v.report_id = :report_id")
         params["report_id"] = str(report_id)
+    elif owner_user_id:
+        base_sql += " JOIN reports AS r ON v.report_id = r.report_id "
+        where_clauses.append("r.uploaded_by = :owner_user_id")
+        params["owner_user_id"] = str(owner_user_id)
     elif agency_id:
         base_sql += " JOIN reports AS r ON v.report_id = r.report_id "
         where_clauses.append("r.agency_id = :agency_id")
@@ -321,7 +331,7 @@ async def get_top_cwe(db: AsyncSession, agency_id: Optional[UUID] = None, report
     return [{"cwe_id": row.cwe_id, "count": row.count} for row in rows]
 
 
-async def get_top_cve(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None) -> list:
+async def get_top_cve(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None, owner_user_id: Optional[UUID] = None) -> list:
     """Get top 10 CVE IDs by frequency (unnest the cve_id array)."""
     base_sql = """
         SELECT cve_item.cve_id, COUNT(*) AS count
@@ -334,6 +344,10 @@ async def get_top_cve(db: AsyncSession, agency_id: Optional[UUID] = None, report
     if report_id:
         where_clauses.append("v.report_id = :report_id")
         params["report_id"] = str(report_id)
+    elif owner_user_id:
+        base_sql += " JOIN reports AS r ON v.report_id = r.report_id "
+        where_clauses.append("r.uploaded_by = :owner_user_id")
+        params["owner_user_id"] = str(owner_user_id)
     elif agency_id:
         base_sql += " JOIN reports AS r ON v.report_id = r.report_id "
         where_clauses.append("r.agency_id = :agency_id")
@@ -353,7 +367,7 @@ async def get_top_cve(db: AsyncSession, agency_id: Optional[UUID] = None, report
     return [{"cve_id": row.cve_id, "count": row.count} for row in rows]
 
 
-async def get_affected_assets(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None) -> list:
+async def get_affected_assets(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None, owner_user_id: Optional[UUID] = None) -> list:
     """Get top 15 most-attacked assets (unnest the affected_asset array)."""
     base_sql = """
         SELECT asset_item.asset, COUNT(*) AS count
@@ -366,6 +380,10 @@ async def get_affected_assets(db: AsyncSession, agency_id: Optional[UUID] = None
     if report_id:
         where_clauses.append("v.report_id = :report_id")
         params["report_id"] = str(report_id)
+    elif owner_user_id:
+        base_sql += " JOIN reports AS r ON v.report_id = r.report_id "
+        where_clauses.append("r.uploaded_by = :owner_user_id")
+        params["owner_user_id"] = str(owner_user_id)
     elif agency_id:
         base_sql += " JOIN reports AS r ON v.report_id = r.report_id "
         where_clauses.append("r.agency_id = :agency_id")
@@ -385,7 +403,7 @@ async def get_affected_assets(db: AsyncSession, agency_id: Optional[UUID] = None
     return [{"asset": row.asset, "count": row.count} for row in rows]
 
 
-async def get_new_vs_repeat(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None) -> list:
+async def get_new_vs_repeat(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None, owner_user_id: Optional[UUID] = None) -> list:
     """Get count of New vs Repeat findings."""
     query = select(
         DetailedObservation.new_or_repeat,
@@ -394,7 +412,7 @@ async def get_new_vs_repeat(db: AsyncSession, agency_id: Optional[UUID] = None, 
         DetailedObservation.new_or_repeat.isnot(None),
     )
 
-    query = apply_orm_filters(query, agency_id, report_id, time_range, severities, statuses)
+    query = apply_orm_filters(query, agency_id, report_id, time_range, severities, statuses, owner_user_id)
     query = query.group_by(DetailedObservation.new_or_repeat).order_by(func.count(DetailedObservation.finding_id).desc())
 
     result = await db.execute(query)
@@ -402,10 +420,10 @@ async def get_new_vs_repeat(db: AsyncSession, agency_id: Optional[UUID] = None, 
     return [{"type": row.new_or_repeat, "count": row.count} for row in rows]
 
 
-async def get_recent_vulns(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None) -> list:
+async def get_recent_vulns(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None, owner_user_id: Optional[UUID] = None) -> list:
     """Get the latest 10 detailed_observations."""
     query = select(DetailedObservation)
-    query = apply_orm_filters(query, agency_id, report_id, time_range, severities, statuses)
+    query = apply_orm_filters(query, agency_id, report_id, time_range, severities, statuses, owner_user_id)
     query = query.order_by(DetailedObservation.created_at.desc()).limit(10)
 
     result = await db.execute(query)

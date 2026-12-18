@@ -54,18 +54,8 @@ async def upload_report(
         )
         raise ValueError(f"File extension '{extension}' is not allowed. Allowed: .pdf, .docx, .txt")
 
-    # 2. Validate MIME type
+    # 2. Strictly validate MIME type against declared extension (no silent extension rewriting)
     mime_valid, detected_mime = validate_mime_type(file_bytes, extension)
-    
-    # Auto-correct extension if the user uploaded a valid file type with the wrong extension
-    if not mime_valid:
-        if detected_mime.startswith("text/"):
-            extension = ".txt"
-            mime_valid = True
-        elif detected_mime == "application/vnd.openxmlformats-officedocument.wordprocessingml.document" or (detected_mime == "application/zip" and b"word/document.xml" in file_bytes[:200000]):
-            extension = ".docx"
-            mime_valid = True
-            
     if not mime_valid:
         await _create_audit_log(
             db, user_id, None, "FILE_UPLOAD", "FAILED",
@@ -311,8 +301,11 @@ async def get_reports(
     skip: int = 0,
     limit: int = 50,
     search: Optional[str] = None,
+    scoped_agency_id: Optional[uuid.UUID] = None,
+    owner_user_id: Optional[uuid.UUID] = None,
+    requester_user_id: Optional[uuid.UUID] = None,
 ) -> tuple[List[Report], int]:
-    """Get paginated list of reports with optional search."""
+    """Get paginated list of reports with optional search and agency/owner scoping."""
     query = select(Report).options(
         joinedload(Report.uploader),
         joinedload(Report.agency),
@@ -323,6 +316,22 @@ async def get_reports(
         selectinload(Report.report_data).load_only(ReportsData.report_id),
     )
 
+    count_query = select(func.count(Report.report_id))
+
+    if scoped_agency_id is not None:
+        if requester_user_id is not None:
+            scope_filter = or_(
+                Report.agency_id == scoped_agency_id,
+                Report.uploaded_by == requester_user_id,
+            )
+        else:
+            scope_filter = Report.agency_id == scoped_agency_id
+        query = query.where(scope_filter)
+        count_query = count_query.where(scope_filter)
+    elif owner_user_id is not None:
+        query = query.where(Report.uploaded_by == owner_user_id)
+        count_query = count_query.where(Report.uploaded_by == owner_user_id)
+
     if search and search.strip():
         escaped = escape_like_pattern(search.strip()[:200])
         search_filter = or_(
@@ -330,16 +339,9 @@ async def get_reports(
             Report.sha256_hash.ilike(f"%{escaped}%", escape="\\"),
         )
         query = query.where(search_filter)
+        count_query = count_query.where(search_filter)
 
     # Count total
-    count_query = select(func.count(Report.report_id))
-    if search and search.strip():
-        escaped = escape_like_pattern(search.strip()[:200])
-        search_filter = or_(
-            Report.original_filename.ilike(f"%{escaped}%", escape="\\"),
-            Report.sha256_hash.ilike(f"%{escaped}%", escape="\\"),
-        )
-        count_query = count_query.where(search_filter)
     count_result = await db.execute(count_query)
     total = count_result.scalar() or 0
 

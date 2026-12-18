@@ -6,7 +6,7 @@ from sqlalchemy.future import select
 from sqlalchemy import func
 
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, ensure_report_access
 from app.models.user import User
 from app.models.report import Report, ReportImage
 from app.schemas.report import ReportImageOut, ReportImageListOut
@@ -136,13 +136,14 @@ async def list_report_images(
     List all images extracted from a report (figures and/or layout elements).
     Self-heals from SeaweedFS if images were stored in storage but not yet registered in DB.
     """
-    # 1. Verify report exists
+    # 1. Verify report exists and user is authorized
     report = await report_service.get_report_by_id(db, report_id)
     if not report:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Report not found",
         )
+    ensure_report_access(report, current_user)
 
     # 2. Build query
     query = select(ReportImage).where(ReportImage.report_id == report_id)
@@ -195,6 +196,11 @@ async def get_report_image(
     """
     Get metadata for a specific image extracted from a report.
     """
+    report = await report_service.get_report_by_id(db, report_id)
+    if not report:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not found")
+    ensure_report_access(report, current_user)
+
     query = select(ReportImage).where(
         ReportImage.report_id == report_id,
         ReportImage.image_id == image_id,
@@ -219,6 +225,11 @@ async def download_report_image(
     """
     Download or view image bytes from SeaweedFS for a specific extracted image.
     """
+    report = await report_service.get_report_by_id(db, report_id)
+    if not report:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not found")
+    ensure_report_access(report, current_user)
+
     query = select(ReportImage).where(
         ReportImage.report_id == report_id,
         ReportImage.image_id == image_id,
@@ -252,6 +263,11 @@ async def get_report_image_by_tag(
     """
     Find an extracted image by its tag (e.g. `[IMAGE_PAGE_3_FIG_1]` or `IMAGE_PAGE_3_FIG_1`).
     """
+    report = await report_service.get_report_by_id(db, report_id)
+    if not report:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not found")
+    ensure_report_access(report, current_user)
+
     tag_norm = tag.strip()
     tag_with_brackets = f"[{tag_norm}]" if not tag_norm.startswith("[") else tag_norm
     tag_without_brackets = tag_norm.lstrip("[").rstrip("]")
@@ -282,6 +298,11 @@ async def download_report_image_by_tag(
     Enables inline rendering in web markdown or finding views:
     `<img src="/api/reports/{report_id}/images/by-tag/[IMAGE_PAGE_3_FIG_1]/download" />`
     """
+    report = await report_service.get_report_by_id(db, report_id)
+    if not report:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not found")
+    ensure_report_access(report, current_user)
+
     tag_norm = tag.strip()
     tag_with_brackets = f"[{tag_norm}]" if not tag_norm.startswith("[") else tag_norm
     tag_without_brackets = tag_norm.lstrip("[").rstrip("]")
@@ -327,6 +348,7 @@ async def get_report_images_manifest(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Report not found",
         )
+    ensure_report_access(report, current_user)
 
     # 1. Try reading directly from SeaweedFS
     try:

@@ -81,6 +81,7 @@ async def create_user(
             password=user_data.password,
             full_name=user_data.full_name,
             role_names=user_data.roles,
+            agency_id=user_data.agency_id,
         )
         await audit_service.create_audit_log(
             db,
@@ -137,6 +138,7 @@ async def update_user(
             full_name=user_data.full_name,
             is_active=user_data.is_active,
             role_names=user_data.roles,
+            agency_id=user_data.agency_id,
         )
         if not user:
             raise HTTPException(

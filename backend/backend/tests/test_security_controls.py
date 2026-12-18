@@ -208,3 +208,55 @@ class TestBackendSecurityControls(unittest.TestCase):
         self.assertEqual(cleaned["refresh_token"], "[REDACTED]")
         self.assertEqual(cleaned["nested"]["password"], "[REDACTED]")
         self.assertEqual(cleaned["nested"]["role"], "AUDITOR")
+
+    def test_zip_service_rejects_nested_archives_and_corrupt_zips(self):
+        pytest.importorskip("docx")
+        pytest.importorskip("magic")
+        pytest.importorskip("pydantic_settings")
+        from app.services.zip_service import analyze_and_extract_zip
+
+        nested_buf = io.BytesIO()
+        with zipfile.ZipFile(nested_buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("inner.zip", b"PK\x03\x04dummy")
+        with self.assertRaises(ValueError):
+            analyze_and_extract_zip(nested_buf.getvalue())
+
+        with self.assertRaises(ValueError):
+            analyze_and_extract_zip(b"PK\x03\x04corrupted")
+
+    def test_agency_and_ownership_scoping_blocks_cross_user_and_cross_agency(self):
+        pytest.importorskip("fastapi")
+        pytest.importorskip("jose")
+        pytest.importorskip("passlib")
+        pytest.importorskip("pydantic_settings")
+        import uuid
+        from types import SimpleNamespace
+        from fastapi import HTTPException
+        from app.dependencies import can_access_report, ensure_report_access, resolve_scoped_agency_and_owner
+
+        ag1, ag2 = uuid.uuid4(), uuid.uuid4()
+        u1, u2, u_admin = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+        role_auditor = SimpleNamespace(role=SimpleNamespace(role_name="AUDITOR"))
+        role_admin = SimpleNamespace(role=SimpleNamespace(role_name="ADMIN"))
+
+        auditor_ag1 = SimpleNamespace(user_id=u1, agency_id=ag1, roles=[role_auditor])
+        auditor_no_ag = SimpleNamespace(user_id=u2, agency_id=None, roles=[role_auditor])
+        admin_user = SimpleNamespace(user_id=u_admin, agency_id=None, roles=[role_admin])
+
+        report_ag2_other = SimpleNamespace(uploaded_by=u_admin, agency_id=ag2)
+        report_ag1_other = SimpleNamespace(uploaded_by=u_admin, agency_id=ag1)
+        report_u2_owned = SimpleNamespace(uploaded_by=u2, agency_id=None)
+
+        self.assertFalse(can_access_report(report_ag2_other, auditor_ag1))
+        self.assertTrue(can_access_report(report_ag1_other, auditor_ag1))
+        self.assertFalse(can_access_report(report_ag1_other, auditor_no_ag))
+        self.assertTrue(can_access_report(report_u2_owned, auditor_no_ag))
+        self.assertTrue(can_access_report(report_ag2_other, admin_user))
+
+        with self.assertRaises(HTTPException):
+            ensure_report_access(report_ag2_other, auditor_ag1)
+        with self.assertRaises(HTTPException):
+            resolve_scoped_agency_and_owner(auditor_ag1, ag2)
+        self.assertEqual(resolve_scoped_agency_and_owner(auditor_ag1, ag1), (ag1, None))
+        self.assertEqual(resolve_scoped_agency_and_owner(auditor_no_ag, None), (None, u2))
+        self.assertEqual(resolve_scoped_agency_and_owner(admin_user, ag2), (ag2, None))

@@ -39,6 +39,7 @@ logger = logging.getLogger(__name__)
 
 VALID_REPORT_EXTENSIONS = {".pdf", ".docx", ".doc"}
 VALID_TEXT_EXTENSIONS = {".txt", ".csv", ".tsv"}
+DISALLOWED_NESTED_ARCHIVE_EXTENSIONS = {".zip", ".rar", ".7z", ".tar", ".gz", ".bz2", ".xz", ".tgz"}
 
 # Keywords indicating that a docx/txt file contains passwords/credentials
 PWD_FILE_KEYWORDS = {
@@ -293,98 +294,108 @@ def analyze_and_extract_zip(
     total_extracted = 0
     entry_count = 0
 
-    with zipfile.ZipFile(zip_io, "r") as zf:
-        # Pass 1: Scan all entries for password files & report candidates
-        for member in zf.infolist():
-            if member.is_dir():
-                continue
+    try:
+        zf_ctx = zipfile.ZipFile(zip_io, "r")
+    except zipfile.BadZipFile:
+        raise ValueError("Uploaded file is a corrupted or invalid ZIP archive.")
 
-            entry_count += 1
-            if entry_count > max_entries:
-                raise ValueError(f"ZIP archive exceeds maximum allowed entry count ({max_entries}).")
+    try:
+        with zf_ctx as zf:
+            # Pass 1: Scan all entries for password files & report candidates
+            for member in zf.infolist():
+                if member.is_dir():
+                    continue
 
-            # Reject symlinks inside ZIP archives
-            mode = (member.external_attr >> 16) & 0o170000
-            if mode == 0o120000:
-                logger.warning("Skipping symlink entry in zip: %s", member.filename)
-                continue
+                entry_count += 1
+                if entry_count > max_entries:
+                    raise ValueError(f"ZIP archive exceeds maximum allowed entry count ({max_entries}).")
 
-            # Zip-slip prevention & path normalization
-            raw_name = member.filename.replace("\\", "/").lstrip("/")
-            if "\x00" in raw_name:
-                continue
-            path_parts = [p for p in raw_name.split("/") if p and p != "."]
-            if not path_parts or ".." in path_parts:
-                logger.warning(f"Skipping dangerous path traversal entry in zip: {member.filename}")
-                continue
+                # Reject symlinks inside ZIP archives
+                mode = (member.external_attr >> 16) & 0o170000
+                if mode == 0o120000:
+                    logger.warning("Skipping symlink entry in zip: %s", member.filename)
+                    continue
 
-            rel_path = "/".join(path_parts)
-            base_name = sanitize_filename(os.path.basename(rel_path), fallback="")
-            if not base_name:
-                continue
-            dir_path = os.path.dirname(rel_path)
+                # Zip-slip prevention & path normalization
+                raw_name = member.filename.replace("\\", "/").lstrip("/")
+                if "\x00" in raw_name:
+                    continue
+                path_parts = [p for p in raw_name.split("/") if p and p != "."]
+                if not path_parts or ".." in path_parts:
+                    logger.warning(f"Skipping dangerous path traversal entry in zip: {member.filename}")
+                    continue
 
-            # Skip OS metadata and hidden files
-            if base_name.startswith(".") or base_name.startswith("~") or rel_path.startswith("__MACOSX/"):
-                continue
+                rel_path = "/".join(path_parts)
+                base_name = sanitize_filename(os.path.basename(rel_path), fallback="")
+                if not base_name:
+                    continue
+                dir_path = os.path.dirname(rel_path)
 
-            ext = os.path.splitext(base_name)[1].lower()
-            if ext not in VALID_TEXT_EXTENSIONS and ext not in VALID_REPORT_EXTENSIONS:
-                continue
+                # Skip OS metadata and hidden files
+                if base_name.startswith(".") or base_name.startswith("~") or rel_path.startswith("__MACOSX/"):
+                    continue
 
-            # Zip bomb pre-checks (declared size + ratio)
-            if member.file_size > max_single_bytes:
-                raise ValueError(f"ZIP entry '{base_name}' exceeds maximum file size limit.")
-            if member.file_size > 1024 * 1024 and (member.file_size / max(member.compress_size, 1)) > max_ratio:
-                raise ValueError(f"ZIP entry '{base_name}' rejected due to suspicious compression ratio.")
+                ext = os.path.splitext(base_name)[1].lower()
+                if ext in DISALLOWED_NESTED_ARCHIVE_EXTENSIONS:
+                    raise ValueError(f"Nested archive '{base_name}' is not permitted inside uploaded ZIP archives.")
+                if ext not in VALID_TEXT_EXTENSIONS and ext not in VALID_REPORT_EXTENSIONS:
+                    continue
 
-            # Stream read with hard byte cap (prevents spoofed zip headers from causing OOM)
-            chunks = []
-            read_len = 0
-            with zf.open(member, "r") as zmember:
-                while True:
-                    chunk = zmember.read(65536)
-                    if not chunk:
-                        break
-                    read_len += len(chunk)
-                    total_extracted += len(chunk)
-                    if read_len > max_single_bytes:
-                        raise ValueError(f"ZIP entry '{base_name}' exceeds maximum file size limit.")
-                    if total_extracted > max_total_bytes:
-                        raise ValueError("ZIP archive total uncompressed size exceeds maximum allowed limit.")
-                    if read_len > 1024 * 1024 and (read_len / max(member.compress_size, 1)) > max_ratio:
-                        raise ValueError(f"ZIP entry '{base_name}' rejected due to suspicious compression ratio.")
-                    chunks.append(chunk)
-            file_bytes = b"".join(chunks)
+                # Zip bomb pre-checks (declared size + ratio)
+                if member.file_size > max_single_bytes:
+                    raise ValueError(f"ZIP entry '{base_name}' exceeds maximum file size limit.")
+                if member.file_size > 1024 * 1024 and (member.file_size / max(member.compress_size, 1)) > max_ratio:
+                    raise ValueError(f"ZIP entry '{base_name}' rejected due to suspicious compression ratio.")
 
-            # 1. Text files (.txt, .csv, .tsv)
-            if ext in VALID_TEXT_EXTENSIONS:
-                text_content = decode_text_bytes(file_bytes)
-                cands, n_map = extract_passwords_from_text(text_content)
-                for c in cands:
-                    add_dir_password(dir_path, c)
-                for k, v in n_map.items():
-                    global_name_map[k] = v
-                    add_dir_password(dir_path, v)
-                logger.info(f"Harvested {len(cands)} passwords from text file: {rel_path}")
+                # Stream read with hard byte cap (prevents spoofed zip headers from causing OOM)
+                chunks = []
+                read_len = 0
+                with zf.open(member, "r") as zmember:
+                    while True:
+                        chunk = zmember.read(65536)
+                        if not chunk:
+                            break
+                        read_len += len(chunk)
+                        total_extracted += len(chunk)
+                        if read_len > max_single_bytes:
+                            raise ValueError(f"ZIP entry '{base_name}' exceeds maximum file size limit.")
+                        if total_extracted > max_total_bytes:
+                            raise ValueError("ZIP archive total uncompressed size exceeds maximum allowed limit.")
+                        if read_len > 1024 * 1024 and (read_len / max(member.compress_size, 1)) > max_ratio:
+                            raise ValueError(f"ZIP entry '{base_name}' rejected due to suspicious compression ratio.")
+                        chunks.append(chunk)
+                file_bytes = b"".join(chunks)
 
-            # 2. Word documents (.docx)
-            elif ext == ".docx":
-                if is_credential_docx(base_name, file_bytes):
-                    cands, n_map = extract_passwords_from_docx(file_bytes)
+                # 1. Text files (.txt, .csv, .tsv)
+                if ext in VALID_TEXT_EXTENSIONS:
+                    text_content = decode_text_bytes(file_bytes)
+                    cands, n_map = extract_passwords_from_text(text_content)
                     for c in cands:
                         add_dir_password(dir_path, c)
                     for k, v in n_map.items():
                         global_name_map[k] = v
                         add_dir_password(dir_path, v)
-                    logger.info(f"Harvested {len(cands)} passwords from credential Word file: {rel_path}")
-                else:
-                    # Valid report candidate
-                    report_candidates.append((rel_path, dir_path, base_name, file_bytes))
+                    logger.info(f"Harvested {len(cands)} passwords from text file: {rel_path}")
 
-            # 3. PDF and DOC files
-            elif ext in {".pdf", ".doc"}:
-                report_candidates.append((rel_path, dir_path, base_name, file_bytes))
+                # 2. Word documents (.docx)
+                elif ext == ".docx":
+                    if is_credential_docx(base_name, file_bytes):
+                        cands, n_map = extract_passwords_from_docx(file_bytes)
+                        for c in cands:
+                            add_dir_password(dir_path, c)
+                        for k, v in n_map.items():
+                            global_name_map[k] = v
+                            add_dir_password(dir_path, v)
+                        logger.info(f"Harvested {len(cands)} passwords from credential Word file: {rel_path}")
+                    else:
+                        # Valid report candidate
+                        report_candidates.append((rel_path, dir_path, base_name, file_bytes))
+
+                # 3. PDF and DOC files
+                elif ext in {".pdf", ".doc"}:
+                    report_candidates.append((rel_path, dir_path, base_name, file_bytes))
+    except zipfile.BadZipFile:
+        raise ValueError("Uploaded ZIP archive is corrupted or truncated.")
 
         # Pass 2: Decrypt & prepare report candidates
         final_reports: List[ZipExtractedReport] = []

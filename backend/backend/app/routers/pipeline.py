@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 import httpx
 
 from app.database import get_db
-from app.dependencies import get_current_user, require_roles
+from app.dependencies import get_current_user, require_roles, ensure_report_access
 from app.models.user import User
 from app.models.report import ReportsData, DetailedObservation, ReportImage, ObservationSeverity, ObservationStatus, ObservationImpact, ObservationLikelihood, ObservationNewRepeat
 from app.services import report_service, audit_service
@@ -41,13 +41,14 @@ async def run_pipeline(
     """
     from app.utils.seaweedfs_utils import get_file_bytes
 
-    # 1. Fetch the report record
+    # 1. Fetch the report record and verify agency/owner authorization
     report = await report_service.get_report_by_id(db, report_id)
     if not report:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Report not found",
         )
+    ensure_report_access(report, current_user)
 
     if not report.storage or not report.storage.encrypted_file_path:
         raise HTTPException(
