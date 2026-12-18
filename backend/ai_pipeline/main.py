@@ -15,6 +15,8 @@ import re
 import sys
 import tempfile
 import threading
+import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile, status
@@ -28,11 +30,47 @@ logging.basicConfig(
 )
 logger = logging.getLogger("ai_pipeline")
 
-_ENVIRONMENT = os.environ.get("ENVIRONMENT", "development").lower()
+_ENVIRONMENT = (os.environ.get("APP_ENV") or os.environ.get("ENVIRONMENT") or "development").strip().lower()
 _ENABLE_DOCS = os.environ.get("ENABLE_API_DOCS", "false").lower() == "true"
 _MAX_FILE_SIZE_MB = int(os.environ.get("MAX_FILE_SIZE_MB", "1000"))
+_PIPELINE_TIMEOUT_SECONDS = int(os.environ.get("AI_PIPELINE_TIMEOUT_SECONDS", "900"))
 _ALLOWED_EXTENSIONS = {".pdf", ".docx"}
 _REPORT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+_SECRET_LOG_RE = re.compile(
+    r"(?i)(Bearer\s+[A-Za-z0-9\-._~+/]+=*|X-API-Key['\"]?\s*[:=]\s*['\"]?[^\s'\"]+|"
+    r"(?:AI_PIPELINE_API_KEY|SECRET_KEY|HF_TOKEN)\s*[:=]\s*[^\s'\"]+)"
+)
+
+
+def _redact_log_message(message: str) -> str:
+    return _SECRET_LOG_RE.sub("[REDACTED]", str(message or ""))
+
+
+def verify_model_integrity_on_startup() -> None:
+    """Verify local model artifacts against manifest.json if verification is enabled."""
+    manifest_path = Path(os.environ.get("R2J_MODEL_MANIFEST", "/document-standardization/models/manifest.json"))
+    require_verify = os.environ.get("VERIFY_MODEL_MANIFEST", "false").lower() == "true"
+    if not manifest_path.exists():
+        if require_verify:
+            raise RuntimeError(f"Required model manifest not found: {manifest_path}")
+        return
+    doc_std_path = Path(__file__).resolve().parent.parent.parent / "document-standardization"
+    if str(doc_std_path) not in sys.path:
+        sys.path.append(str(doc_std_path))
+    from report_to_json import download
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    for model_name in manifest.get("models", {}):
+        problems = download.verify(model_name, folder=manifest_path.parent, manifest=manifest)
+        if problems:
+            raise RuntimeError(f"Model artifact integrity check failed for {model_name}: {problems[:3]}")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    verify_model_integrity_on_startup()
+    yield
+
 
 _allowed_origins_raw = os.environ.get(
     "AI_PIPELINE_ALLOWED_ORIGINS", "http://backend:8002,http://localhost:8002"
@@ -43,6 +81,7 @@ app = FastAPI(
     title="AI Pipeline Service",
     description="Report standardisation pipeline for cyber-audit reports",
     version="1.0.0",
+    lifespan=lifespan,
     docs_url="/docs" if _ENABLE_DOCS else None,
     redoc_url="/redoc" if _ENABLE_DOCS else None,
     openapi_url="/openapi.json" if _ENABLE_DOCS else None,
@@ -92,8 +131,26 @@ def validate_report_id(report_id: str) -> str:
     return cleaned
 
 
+async def _read_upload_with_limit(upload_file: UploadFile, max_bytes: int, chunk_size: int = 1024 * 1024) -> bytes:
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        chunk = await upload_file.read(chunk_size)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > max_bytes:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail=f"File exceeds maximum allowed size of {_MAX_FILE_SIZE_MB}MB",
+            )
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
 @app.post("/run")
 async def run_pipeline(
+    request: Request,
     report_id: str = Form(...),
     file: UploadFile = File(...),
     _: None = Depends(verify_api_key),
@@ -112,17 +169,12 @@ async def run_pipeline(
             detail="Unsupported file type; only .pdf and .docx are allowed",
         )
 
-    file_bytes = await file.read()
     max_bytes = _MAX_FILE_SIZE_MB * 1024 * 1024
+    file_bytes = await _read_upload_with_limit(file, max_bytes)
     if not file_bytes:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Uploaded file is empty",
-        )
-    if len(file_bytes) > max_bytes:
-        raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail=f"File exceeds maximum allowed size of {_MAX_FILE_SIZE_MB}MB",
         )
 
     # Add the document-standardization folder to the path dynamically
@@ -143,8 +195,9 @@ async def run_pipeline(
             os.remove(tmp.name)
         raise
 
-    log_queue: queue.Queue = queue.Queue()
+    log_queue: queue.Queue = queue.Queue(maxsize=2000)
     thread_local = threading.local()
+    cancel_event = threading.Event()
 
     class ReportFilter(logging.Filter):
         def filter(self, record):
@@ -158,7 +211,10 @@ async def run_pipeline(
 
         def emit(self, record):
             if getattr(record, "report_id", None) == self.target_report_id:
-                log_queue.put({"type": "log", "message": self.format(record)})
+                try:
+                    log_queue.put_nowait({"type": "log", "message": _redact_log_message(self.format(record))})
+                except queue.Full:
+                    pass
 
     handler = QueueHandler(target_report_id=safe_report_id)
     handler.setFormatter(logging.Formatter("%(message)s"))
@@ -176,6 +232,8 @@ async def run_pipeline(
             seaweedfs_url = os.environ.get("SEAWEEDFS_FILER_URL", "http://seaweedfs-filer:8888")
             storage = SeaweedFSDeepStorage(filer_url=seaweedfs_url, report_id=safe_report_id)
             result = process_report(tmp_path, save_to_disk=False, storage=storage)
+            if cancel_event.is_set():
+                return
 
             manifest_data = None
             if result.meta.get("image_manifest"):
@@ -190,6 +248,8 @@ async def run_pipeline(
                 "manifest_data": manifest_data,
             })
         except ModelPipelineFailed as e:
+            if cancel_event.is_set():
+                return
             result = e.result
             manifest_data = None
             if storage:
@@ -218,7 +278,10 @@ async def run_pipeline(
                 "manifest_data": manifest_data,
             })
         finally:
-            log_queue.put(None)
+            try:
+                log_queue.put_nowait(None)
+            except queue.Full:
+                pass
             if os.path.exists(tmp_path):
                 os.remove(tmp_path)
             r2j_logger.removeHandler(handler)
@@ -227,13 +290,25 @@ async def run_pipeline(
     thread.start()
 
     async def event_generator():
+        deadline = time.monotonic() + max(5, _PIPELINE_TIMEOUT_SECONDS)
         try:
             while True:
-                item = await asyncio.to_thread(log_queue.get)
+                if await request.is_disconnected():
+                    cancel_event.set()
+                    break
+                if time.monotonic() > deadline:
+                    cancel_event.set()
+                    yield f"data: {json.dumps({'type': 'error', 'message': 'Pipeline execution timed out'})}\n\n"
+                    break
+                try:
+                    item = await asyncio.to_thread(log_queue.get, True, 1.0)
+                except queue.Empty:
+                    continue
                 if item is None:
                     break
                 yield f"data: {json.dumps(item)}\n\n"
         finally:
+            cancel_event.set()
             r2j_logger.removeHandler(handler)
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")

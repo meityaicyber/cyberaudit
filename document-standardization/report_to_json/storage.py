@@ -17,8 +17,10 @@ import hashlib
 import json
 import re
 from dataclasses import asdict, dataclass
+import ipaddress
 from pathlib import Path
 from typing import Dict, List, Optional, Protocol
+from urllib.parse import urlparse
 
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _SAFE_ID_RE = re.compile(r"^[A-Za-z0-9_.-]{1,128}$")
@@ -118,6 +120,26 @@ class LocalDeepStorage:
         return json.loads(self._manifest_path(document_id).read_text(encoding="utf-8"))
 
 
+def _validate_filer_url(filer_url: str) -> str:
+    cleaned = (filer_url or "").strip().rstrip("/")
+    parsed = urlparse(cleaned)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError("SeaweedFS filer URL must use http:// or https:// with a valid host")
+    if parsed.username or parsed.password:
+        raise ValueError("SeaweedFS filer URL must not embed credentials")
+    host = parsed.hostname.strip("[]")
+    try:
+        ip = ipaddress.ip_address(host)
+        if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
+            ip = ip.ipv4_mapped
+        if ip.is_link_local or ip.is_unspecified or ip.is_multicast:
+            raise ValueError(f"Forbidden SeaweedFS filer address: {host}")
+    except ValueError as exc:
+        if "Forbidden" in str(exc):
+            raise
+    return cleaned
+
+
 class SeaweedFSDeepStorage:
     """Store images in SeaweedFS via the Filer HTTP API, grouped per report.
 
@@ -132,7 +154,7 @@ class SeaweedFSDeepStorage:
     """
 
     def __init__(self, filer_url: str, report_id: str):
-        self.filer_url = filer_url.rstrip("/")
+        self.filer_url = _validate_filer_url(filer_url)
         rid = str(report_id).strip()
         if not _SAFE_REPORT_ID_RE.match(rid):
             raise ValueError("Invalid report_id for SeaweedFSDeepStorage")

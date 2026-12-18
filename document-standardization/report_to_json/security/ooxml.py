@@ -18,6 +18,8 @@ _DANGEROUS_EXTERNAL_RELS = {"attachedtemplate", "oleobject", "frame", "subdocume
 # Any namespace prefix; attributes in either quote style (both are valid XML and accepted by Word).
 _REL_RE = re.compile(r"<(?:[\w.-]+:)?Relationship\b[^>]*>", re.IGNORECASE)
 _ATTR_RE = re.compile(r"([\w:.-]+)\s*=\s*([\"'])(.*?)\2", re.DOTALL)
+_XXE_DECL_RE = re.compile(rb"<!(?:DOCTYPE|ENTITY)\b", re.IGNORECASE)
+_NESTED_ARCHIVE_EXTS = (".zip", ".rar", ".7z", ".tar", ".gz", ".bz2")
 
 
 class UnsafeArchiveError(Exception):
@@ -98,6 +100,10 @@ def inspect_with_members(path: str) -> Tuple[Dict, List[Tuple[str, bytes]]]:
             lower = name.lower()
             if lower.endswith("vbaproject.bin"):
                 result["macro_verdict"] = "PRESENT"
+            if lower.endswith((".xml", ".rels")) and _XXE_DECL_RE.search(data):
+                result.setdefault("xxe_members", []).append(name)
+            if lower.endswith(_NESTED_ARCHIVE_EXTS):
+                result["dangerous_embeds"].append(f"{name} (nested archive)")
             if lower.endswith(".rels"):
                 result["external_targets"] += _external_targets(data.decode("utf-8", errors="ignore"))
             if "/embeddings/" in lower or lower.startswith("word/activex/"):
@@ -112,11 +118,13 @@ def inspect_with_members(path: str) -> Tuple[Dict, List[Tuple[str, bytes]]]:
     reasons: List[str] = []
     if result["macro_verdict"] == "PRESENT":
         reasons.append("VBA macro project present")
+    if result.get("xxe_members"):
+        reasons.append(f"disallowed XML DTD/ENTITY declarations in: {result['xxe_members'][:5]}")
     if result["external_targets"]:
         result["external_ref"] = "FOUND"
         reasons.append(f"remote content loaded on open: {result['external_targets'][:5]}")
     if result["dangerous_embeds"]:
-        reasons.append(f"executable embedded objects: {result['dangerous_embeds'][:5]}")
+        reasons.append(f"executable or nested archive embedded objects: {result['dangerous_embeds'][:5]}")
 
     if reasons:
         result.update(recommendation="BLOCK", reason="; ".join(reasons))
