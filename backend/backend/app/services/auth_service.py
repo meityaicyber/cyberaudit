@@ -15,6 +15,7 @@ from app.models.user import User, Role, UserRole, UserSession
 from app.utils.security import (
     hash_password,
     verify_password,
+    verify_password_with_rehash,
     create_access_token,
     create_refresh_token,
     decode_token,
@@ -79,18 +80,61 @@ class LoginRateLimiter:
 login_rate_limiter = LoginRateLimiter()
 
 
+class RefreshRateLimiter:
+    """Sliding-window rate limiter per client IP for token refresh requests."""
+
+    def __init__(self, max_entries: int = 10000):
+        self._attempts: dict[str, deque[float]] = defaultdict(deque)
+        self._lock = Lock()
+        self._max_entries = max_entries
+
+    def check_and_record(self, ip_address: Optional[str]) -> bool:
+        """Return True if allowed, False if rate limit exceeded."""
+        now = time.monotonic()
+        window = max(60, settings.AUTH_LOCKOUT_WINDOW_MINUTES * 60)
+        cutoff = now - window
+        limit = max(1, settings.AUTH_REFRESH_RATE_LIMIT)
+        key = f"refresh:{ip_address or 'unknown'}"
+
+        with self._lock:
+            if len(self._attempts) >= self._max_entries:
+                for k in list(self._attempts.keys())[: self._max_entries // 4]:
+                    dq = self._attempts[k]
+                    while dq and dq[0] < cutoff:
+                        dq.popleft()
+                    if not dq:
+                        del self._attempts[k]
+            dq = self._attempts[key]
+            while dq and dq[0] < cutoff:
+                dq.popleft()
+            if len(dq) >= limit:
+                return False
+            dq.append(now)
+            return True
+
+
+refresh_rate_limiter = RefreshRateLimiter()
+
+
 async def authenticate_user(
     db: AsyncSession, username: str, password: str
 ) -> Optional[User]:
-    """Authenticate a user by username and password."""
+    """Authenticate a user by username/password and transparently migrate legacy hashes to Argon2id."""
     result = await db.execute(
         select(User)
         .options(selectinload(User.roles).selectinload(UserRole.role))
         .where(User.username == username, User.is_active == True)
     )
     user = result.scalar_one_or_none()
-    if not user or not verify_password(password, str(user.password_hash)):
+    if not user:
         return None
+
+    is_valid, needs_rehash = verify_password_with_rehash(password, str(user.password_hash))
+    if not is_valid:
+        return None
+
+    if needs_rehash:
+        user.password_hash = hash_password(password)  # type: ignore
 
     user.last_login = datetime.now(timezone.utc)  # type: ignore
     await db.flush()
@@ -112,7 +156,7 @@ async def create_session(
         data={"sub": str(user.user_id), "sid": session_id, "roles": role_names}
     )
     refresh_token = create_refresh_token(
-        data={"sub": str(user.user_id), "session_id": session_id, "roles": role_names}
+        data={"sub": str(user.user_id), "sid": session_id, "session_id": session_id, "roles": role_names}
     )
 
     session = UserSession(
@@ -144,7 +188,7 @@ async def refresh_session(db: AsyncSession, refresh_token: str) -> Optional[dict
     if payload.get("type") != "refresh":
         return None
 
-    session_id = payload.get("session_id")
+    session_id = payload.get("sid") or payload.get("session_id")
     user_id = payload.get("sub")
 
     if not session_id or not user_id:
@@ -198,7 +242,7 @@ async def refresh_session(db: AsyncSession, refresh_token: str) -> Optional[dict
         data={"sub": str(user.user_id), "sid": session_id, "roles": role_names}
     )
     new_refresh_token = create_refresh_token(
-        data={"sub": str(user.user_id), "session_id": session_id, "roles": role_names}
+        data={"sub": str(user.user_id), "sid": session_id, "session_id": session_id, "roles": role_names}
     )
 
     session.refresh_token_hash = hash_token(new_refresh_token)  # type: ignore

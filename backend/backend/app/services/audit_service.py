@@ -20,11 +20,34 @@ _SENSITIVE_DETAIL_KEYS = {
     "token",
     "access_token",
     "refresh_token",
+    "csrf_token",
     "api_key",
     "encryption_key",
     "file_password",
     "decryption_password",
 }
+
+_PII_DETAIL_KEYS = {
+    "email",
+    "full_name",
+    "phone",
+    "mobile",
+    "address",
+    "attempted_username",
+}
+
+
+def _mask_pii_value(key: str, value: Any) -> Any:
+    if value is None:
+        return None
+    text = str(value)
+    if key == "email" and "@" in text:
+        local, _, domain = text.partition("@")
+        prefix = local[:2] if len(local) >= 2 else "*"
+        return f"{prefix}***@{domain}"
+    if len(text) <= 2:
+        return "***"
+    return f"{text[:2]}***"
 
 
 def _sanitize_details(details: Optional[Dict[str, Any]]) -> Dict[str, Any]:
@@ -32,8 +55,11 @@ def _sanitize_details(details: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         return {}
     sanitized: Dict[str, Any] = {}
     for k, v in details.items():
-        if str(k).lower() in _SENSITIVE_DETAIL_KEYS:
+        lower_k = str(k).lower()
+        if lower_k in _SENSITIVE_DETAIL_KEYS:
             sanitized[k] = "[REDACTED]"
+        elif lower_k in _PII_DETAIL_KEYS:
+            sanitized[k] = _mask_pii_value(lower_k, v)
         elif isinstance(v, dict):
             sanitized[k] = _sanitize_details(v)
         else:

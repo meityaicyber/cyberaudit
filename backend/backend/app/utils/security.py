@@ -7,6 +7,11 @@ from typing import Optional, Dict, Any
 from jose import jwt, JWTError
 from passlib.hash import argon2
 
+try:
+    from passlib.hash import bcrypt as _legacy_bcrypt
+except Exception:  # pragma: no cover - optional legacy verifier
+    _legacy_bcrypt = None
+
 from app.config import settings
 
 ALLOWED_JWT_ALGORITHMS = ("HS256", "HS384", "HS512")
@@ -17,14 +22,33 @@ def hash_password(password: str) -> str:
     return argon2.using(type="ID").hash(password)
 
 
-def verify_password(plain_password: str, hashed_password: str) -> bool:
-    """Verify a password against its Argon2 hash."""
+def verify_password_with_rehash(plain_password: str, hashed_password: str) -> tuple[bool, bool]:
+    """Verify password against Argon2id or legacy bcrypt and signal whether re-hashing is needed."""
     if not plain_password or not hashed_password:
-        return False
-    try:
-        return argon2.verify(plain_password, hashed_password)
-    except Exception:
-        return False
+        return False, False
+    if hashed_password.startswith("$argon2"):
+        try:
+            if not argon2.verify(plain_password, hashed_password):
+                return False, False
+            needs_rehash = not hashed_password.startswith("$argon2id$") or argon2.needs_update(hashed_password)
+            return True, needs_rehash
+        except Exception:
+            return False, False
+
+    if hashed_password.startswith(("$2a$", "$2b$", "$2y$")) and _legacy_bcrypt is not None:
+        try:
+            if _legacy_bcrypt.verify(plain_password, hashed_password):
+                return True, True
+        except Exception:
+            return False, False
+
+    return False, False
+
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    """Verify a password against its Argon2id or supported legacy hash."""
+    valid, _ = verify_password_with_rehash(plain_password, hashed_password)
+    return valid
 
 
 def _get_signing_algorithm() -> str:
@@ -48,7 +72,8 @@ def create_access_token(
             "iat": now,
             "exp": expire,
             "jti": str(uuid.uuid4()),
-            "iss": "cyber-audit-backend",
+            "iss": settings.JWT_ISSUER,
+            "aud": settings.JWT_AUDIENCE,
             "type": "access",
         }
     )
@@ -69,7 +94,8 @@ def create_refresh_token(
             "iat": now,
             "exp": expire,
             "jti": str(uuid.uuid4()),
-            "iss": "cyber-audit-backend",
+            "iss": settings.JWT_ISSUER,
+            "aud": settings.JWT_AUDIENCE,
             "type": "refresh",
         }
     )
@@ -77,13 +103,15 @@ def create_refresh_token(
 
 
 def decode_token(token: str) -> Dict[str, Any]:
-    """Decode and validate a JWT token. Raises JWTError on failure."""
+    """Decode and strictly validate a JWT token. Raises JWTError on failure."""
     alg = _get_signing_algorithm()
     return jwt.decode(
         token,
         settings.get_jwt_secret(),
         algorithms=[alg],
-        options={"require": ["exp", "sub", "type"]},
+        issuer=settings.JWT_ISSUER,
+        audience=settings.JWT_AUDIENCE,
+        options={"require": ["exp", "sub", "type", "jti", "iss", "aud"]},
     )
 
 
