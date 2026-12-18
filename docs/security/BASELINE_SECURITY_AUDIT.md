@@ -1,0 +1,70 @@
+# Baseline Security Audit Report (Phase 0)
+
+**Project:** `cyberaudit` / `document-standardization` (MeitY / CERT-In Cybersecurity Audit Report Management & Standardization Platform)  
+**Framework:** NIST SP 800-218 (SSDF Version 1.1) & OWASP ASVS / Top 10  
+**Audit Date:** December 18, 2026  
+**Repository Remote:** `meityaicyber` (`https://github.com/meityaicyber/cyberaudit.git`)  
+**Current Branch:** `ssdlc-security-hardening` (created from `clustring` at `5c70289`)  
+**Current Commit Hash:** `68e6dec` (`chore(security): comprehensive SSDLC audit and hardening across all modules`)
+
+---
+
+## 1. Repository & Working-Tree Verification
+
+- **Branch & Commit:** On `ssdlc-security-hardening` at `68e6dec`, synced with `meityaicyber/ssdlc-security-hardening`.
+- **Uncommitted / Untracked Files Observed at Phase 0 Start (preserved, not discarded):**
+  - `SECURITY_AUDIT_REPORT.md` (untracked)
+  - `SECURITY_AUDIT_REPORT.pdf` (untracked)
+  - No tracked files have uncommitted modifications.
+- **Note on Framework Revision:** This baseline uses **NIST SP 800-218 (SSDF v1.1)** as specified. (No internet access is available in this sandbox to check for post-cutoff NIST draft/final updates; all practices are mapped to SSDF v1.1 PO, PS, PW, and RV.)
+
+---
+
+## 2. Verification of Earlier Hardening Claims (`68e6dec`)
+
+Commit `68e6dec` and `SECURITY_AUDIT_REPORT.md` introduced initial hardening controls. A line-by-line verification against the full SSDLC requirements shows which claims hold in code and which gaps remain open:
+
+| Area / Claim | Verified in Code (`68e6dec`)? | Remaining Gap vs. Full SSDLC Requirements |
+|---|---|---|
+| **Secrets & Compose (`backend/docker-compose.yml`, `config.py`)** | **Partially Verified** — Placeholder secrets removed from Compose/`config.py`; `validate_runtime_security()` fails closed in `production`; `cert.pem`/`key.pem` untracked in `68e6dec`. | `cert.pem`/`key.pem` remain in prior Git history (`5c70289` and earlier) and require a human rotation + explicit approval decision on history rewrite; Compose uses `ENVIRONMENT` rather than explicit `APP_ENV=development` override file; Compose lacks `cap_drop: [ALL]`, `read_only` mounts, resource limits, and healthchecks on `backend`/`ai-pipeline`/`frontend`/`clamav`; `:latest` image tags remain unpinned (`seaweedfs`, `adminer`, `clamav`, `vllm`); local `backend/frontend/certs/` still holds the old dev `.pem` files on disk. |
+| **Node.js Dashboard (`backend/services/server.js`)** | **Verified (Core)** — `execFile`, `validateContainerName`, live container allowlist, `SERVICES_DASHBOARD_TOKEN` fail-closed auth, `127.0.0.1` binding, `redactSensitiveLogs`, CSP nonces. | Missing rate limiting on dashboard endpoints, explicit CORS policy, and real Express HTTP integration tests (local `node_modules` not installed). |
+| **FastAPI Auth & Core (`backend/backend/app/`)** | **Partially Verified** — Argon2id hashing, `LoginRateLimiter`, `sid`/`iat`/`jti`/`iss` JWT claims, `UserSession` validation, `hmac.compare_digest`, self-demotion guard, `ENABLE_API_DOCS=false`. | **Gaps:** (1) No legacy hash (e.g., bcrypt) verification + transparent re-hash to Argon2id on login; (2) `get_current_user` skips `UserSession` check when `sid` is `None` (allows legacy/sid-less tokens to bypass revocation); (3) `decode_token` does not verify `iss` or `aud`; (4) No rate limit on `/api/auth/refresh`; (5) `audit_logs` still stores `email`/`full_name`/`attempted_username` without PII redaction policy; (6) Token transport still uses `localStorage` Bearer tokens rather than `HttpOnly` cookies / in-memory tokens. |
+| **FastAPI File Ingestion, Storage & Analytics** | **Partially Verified** — `validate_local_path`, `sanitize_filename`, ClamAV before LibreOffice, ZIP bomb streaming limits, `ADMIN`/`AUDITOR` on mutating batch/pipeline routes, parameterized `apply_raw_filters`. | **Critical/High Gaps:** (1) **Cross-agency & cross-user IDOR on read/analytics routes:** `list_reports`, `get_report`, `download_report`, `list_report_images`, `download_report_image`, `get_pipeline_results`, `list_batches`, `get_batch_details`, `stream_batch_progress`, and ALL endpoints in `analytics.py`, `ml_analytics.py`, `clustering.py`, `anomaly.py`, `trend_analysis.py` allow any authenticated user (including `REVIEWER`) to read/download ALL reports and ALL agencies' analytics; `User` model has no `agency_id` column (`getattr(current_user, "agency_id", None)` in `trend_analysis.py` always returns `None`); (2) `reports.py` (`upload_report`, `decrypt_file_endpoint`) and `batches.py` (`create_batch_from_upload`, `create_batch_from_zip_upload`) call `await file.read()` before checking `MAX_FILE_SIZE_MB` (memory exhaustion DoS before rejection); (3) `zip_service.py` does not explicitly guard against nested ZIPs or malformed/corrupt ZIP exception normalization; (4) `reports.py` / `batch_service.py` lack explicit client-hash advisory handling and per-stage processing timeouts. |
+| **AI Pipeline (`backend/ai_pipeline/main.py`)** | **Partially Verified** — `X-API-Key` auth, restricted CORS, `report_id` regex, extension check, generic SSE errors. | **Gaps:** (1) `await file.read()` reads unbounded bytes into memory before checking `_MAX_FILE_SIZE_MB`; (2) `ReportFilter` + `threading.local` breaks log propagation for `vlm.py` `ThreadPoolExecutor` worker threads; (3) No worker execution timeout or SSE client-disconnect cancellation propagation; (4) No startup verification of model artifact checksums against `models/manifest.json`; (5) No explicit prompt-injection delimiter hardening in `vlm.py` prompts consuming untrusted document text. |
+| **Document Standardization (`report_to_json/`)** | **Partially Verified** — `http`/`https` scheme enforcement, `_NoRedirectHandler`, OOXML streaming byte/ratio & symlink checks, `storage.py` SHA-256/ID validation, `trust_env=False`. | **High/Medium Gaps:** (1) **Cloud Metadata / Link-Local SSRF:** `backends.py:require_local()` currently allows `ip.is_link_local` (`169.254.0.0/16`, including cloud metadata `169.254.169.254`!), and allows `0.0.0.0` (`is_unspecified`) / multicast; (2) **DNS Rebinding TOCTOU:** `require_local()` resolves DNS separately from `urllib.request`, so a DNS rebinding response between `require_local()` and `_OPENER.open()` could connect to an external IP; (3) `SeaweedFSDeepStorage` does not validate `filer_url` scheme/host; (4) `ooxml.py` uses `python-docx` / XML parsing without explicit nested-archive or XML entity expansion tests; (5) No tests covering DNS rebinding or metadata IP rejection. |
+| **Frontend (`backend/frontend/`)** | **Partially Verified** — Safe `localStorage` JSON parse, PROD error masking, Excel formula sanitization (`sanitizeCell`) and `__proto__` filter in `UploadReportPage.jsx`. | **High Gaps:** (1) **`xlsx@0.18.5`** remains installed (`package.json` & `package-lock.json`) with known High unpatched advisories (Prototype Pollution / ReDoS); (2) **Long-lived tokens in `localStorage`**: `access_token` and `refresh_token` remain in `localStorage` across `axios.js`, `AuthContext.jsx`, `UploadReportPage.jsx`, `ReportsPage.jsx`, `BulkUploadContext.jsx`; (3) No frontend automated test suite exists (only `vite build`); (4) `ReportsPage.jsx` / `ReportDetailPage.jsx` need full audit for unsafe HTML/links/error messages. |
+| **CI/CD, Scans & SBOM** | **Missing** | No `.github/workflows/` CI/CD security pipeline, no raw SAST/SCA/secret/container scan reports in `docs/security/reports/`, and no CycloneDX SBOM generated. |
+
+---
+
+## 3. Baseline Vulnerability Findings (Current State on `68e6dec`)
+
+| ID | Module | Finding | Severity | Affected Files | Recommended Remediation |
+|---|---|---|---|---|---|
+| **F-01** | Module 6 | `require_local()` allows `ip.is_link_local` (`169.254.169.254` cloud metadata) and suffers DNS-rebinding TOCTOU | **High** | `document-standardization/report_to_json/backends.py` | Reject `is_link_local`, `is_unspecified`, `is_multicast`, `is_reserved`; resolve DNS once and pin socket/IP connection. |
+| **F-02** | Module 4 | Missing object-level & agency-level access control (IDOR) on report reads/downloads, batches, and analytics/ML routes | **High** | `backend/backend/app/routers/{reports,report_images,batches,pipeline,analytics,ml_analytics,clustering,anomaly,trend_analysis}.py`, `models/user.py` | Add server-side ownership/role/agency scoping (add optional `agency_id` / ownership enforcement with explicit user approval if DB migration needed). |
+| **F-03** | Module 7 | `xlsx@0.18.5` has unpatched Prototype Pollution & ReDoS advisories | **High** | `backend/frontend/package.json`, `package-lock.json`, `src/pages/UploadReportPage.jsx` | Replace `xlsx` with maintained `exceljs` (or vetted library) and verify spreadsheet import/export regression tests. |
+| **F-04** | Module 3 / 7 | `access_token` & `refresh_token` stored in `localStorage`; `get_current_user` allows `sid`-less tokens | **High** | `backend/backend/app/dependencies.py`, `routers/auth.py`, `backend/frontend/src/api/axios.js`, `AuthContext.jsx` | Adopt HttpOnly `Secure` `SameSite=Lax/Strict` refresh cookie + in-memory access token (plus CSRF protection) and require `sid` in all JWTs. |
+| **F-05** | Module 1 | TLS private key (`key.pem`) present in Git history (`<= 5c70289`) & unpinned `:latest` container tags / root nginx / missing `cap_drop` & resource limits | **High** | `backend/docker-compose.yml`, `backend/frontend/Dockerfile`, Git history | Document rotation checklist + history cleanup recommendation (`git-filter-repo`, awaiting approval); pin image tags/digests, add `cap_drop`, resource limits, and healthchecks. |
+| **F-06** | Module 4 / 5 | Unbounded `await file.read()` reads entire multipart body into RAM before enforcing `MAX_FILE_SIZE_MB` | **Medium** | `backend/backend/app/routers/{reports,batches}.py`, `backend/ai_pipeline/main.py` | Stream-read `UploadFile` in chunks and abort immediately with `413` once `MAX_FILE_SIZE_MB` is exceeded. |
+| **F-07** | Module 3 | Missing legacy password hash migration (e.g., bcrypt -> Argon2id), missing `iss`/`aud` JWT verification, and no rate limit on `/api/auth/refresh` | **Medium** | `backend/backend/app/utils/security.py`, `services/auth_service.py`, `routers/auth.py` | Support legacy bcrypt verify + transparent upgrade to Argon2id on login; verify `iss`/`aud`; add refresh rate limiting. |
+| **F-08** | Module 5 | AI pipeline lacks worker execution timeout, SSE disconnect cancellation, model manifest integrity check, and multi-thread log correlation | **Medium** | `backend/ai_pipeline/main.py`, `document-standardization/report_to_json/vlm.py` | Enforce configurable execution timeout & `cancel` flag on SSE disconnect; verify model checksums when manifest matches; attach `contextvars`/thread-aware logging and prompt delimiters. |
+| **F-09** | Module 2 | Node.js services dashboard lacks request rate limiting, strict CORS, and live Express HTTP integration tests | **Medium** | `backend/services/server.js`, `backend/services/test/server.test.js` | Add in-memory rate limiter, explicit CORS block, and HTTP route tests. |
+| **F-10** | Module 4 | `zip_service.py` lacks nested ZIP rejection/depth limits; `audit_logs` stores unmasked PII (`email`/`full_name`) | **Medium** | `backend/backend/app/services/zip_service.py`, `services/audit_service.py`, `routers/users.py` | Reject nested `.zip` archives (or cap depth=0), normalize `BadZipFile`/`zlib.error`, and redact/minimize PII in audit logs. |
+| **F-11** | Module 8 | No CI/CD security workflow, no SBOM, and no consolidated SAST/SCA/secret/container scan artifacts | **Medium** | Repository root (`.github/workflows/`), `docs/security/reports/` | Add GitHub Actions security workflow, generate CycloneDX SBOM, and archive scan reports. |
+| **F-12** | Module 6 | `document-standardization/models/manifest.json` references `qwen3-vl-4b-instruct-awq` while `config.py` specifies `nemotron-3-nano-omni` | **Low** | `document-standardization/models/manifest.json`, `report_to_json/config.py` | Refresh manifest when online before staging model weights (`test_download.py` failure). |
+
+---
+
+## 4. Baseline Test Execution Status (Executed on `68e6dec`)
+
+| Suite / Command | Executed Result | Status | Exact Reason / Scope |
+|---|---|---|---|
+| `npm --prefix backend/services test` | `7 passed, 0 failed` | **PASS** | Pure unit tests in `backend/services/test/server.test.js` (`express` not installed locally, so Express app integration routes are untested locally). |
+| `npm --prefix backend/frontend run build` | `exit 0` (`built in 23.63s`) | **PASS** | Vite production bundle compiles cleanly. |
+| `pytest --noconftest document-standardization/tests/test_security_hardening.py document-standardization/tests/test_backends.py -k "not test_proxy_settings_are_ignored"` | `27 passed, 1 deselected` | **PASS (Partial)** | `test_proxy_settings_are_ignored` blocked in Windows sandbox (`[WinError 10013]` socket bind forbidden). |
+| `pytest document-standardization/tests/test_api.py test_security.py test_pipeline.py` | `Collection error` (`ModuleNotFoundError: No module named 'fitz'`) | **BLOCKED** | `PyMuPDF (fitz)` and `yara-python` not installed on host Python 3.14. |
+| `pytest --noconftest backend/backend/tests/test_{report_images,anomaly,clustering,trend_forecasting}.py` | `4 collection errors` (`pydantic_settings`, `numpy`) | **BLOCKED** | Backend container dependencies not installed on host Python 3.14; PostgreSQL not running on host. |
+| `pytest --noconftest backend/backend/tests/test_security_controls.py` | `7 skipped` | **BLOCKED** | `pytest.importorskip` skipped due to missing host deps (`pydantic_settings`, `cryptography`, `magic`, `httpx`, `docx`, `pydantic`, `sqlalchemy`). |
+| `pytest --noconftest backend/ai_pipeline/test_ai_pipeline_security.py` | `1 skipped` | **BLOCKED** | Missing host `fastapi`. |
+| Host SAST / SCA (`bandit`, `semgrep`, `pip-audit`, `gitleaks`, `trivy`, `npm audit`) | Not available / offline | **BLOCKED** | Binaries not installed on host; sandbox has no internet access (`ENOTFOUND registry.npmjs.org`). |

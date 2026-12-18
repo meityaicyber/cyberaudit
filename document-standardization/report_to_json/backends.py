@@ -5,25 +5,29 @@ The server handles the model across GPUs, batches concurrent calls, prefix-cache
 transcript shared by pass-2 calls, and enforces JSON schemas during decoding
 (``response_format: json_schema``).
 
-Air-gapped by construction: the endpoint's host must resolve to a loopback, private or
-link-local address (checked on every request), and proxy settings in the environment
-are ignored, so no request can leave the local network.
+Air-gapped by construction: the endpoint's host must resolve exclusively to a loopback or
+private (RFC 1918 / ULA) address (never link-local / cloud metadata / unspecified /
+multicast / reserved). DNS is resolved once per request and pinned at connection time
+to prevent DNS rebinding, HTTP redirects are blocked, and proxy env vars are ignored.
 """
 
 from __future__ import annotations
 
 import base64
+import contextlib
+import http.client
 import io
 import ipaddress
 import json
 import logging
 import os
 import socket
+import ssl
 import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
-from typing import Any, Dict, Optional, Protocol
+from typing import Any, Dict, List, Optional, Protocol
 
 from PIL import Image
 
@@ -66,6 +70,73 @@ class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
         raise BackendError(f"Refusing HTTP redirect ({code}) from model endpoint {req.full_url}")
 
 
+def _is_permitted_local_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    """Allow only loopback or RFC1918/ULA private addresses; block link-local (metadata), unspecified, multicast, reserved."""
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        return _is_permitted_local_ip(ip.ipv4_mapped)
+    if ip.is_loopback:
+        return True
+    if ip.is_link_local or ip.is_unspecified or ip.is_multicast or ip.is_reserved:
+        return False
+    return bool(ip.is_private)
+
+
+def resolve_local_ips(base_url: str) -> List[str]:
+    """Validate ``base_url`` scheme/userinfo and return validated local/private IP strings."""
+    parsed = urllib.parse.urlsplit(base_url)
+    if parsed.scheme not in ("http", "https"):
+        raise BackendError(f"Refusing model endpoint {base_url!r}: scheme must be http or https")
+    if parsed.username or parsed.password:
+        raise BackendError(f"Refusing model endpoint {base_url!r}: credentials in URL are not allowed")
+    host = parsed.hostname
+    if not host:
+        raise BackendError(f"Model endpoint {base_url!r} has no host")
+    try:
+        raw_addresses = [info[4][0] for info in socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80))]
+    except socket.gaierror as exc:
+        raise BackendError(f"Cannot resolve model server host {host!r}: {exc}") from exc
+
+    validated: List[str] = []
+    seen = set()
+    for address in raw_addresses:
+        clean_addr = address.split("%")[0]
+        ip = ipaddress.ip_address(clean_addr)
+        if not _is_permitted_local_ip(ip):
+            raise BackendError(
+                f"Refusing model endpoint {base_url}: {host} resolves to the non-local or disallowed "
+                f"address {address}. The model must be hosted on the local network."
+            )
+        if clean_addr not in seen:
+            seen.add(clean_addr)
+            validated.append(clean_addr)
+
+    if not validated:
+        raise BackendError(f"Cannot resolve model server host {host!r}: no addresses returned")
+    return validated
+
+
+def require_local(base_url: str) -> None:
+    """Raise BackendError unless every address ``base_url``'s host resolves to is permitted local/private."""
+    resolve_local_ips(base_url)
+
+
+@contextlib.contextmanager
+def _pinned_dns_connection(hostname: str, pinned_ip: str):
+    """Temporarily pin socket.getaddrinfo for ``hostname`` to ``pinned_ip`` to prevent DNS rebinding."""
+    orig_getaddrinfo = socket.getaddrinfo
+
+    def pinned_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+        if host == hostname:
+            return orig_getaddrinfo(pinned_ip, port, family, type, proto, flags)
+        return orig_getaddrinfo(host, port, family, type, proto, flags)
+
+    socket.getaddrinfo = pinned_getaddrinfo
+    try:
+        yield
+    finally:
+        socket.getaddrinfo = orig_getaddrinfo
+
+
 def _build_opener() -> urllib.request.OpenerDirector:
     # An empty ProxyHandler: HTTP(S)_PROXY in the environment must not route model traffic elsewhere.
     # Disallow redirects so a compromised local server cannot bounce requests elsewhere.
@@ -77,27 +148,6 @@ _OPENER = _build_opener()
 
 def _open(req: urllib.request.Request, timeout: float):
     return _OPENER.open(req, timeout=timeout)
-
-
-def require_local(base_url: str) -> None:
-    """Raise BackendError unless ``base_url`` uses http(s) and resolves only to local/private IPs."""
-    parsed = urllib.parse.urlsplit(base_url)
-    if parsed.scheme not in ("http", "https"):
-        raise BackendError(f"Refusing model endpoint {base_url!r}: scheme must be http or https")
-    if parsed.username or parsed.password:
-        raise BackendError(f"Refusing model endpoint {base_url!r}: credentials in URL are not allowed")
-    host = parsed.hostname
-    if not host:
-        raise BackendError(f"Model endpoint {base_url!r} has no host")
-    try:
-        addresses = {info[4][0] for info in socket.getaddrinfo(host, None)}
-    except socket.gaierror as exc:
-        raise BackendError(f"Cannot resolve model server host {host!r}: {exc}") from exc
-    for address in addresses:
-        ip = ipaddress.ip_address(address.split("%")[0])
-        if not (ip.is_loopback or ip.is_private or ip.is_link_local):
-            raise BackendError(f"Refusing model endpoint {base_url}: {host} resolves to the non-local "
-                               f"address {address}. The model must be hosted on the local network.")
 
 
 class OpenAICompatBackend:
@@ -116,14 +166,24 @@ class OpenAICompatBackend:
         self._api_key = os.environ.get("R2J_API_KEY", "")
 
     def _request(self, path: str, payload: Optional[dict] = None, timeout: Optional[float] = None) -> dict:
-        require_local(self.base_url)
+        ips = resolve_local_ips(self.base_url)
+        pinned_ip = ips[0]
+        parsed = urllib.parse.urlsplit(self.base_url)
+        hostname = parsed.hostname or ""
         data = json.dumps(payload).encode("utf-8") if payload is not None else None
-        req = urllib.request.Request(self.base_url + path, data=data, method="POST" if data else "GET",
-                                     headers={"Content-Type": "application/json",
-                                              **({"Authorization": f"Bearer {self._api_key}"} if self._api_key else {})})
+        req = urllib.request.Request(
+            self.base_url + path,
+            data=data,
+            method="POST" if data else "GET",
+            headers={
+                "Content-Type": "application/json",
+                **({"Authorization": f"Bearer {self._api_key}"} if self._api_key else {}),
+            },
+        )
         try:
-            with _open(req, timeout or self.timeout) as resp:
-                body = resp.read()
+            with _pinned_dns_connection(hostname, pinned_ip):
+                with _open(req, timeout or self.timeout) as resp:
+                    body = resp.read()
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="replace")[:500]
             raise BackendError(f"{self.base_url}{path} returned HTTP {exc.code}: {detail}") from exc
