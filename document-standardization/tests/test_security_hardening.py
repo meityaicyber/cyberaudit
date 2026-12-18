@@ -4,7 +4,7 @@ import zipfile
 
 import pytest
 
-from report_to_json import backends, download, storage
+from report_to_json import backends, config, download, storage
 from report_to_json.security import ooxml
 
 
@@ -15,11 +15,49 @@ from report_to_json.security import ooxml
         "file:///etc/passwd",
         "ftp://127.0.0.1:8000/v1",
         "http://admin:secret@127.0.0.1:8000/v1",
+        "http://169.254.169.254/latest/meta-data/",
+        "http://[fe80::1]:8000/v1",
+        "http://0.0.0.0:8000/v1",
+        "http://[::ffff:169.254.169.254]/v1",
+        "http://224.0.0.1:8000/v1",
     ],
 )
 def test_require_local_rejects_non_http_schemes_and_userinfo(bad_url):
     with pytest.raises(backends.BackendError):
         backends.require_local(bad_url)
+
+
+def test_dns_rebinding_is_blocked_by_single_resolve_pinning(monkeypatch):
+    # First lookup (validate) returns 127.0.0.1; if a second lookup occurred it would return 8.8.8.8
+    calls = {"n": 0}
+    seen_hosts = []
+
+    def fake_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+        calls["n"] += 1
+        seen_hosts.append(host)
+        if host == "rebind.local":
+            if calls["n"] == 1:
+                return [(None, None, None, "", ("127.0.0.1", port or 8000))]
+            return [(None, None, None, "", ("8.8.8.8", port or 8000))]
+        return [(None, None, None, "", (host, port or 8000))]
+
+    class _Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+        def __exit__(self, *exc):
+            return False
+
+    def fake_open(req, timeout=None):
+        # Simulate socket resolving inside _open using active socket.getaddrinfo
+        backends.socket.getaddrinfo("rebind.local", 8000)
+        return _Resp(json.dumps({"data": [{"id": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16"}]}).encode())
+
+    monkeypatch.setattr(backends.socket, "getaddrinfo", fake_getaddrinfo)
+    monkeypatch.setattr(backends, "_open", fake_open)
+    backend = backends.OpenAICompatBackend(config.get_model("nemotron-3-nano-omni"), "http://rebind.local:8000/v1")
+    backend.check()
+    # Second resolution inside _pinned_dns_connection resolved the pinned IP 127.0.0.1, never 8.8.8.8
+    assert seen_hosts == ["rebind.local", "127.0.0.1"]
 
 
 def test_opener_blocks_http_redirects():
