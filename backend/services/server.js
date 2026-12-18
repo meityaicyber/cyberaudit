@@ -8,12 +8,52 @@ const execFilePromise = util.promisify(execFile);
 const DOCKER_NAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/;
 const EXEC_TIMEOUT_MS = 10000;
 const EXEC_MAX_BUFFER = 2 * 1024 * 1024;
+const MAX_LOG_OUTPUT_BYTES = 512 * 1024;
+const DEFAULT_ALLOWED_CONTAINERS = Object.freeze([
+    'cyber-audit-db',
+    'cyber-audit-seaweedfs-master',
+    'cyber-audit-seaweedfs-volume',
+    'cyber-audit-seaweedfs-filer',
+    'cyber-audit-backend',
+    'cyber-audit-ai-pipeline',
+    'cyber-audit-vllm',
+    'cyber-audit-frontend',
+    'cyber-audit-adminer',
+    'cyber-audit-clamav',
+]);
 
-function validateContainerName(name) {
-    if (typeof name !== 'string') {
+function getAllowedContainers(envValue = process.env.SERVICES_ALLOWED_CONTAINERS) {
+    if (typeof envValue === 'string' && envValue.trim()) {
+        return new Set(
+            envValue
+                .split(',')
+                .map((s) => s.trim())
+                .filter((s) => DOCKER_NAME_RE.test(s))
+        );
+    }
+    return new Set(DEFAULT_ALLOWED_CONTAINERS);
+}
+
+function validateContainerName(name, allowedSet = null) {
+    if (typeof name !== 'string' || !DOCKER_NAME_RE.test(name)) {
         return false;
     }
-    return DOCKER_NAME_RE.test(name);
+    if (allowedSet instanceof Set) {
+        return allowedSet.has(name);
+    }
+    return true;
+}
+
+function truncateLogs(logs, maxBytes = MAX_LOG_OUTPUT_BYTES) {
+    if (typeof logs !== 'string' || !logs) {
+        return '';
+    }
+    const buf = Buffer.from(logs, 'utf8');
+    if (buf.length <= maxBytes) {
+        return logs;
+    }
+    const sliced = buf.subarray(buf.length - maxBytes).toString('utf8');
+    return `[truncated older log output; showing last ${maxBytes} bytes]\n${sliced}`;
 }
 
 function sha256Buffer(value) {
@@ -134,7 +174,51 @@ function securityHeadersMiddleware(req, res, next) {
     next();
 }
 
-async function listContainers(execFn = execFilePromise) {
+function createCorsMiddleware(allowedOriginsInput) {
+    const origins = new Set(
+        (allowedOriginsInput || ['http://127.0.0.1:8005', 'http://localhost:8005'])
+            .map((o) => String(o).trim())
+            .filter(Boolean)
+    );
+    return (req, res, next) => {
+        const origin = req && req.headers ? req.headers.origin : undefined;
+        if (origin) {
+            if (!origins.has(origin)) {
+                res.status(403).send('Cross-origin request denied.');
+                return;
+            }
+            res.setHeader('Access-Control-Allow-Origin', origin);
+            res.setHeader('Vary', 'Origin');
+            res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+            res.setHeader('Access-Control-Allow-Headers', 'Authorization, X-Dashboard-Token');
+        }
+        if (req && req.method === 'OPTIONS') {
+            res.status(204).end();
+            return;
+        }
+        next();
+    };
+}
+
+function createRateLimiter({ windowMs = 60000, maxRequests = 60, nowFn = Date.now } = {}) {
+    const hits = new Map();
+    return (req, res, next) => {
+        const key = (req && (req.ip || (req.socket && req.socket.remoteAddress))) || 'local';
+        const now = nowFn();
+        const cutoff = now - windowMs;
+        const recent = (hits.get(key) || []).filter((ts) => ts > cutoff);
+        if (recent.length >= maxRequests) {
+            res.setHeader('Retry-After', String(Math.ceil(windowMs / 1000)));
+            res.status(429).send('Too many requests.');
+            return;
+        }
+        recent.push(now);
+        hits.set(key, recent);
+        next();
+    };
+}
+
+async function listContainers(execFn = execFilePromise, allowedSet = getAllowedContainers()) {
     const { stdout } = await execFn(
         'docker',
         ['ps', '-a', '--format', '{{.Names}}|{{.State}}|{{.Status}}'],
@@ -148,11 +232,11 @@ async function listContainers(execFn = execFilePromise) {
             const [name, state, status] = line.split('|');
             return { name, state, status };
         })
-        .filter((c) => validateContainerName(c.name));
+        .filter((c) => validateContainerName(c.name, allowedSet));
 }
 
-async function hasRecentErrors(containerName, execFn = execFilePromise) {
-    if (!validateContainerName(containerName)) {
+async function hasRecentErrors(containerName, execFn = execFilePromise, allowedSet = getAllowedContainers()) {
+    if (!validateContainerName(containerName, allowedSet)) {
         return false;
     }
     try {
@@ -172,6 +256,8 @@ function createApp(options = {}) {
     const express = require('express');
     const execFn = options.execFn || execFilePromise;
     const getExpectedToken = options.getExpectedToken || (() => process.env.SERVICES_DASHBOARD_TOKEN || '');
+    const allowedSet = options.allowedContainers || getAllowedContainers();
+    const allowedOrigins = options.allowedOrigins || (process.env.SERVICES_DASHBOARD_ALLOWED_ORIGINS || '').split(',').filter(Boolean);
 
     const app = express();
     app.disable('x-powered-by');
@@ -179,14 +265,16 @@ function createApp(options = {}) {
     app.set('views', path.join(__dirname, 'views'));
 
     app.use(securityHeadersMiddleware);
+    app.use(createCorsMiddleware(allowedOrigins.length ? allowedOrigins : undefined));
+    app.use(createRateLimiter(options.rateLimit));
     app.use(createAuthMiddleware(getExpectedToken));
 
     app.get('/', async (req, res) => {
         try {
-            const containers = await listContainers(execFn);
+            const containers = await listContainers(execFn, allowedSet);
             await Promise.all(
                 containers.map(async (container) => {
-                    container.hasError = await hasRecentErrors(container.name, execFn);
+                    container.hasError = await hasRecentErrors(container.name, execFn, allowedSet);
                 })
             );
             res.render('index', { containers, cspNonce: res.locals.cspNonce });
@@ -198,15 +286,15 @@ function createApp(options = {}) {
 
     app.get('/logs/:containerName', async (req, res) => {
         const containerName = req.params.containerName;
-        if (!validateContainerName(containerName)) {
-            res.status(400).send('Invalid container name.');
+        if (!validateContainerName(containerName, allowedSet)) {
+            res.status(400).send('Invalid or unauthorized container name.');
             return;
         }
 
         const filter = req.query.filter === 'errors';
 
         try {
-            const containers = await listContainers(execFn);
+            const containers = await listContainers(execFn, allowedSet);
             const exists = containers.some((c) => c.name === containerName);
             if (!exists) {
                 res.status(404).send('Container not found.');
@@ -222,6 +310,7 @@ function createApp(options = {}) {
             if (filter) {
                 logs = getErrorLogs(logs);
             }
+            logs = truncateLogs(logs);
             res.render('logs', { containerName, logs, filter, cspNonce: res.locals.cspNonce });
         } catch (err) {
             console.error('Error fetching logs for container:', containerName, err.message);
@@ -235,8 +324,14 @@ function createApp(options = {}) {
 if (require.main === module) {
     const port = Number(process.env.PORT || 8005);
     const host = process.env.HOST || '127.0.0.1';
+    const isLoopbackHost = host === '127.0.0.1' || host === '::1' || host === 'localhost';
+    if (!isLoopbackHost && process.env.ALLOW_REMOTE_DASHBOARD !== 'true') {
+        console.error(`Refusing to bind service dashboard to non-loopback host "${host}" without ALLOW_REMOTE_DASHBOARD=true.`);
+        process.exit(1);
+    }
     if (!process.env.SERVICES_DASHBOARD_TOKEN) {
-        console.warn('WARNING: SERVICES_DASHBOARD_TOKEN is not set; requests will fail closed with 503.');
+        console.error('Refusing to start service dashboard without SERVICES_DASHBOARD_TOKEN configured.');
+        process.exit(1);
     }
     const app = createApp();
     app.listen(port, host, () => {
@@ -247,12 +342,17 @@ if (require.main === module) {
 module.exports = {
     createApp,
     createAuthMiddleware,
+    createCorsMiddleware,
+    createRateLimiter,
+    DEFAULT_ALLOWED_CONTAINERS,
     extractTokenFromRequest,
+    getAllowedContainers,
     getErrorLogs,
     hasRecentErrors,
     isValidToken,
     listContainers,
     redactSensitiveLogs,
     securityHeadersMiddleware,
+    truncateLogs,
     validateContainerName,
 };
