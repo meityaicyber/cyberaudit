@@ -65,11 +65,12 @@ If bootstrapping a fresh database, set `SEED_DEFAULT_ADMIN=true` and a strong `D
 ### Required Environment Variables
 | Variable | Purpose | Production Requirement |
 |---|---|---|
-| `ENVIRONMENT` | Runtime mode (`production` / `development`) | Set to `production` |
+| `APP_ENV` / `ENVIRONMENT` | Runtime mode (`production` / `development`) | Set to `production` (`APP_ENV` takes precedence) |
 | `DEBUG` | Debug mode toggle | Must be `false` |
 | `ENABLE_API_DOCS` | Expose Swagger/OpenAPI docs | `false` in production |
+| `COOKIE_SECURE` | Mark auth refresh/CSRF cookies `Secure` | `true` over HTTPS (`false` only in local HTTP dev override) |
 | `DB_PASSWORD` | PostgreSQL password | Strong random secret |
-| `SECRET_KEY` | JWT HS256 signing key | >= 32 chars random hex |
+| `SECRET_KEY` | JWT signing key (`HS256`/`HS384`/`HS512`) | >= 32 chars random hex |
 | `FILE_ENCRYPTION_KEY` | Fernet key for stored report encryption | Unique Fernet key |
 | `AI_PIPELINE_API_KEY` | Shared key between `backend` and `ai-pipeline` | >= 24 chars random hex |
 | `CLAMAV_REQUIRED` | Fail closed when ClamAV is unreachable | `true` |
@@ -77,18 +78,24 @@ If bootstrapping a fresh database, set `SEED_DEFAULT_ADMIN=true` and a strong `D
 | `CORS_ORIGINS` | Allowed browser origins | Explicit origin list |
 | `SERVICES_DASHBOARD_TOKEN` | Auth token for Node `services/server.js` | Random hex token |
 
+For local development with source bind-mounts and HTTP cookies disabled, copy `.env.dev.example` to `.env.dev` and launch with:
+```bash
+docker compose --env-file .env.dev -f docker-compose.yml -f docker-compose.dev.yml up -d
+```
+
 ### Security Assumptions
-- TLS termination in production must use valid CA-signed certificates mounted to `/etc/nginx/certs`.
+- TLS termination in production must use valid CA-signed certificates mounted to `/etc/nginx/certs` (host `certs/` is excluded from Docker build contexts).
 - Internal services (`postgres`, `seaweedfs-*`, `clamav`, `ai-pipeline`, `vllm`, `adminer`) are bound to `127.0.0.1` and not exposed on external interfaces.
 - `ai-pipeline` is an internal microservice authenticated via `X-API-Key` and restricted CORS.
 
 ### SSDLC Hardening Changelog (by Module)
-- **Infrastructure & Nginx (`docker-compose.yml`, `nginx.conf`, Dockerfiles)**: Removed fallback secrets; bound internal ports to `127.0.0.1`; gated `adminer` behind `tools` profile; switched Python images to non-root `appuser`; added Nginx security headers (CSP, HSTS, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `server_tokens off`), strong TLS ciphers, and bounded upload size (`2048m`).
-- **Node Service Dashboard (`services/server.js`, `views/*.ejs`)**: Eliminated OS command injection by replacing `exec` with `execFile` + strict container name regex and live allowlist; added fail-closed token auth (`SERVICES_DASHBOARD_TOKEN`), localhost binding, CSP nonces, log secret redaction, and sanitized error responses.
-- **FastAPI Auth, Config & RBAC (`app/config.py`, `main.py`, `dependencies.py`, `auth_service.py`, `users.py`, `audit_service.py`)**: Enforced fail-closed startup secret checks in production; disabled `/docs` by default; tightened CORS; added login sliding-window rate limiting/lockout; added `sid`/`iat`/`jti`/`iss` JWT claims and session revocation checks; enforced Argon2id, password complexity, role validation, self-demotion guards, LIKE wildcard escaping, and audit detail redaction.
-- **FastAPI Ingestion, Storage & Analytics (`reports.py`, `report_images.py`, `batches.py`, `pipeline.py`, `zip_service.py`, `report_service.py`, `batch_service.py`, `seaweedfs_utils.py`, `file_utils.py`, `analytics_service.py`)**: Restricted local folder/file imports to `LOCAL_IMPORT_ALLOWED_DIRS` without symlinks; enforced `ADMIN`/`AUDITOR` RBAC and owner checks on mutating batch/pipeline routes; moved ClamAV scan ahead of LibreOffice conversion; added ZIP bomb limits (entry count, streaming size, compression ratio, symlink check); sanitized filenames & image `Content-Disposition`/MIME types; parameterized SQL time-window filters.
-- **AI Pipeline (`backend/ai_pipeline/main.py`)**: Added `X-API-Key` auth, restricted CORS, `report_id` regex validation, upload size/extension checks, and sanitized SSE error events.
-- **Frontend (`backend/frontend/src/`)**: Added safe JSON parsing in `AuthContext`, production error masking in `GlobalErrorBoundary`, prototype-pollution key filtering and spreadsheet formula-injection sanitization in `UploadReportPage`.
+- **Infrastructure & Nginx (`docker-compose.yml`, `docker-compose.dev.yml`, `nginx.conf`, Dockerfiles)**: Removed fallback secrets; pinned base image tags; bound internal ports to `127.0.0.1`; dropped `ALL` capabilities and enabled `read_only` root filesystems + resource limits + healthchecks; removed `COPY certs` from `frontend/Dockerfile` and excluded `certs/` via `.dockerignore`.
+- **Node Service Dashboard (`services/server.js`, `views/*.ejs`)**: Eliminated OS command injection using `execFile` + strict container allowlist (`SERVICES_ALLOWED_CONTAINERS`); added fail-closed `SERVICES_DASHBOARD_TOKEN` timing-safe auth, CORS origin checks, sliding-window IP rate limiting, output byte truncation, localhost bind enforcement, CSP nonces, and log redaction.
+- **FastAPI Auth, Config & RBAC (`app/config.py`, `main.py`, `dependencies.py`, `auth_service.py`, `users.py`, `audit_service.py`)**: Migrated token transport to short-lived in-memory access tokens + `HttpOnly`, `SameSite=Lax` refresh cookie (`/api/auth`) with double-submit CSRF validation; enforced JWT `iss`/`aud`/`sid`/`jti` and explicit algorithms; added legacy bcrypt -> Argon2id migration on login, login/refresh rate limits, session revocation, and PII masking in audit logs.
+- **FastAPI Ingestion, Storage & Analytics (`reports.py`, `batches.py`, `report_images.py`, `pipeline.py`, `analytics.py`, `ml_analytics.py`, `agencies.py`, `zip_service.py`, `report_service.py`, `analytics_service.py`)**: Added `User.agency_id` schema & Alembic migration `g1h2i3j4k5l6` enforcing agency/ownership scoping across reports, images, pipeline, and analytics/ML; added chunked streaming upload caps, strict extension/MIME matching, nested-archive & corrupt-ZIP blocking, and fail-closed ClamAV scanning.
+- **AI Pipeline & Document Standardization (`backend/ai_pipeline/main.py`, `document-standardization/report_to_json/`)**: Added chunked upload caps, 900s timeout + SSE disconnect cancellation, log secret redaction, optional `manifest.json` integrity check, strict SSRF metadata/IPv4-mapped IPv6/DNS-rebinding protection, `SeaweedFSDeepStorage` URL validation, `<untrusted_document_content>` prompt delimiter isolation, and OOXML XXE/nested-archive blocking.
+- **Frontend (`backend/frontend/`)**: Migrated auth out of `localStorage` into memory-only `tokenStore` with single-flight cookie refresh; replaced SheetJS `xlsx@0.18.5` with `write-excel-file` + `read-excel-file` (`npm audit` = 0 vulnerabilities); added formula-injection escaping and client-side upload size checks.
+- **CI/CD & Documentation (`.github/workflows/security.yml`, `../docs/security/`)**: Added automated PR/scheduled security gates (pytest, Node tests, Vite build, Bandit, Semgrep, `pip-audit`, `npm audit`, Gitleaks, Trivy, CycloneDX SBOMs) and complete NIST SP 800-218 SSDF audit deliverables in [FINAL_SECURITY_VERIFICATION_REPORT.md](../docs/security/FINAL_SECURITY_VERIFICATION_REPORT.md).
 
 ## Features
 
