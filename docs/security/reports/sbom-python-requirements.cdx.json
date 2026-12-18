@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:31992ddf-f3ac-4f7b-995d-b0ff5b74f3af",
+  "serialNumber": "urn:uuid:2d267144-3e81-481b-b8b9-9c11418dfd00",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-18T04:56:24.656735+00:00",
+    "timestamp": "2026-12-18T11:14:43.646149+00:00",
     "component": {
       "type": "application",
       "name": "cyberaudit-python-services",
@@ -15,8 +15,8 @@
     {
       "type": "library",
       "name": "fastapi",
-      "version": "0.115.0",
-      "purl": "pkg:pypi/fastapi@0.115.0",
+      "version": "0.168.3",
+      "purl": "pkg:pypi/fastapi",
       "properties": [
         {
           "name": "cyberaudit:manifest",
@@ -27,8 +27,8 @@
     {
       "type": "library",
       "name": "uvicorn[standard]",
-      "version": "0.30.6",
-      "purl": "pkg:pypi/uvicorn@0.30.6",
+      "version": "0.58.0",
+      "purl": "pkg:pypi/uvicorn",
       "properties": [
         {
           "name": "cyberaudit:manifest",
@@ -98,9 +98,9 @@
     },
     {
       "type": "library",
-      "name": "python-jose[cryptography]",
-      "version": "3.3.0",
-      "purl": "pkg:pypi/python-jose@3.3.0",
+      "name": "PyJWT[crypto]",
+      "version": "2.15.1",
+      "purl": "pkg:pypi/pyjwt",
       "properties": [
         {
           "name": "cyberaudit:manifest",
@@ -123,8 +123,8 @@
     {
       "type": "library",
       "name": "python-multipart",
-      "version": "0.0.12",
-      "purl": "pkg:pypi/python-multipart@0.0.12",
+      "version": "0.0.36",
+      "purl": "pkg:pypi/python-multipart",
       "properties": [
         {
           "name": "cyberaudit:manifest",
@@ -146,9 +146,9 @@
     },
     {
       "type": "library",
-      "name": "PyPDF2",
-      "version": "3.0.1",
-      "purl": "pkg:pypi/pypdf2@3.0.1",
+      "name": "pypdf",
+      "version": "7.4.1",
+      "purl": "pkg:pypi/pypdf",
       "properties": [
         {
           "name": "cyberaudit:manifest",
@@ -219,8 +219,8 @@
     {
       "type": "library",
       "name": "cryptography",
-      "version": "43.0.1",
-      "purl": "pkg:pypi/cryptography@43.0.1",
+      "version": "51.0.1",
+      "purl": "pkg:pypi/cryptography",
       "properties": [
         {
           "name": "cyberaudit:manifest",

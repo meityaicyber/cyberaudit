@@ -26,14 +26,14 @@ import io
 
 def is_pdf_encrypted(file_bytes: bytes) -> bool:
     try:
-        from PyPDF2 import PdfReader
+        from pypdf import PdfReader
         reader = PdfReader(io.BytesIO(file_bytes))
         return reader.is_encrypted
     except Exception:
         return False
 
 def decrypt_pdf(file_bytes: bytes, password: str) -> bytes:
-    from PyPDF2 import PdfReader, PdfWriter
+    from pypdf import PdfReader, PdfWriter
     reader = PdfReader(io.BytesIO(file_bytes))
     
     if not reader.is_encrypted:

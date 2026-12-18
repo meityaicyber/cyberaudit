@@ -148,7 +148,7 @@ def _sanitize_for_json(data: Dict[str, Any]) -> Dict[str, Any]:
 
 def extract_pdf_metadata(file_bytes: bytes) -> Dict[str, Any]:
     """Extract metadata from a PDF file stream."""
-    from PyPDF2 import PdfReader
+    from pypdf import PdfReader
     import io
 
     metadata: Dict[str, Any] = {}

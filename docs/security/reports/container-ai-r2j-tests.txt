@@ -1,0 +1,59 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3.11
+cachedir: .pytest_cache
+rootdir: /repo/document-standardization
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 39 items
+
+../repo/document-standardization/tests/test_security_hardening.py::test_require_local_rejects_non_http_schemes_and_userinfo[file://localhost/etc/passwd] PASSED [  2%]
+../repo/document-standardization/tests/test_security_hardening.py::test_require_local_rejects_non_http_schemes_and_userinfo[file:///etc/passwd] PASSED [  5%]
+../repo/document-standardization/tests/test_security_hardening.py::test_require_local_rejects_non_http_schemes_and_userinfo[ftp://127.0.0.1:8000/v1] PASSED [  7%]
+../repo/document-standardization/tests/test_security_hardening.py::test_require_local_rejects_non_http_schemes_and_userinfo[http://admin:secret@127.0.0.1:8000/v1] PASSED [ 10%]
+../repo/document-standardization/tests/test_security_hardening.py::test_require_local_rejects_non_http_schemes_and_userinfo[http://169.254.169.254/latest/meta-data/] PASSED [ 12%]
+../repo/document-standardization/tests/test_security_hardening.py::test_require_local_rejects_non_http_schemes_and_userinfo[http://[fe80::1]:8000/v1] PASSED [ 15%]
+../repo/document-standardization/tests/test_security_hardening.py::test_require_local_rejects_non_http_schemes_and_userinfo[http://0.0.0.0:8000/v1] PASSED [ 17%]
+../repo/document-standardization/tests/test_security_hardening.py::test_require_local_rejects_non_http_schemes_and_userinfo[http://[::ffff:169.254.169.254]/v1] PASSED [ 20%]
+../repo/document-standardization/tests/test_security_hardening.py::test_require_local_rejects_non_http_schemes_and_userinfo[http://224.0.0.1:8000/v1] PASSED [ 23%]
+../repo/document-standardization/tests/test_security_hardening.py::test_dns_rebinding_is_blocked_by_single_resolve_pinning PASSED [ 25%]
+../repo/document-standardization/tests/test_security_hardening.py::test_opener_blocks_http_redirects PASSED [ 28%]
+../repo/document-standardization/tests/test_security_hardening.py::test_local_deep_storage_rejects_traversal_and_invalid_sha256 PASSED [ 30%]
+../repo/document-standardization/tests/test_security_hardening.py::test_seaweedfs_deep_storage_validates_ids_and_digests PASSED [ 33%]
+../repo/document-standardization/tests/test_security_hardening.py::test_ooxml_rejects_symlink_entries PASSED [ 35%]
+../repo/document-standardization/tests/test_security_hardening.py::test_ooxml_enforces_streaming_size_limit PASSED [ 38%]
+../repo/document-standardization/tests/test_security_hardening.py::test_download_rejects_non_hf_url_and_manifest_path_traversal PASSED [ 41%]
+../repo/document-standardization/tests/test_security_hardening.py::test_seaweedfs_rejects_ssrf_metadata_and_userinfo PASSED [ 43%]
+../repo/document-standardization/tests/test_security_hardening.py::test_ooxml_blocks_xxe_declarations_and_nested_archives PASSED [ 46%]
+../repo/document-standardization/tests/test_security_hardening.py::test_vlm_prompt_delimiter_escaping PASSED [ 48%]
+../repo/document-standardization/tests/test_backends.py::test_server_request_shape PASSED [ 51%]
+../repo/document-standardization/tests/test_backends.py::test_truncation_is_reported PASSED [ 53%]
+../repo/document-standardization/tests/test_backends.py::test_check_requires_the_served_model PASSED [ 56%]
+../repo/document-standardization/tests/test_backends.py::test_unreachable_server_is_a_backend_error PASSED [ 58%]
+../repo/document-standardization/tests/test_backends.py::test_create_backend_uses_the_local_server PASSED [ 61%]
+../repo/document-standardization/tests/test_backends.py::test_non_local_endpoints_are_refused_before_any_request[http://8.8.8.8/v1] PASSED [ 64%]
+../repo/document-standardization/tests/test_backends.py::test_non_local_endpoints_are_refused_before_any_request[https://[2001:4860:4860::8888]/v1] PASSED [ 66%]
+../repo/document-standardization/tests/test_backends.py::test_non_local_endpoints_are_refused_before_any_request[http:///v1] PASSED [ 69%]
+../repo/document-standardization/tests/test_backends.py::test_local_and_private_endpoints_are_allowed[http://127.0.0.1:8000/v1] PASSED [ 71%]
+../repo/document-standardization/tests/test_backends.py::test_local_and_private_endpoints_are_allowed[http://localhost:8000/v1] PASSED [ 74%]
+../repo/document-standardization/tests/test_backends.py::test_local_and_private_endpoints_are_allowed[http://10.1.2.3/v1] PASSED [ 76%]
+../repo/document-standardization/tests/test_backends.py::test_local_and_private_endpoints_are_allowed[http://192.168.0.7/v1] PASSED [ 79%]
+../repo/document-standardization/tests/test_backends.py::test_local_and_private_endpoints_are_allowed[http://172.20.0.4:8000/v1] PASSED [ 82%]
+../repo/document-standardization/tests/test_backends.py::test_local_and_private_endpoints_are_allowed[http://[::1]:8000/v1] PASSED [ 84%]
+../repo/document-standardization/tests/test_backends.py::test_a_host_resolving_outside_the_local_network_is_refused PASSED [ 87%]
+../repo/document-standardization/tests/test_backends.py::test_proxy_settings_are_ignored PASSED [ 89%]
+../repo/document-standardization/tests/test_backends.py::test_offline_mode_is_forced PASSED [ 92%]
+../repo/document-standardization/tests/test_backends.py::test_the_pipeline_runs_on_exactly_one_model PASSED [ 94%]
+../repo/document-standardization::test_ai_pipeline_requires_api_key_in_production_and_validates_report_id PASSED [ 97%]
+../repo/document-standardization::test_ai_pipeline_redacts_secrets_and_verifies_manifest PASSED [100%]
+
+=============================== warnings summary ===============================
+../usr/local/lib/python3.11/site-packages/_pytest/cacheprovider.py:487
+  /usr/local/lib/python3.11/site-packages/_pytest/cacheprovider.py:487: PytestCacheWarning: cache could not write path /repo/document-standardization/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/repo/document-standardization/.pytest_cache/v/cache/nodeids'
+    config.cache.set("cache/nodeids", sorted(str(n) for n in self.cached_nodeids))
+
+../usr/local/lib/python3.11/site-packages/_pytest/cacheprovider.py:439
+  /usr/local/lib/python3.11/site-packages/_pytest/cacheprovider.py:439: PytestCacheWarning: cache could not write path /repo/document-standardization/.pytest_cache/v/cache/lastfailed: [Errno 30] Read-only file system: '/repo/document-standardization/.pytest_cache/v/cache/lastfailed'
+    config.cache.set("cache/lastfailed", current_lastfailed)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 39 passed, 2 warnings in 2.76s ========================
