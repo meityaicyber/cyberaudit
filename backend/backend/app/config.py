@@ -9,16 +9,25 @@ _INSECURE_SECRET_PLACEHOLDERS = {
     "change-this-to-a-secure-256-bit-key-in-production",
     "local-dev-secret-key",
     "secret",
+    "dev-only-insecure-secret-key-do-not-use-in-prod-0123456789abcdef",
 }
 
 _INSECURE_FERNET_PLACEHOLDERS = {
     "",
     "REDACTED_HISTORICAL_TOKEN",
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+}
+
+_INSECURE_DB_PASSWORDS = {
+    "postgres:postgres@",
+    "supersecretpassword",
+    "dev-only-postgres-password",
 }
 
 
 class Settings(BaseSettings):
     # Runtime mode
+    APP_ENV: str = ""
     ENVIRONMENT: str = "development"
     DEBUG: bool = False
     ENABLE_API_DOCS: bool = False
@@ -29,12 +38,21 @@ class Settings(BaseSettings):
     # JWT (must be set via env in production; ephemeral key generated only in non-prod if unset)
     SECRET_KEY: str = ""
     ALGORITHM: str = "HS256"
+    JWT_ISSUER: str = "cyber-audit-backend"
+    JWT_AUDIENCE: str = "cyber-audit-api"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
+
+    # Cookie & CSRF transport (Option A: HttpOnly refresh cookie + in-memory access token)
+    COOKIE_SECURE: bool = True
+    REFRESH_COOKIE_NAME: str = "ca_refresh_token"
+    CSRF_COOKIE_NAME: str = "ca_csrf_token"
+    CSRF_HEADER_NAME: str = "X-CSRF-Token"
 
     # Auth brute-force protection
     AUTH_LOCKOUT_THRESHOLD: int = 5
     AUTH_LOCKOUT_WINDOW_MINUTES: int = 15
+    AUTH_REFRESH_RATE_LIMIT: int = 30
 
     # File Storage
     STORAGE_PATH: str = "/storage/reports"
@@ -76,10 +94,14 @@ class Settings(BaseSettings):
         "case_sensitive": True,
     }
 
+    def effective_environment(self) -> str:
+        raw = (self.APP_ENV or self.ENVIRONMENT or "development").strip().lower()
+        return raw
+
     def get_jwt_secret(self) -> str:
         if self.SECRET_KEY and self.SECRET_KEY not in _INSECURE_SECRET_PLACEHOLDERS:
             return self.SECRET_KEY
-        if self.ENVIRONMENT.lower() == "production":
+        if self.effective_environment() == "production":
             raise RuntimeError("SECRET_KEY must be set to a strong secret in production.")
         # Ephemeral per-process fallback for local dev/tests only
         if not self.SECRET_KEY:
@@ -92,7 +114,7 @@ class Settings(BaseSettings):
             origins.extend([o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()])
         if self.FRONTEND_URL and self.FRONTEND_URL.strip() not in origins:
             origins.append(self.FRONTEND_URL.strip())
-        if self.ENVIRONMENT.lower() != "production":
+        if self.effective_environment() != "production":
             for dev_origin in ("http://localhost:3000", "https://localhost:3443", "http://localhost:5173"):
                 if dev_origin not in origins:
                     origins.append(dev_origin)
@@ -115,7 +137,7 @@ class Settings(BaseSettings):
 
     def validate_runtime_security(self) -> None:
         """Fail closed in production if required security secrets are missing or weak."""
-        env = self.ENVIRONMENT.lower()
+        env = self.effective_environment()
         if env != "production":
             return
 
@@ -128,10 +150,10 @@ class Settings(BaseSettings):
         if self.FILE_ENCRYPTION_KEY in _INSECURE_FERNET_PLACEHOLDERS:
             raise RuntimeError("FILE_ENCRYPTION_KEY must be configured with a unique Fernet key in production.")
 
-        if not self.AI_PIPELINE_API_KEY or len(self.AI_PIPELINE_API_KEY) < 24:
+        if not self.AI_PIPELINE_API_KEY or self.AI_PIPELINE_API_KEY.startswith("dev-only-") or len(self.AI_PIPELINE_API_KEY) < 24:
             raise RuntimeError("AI_PIPELINE_API_KEY must be configured (>= 24 chars) in production.")
 
-        if "postgres:postgres@" in self.DATABASE_URL or "supersecretpassword" in self.DATABASE_URL:
+        if any(weak in self.DATABASE_URL for weak in _INSECURE_DB_PASSWORDS):
             raise RuntimeError("DATABASE_URL must not use default database credentials in production.")
 
 

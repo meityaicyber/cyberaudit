@@ -36,7 +36,11 @@ async def update_my_profile(
             action="PROFILE_UPDATE",
             status="SUCCESS",
             user_id=current_user.user_id,
-            details={"email": profile_data.email, "full_name": profile_data.full_name},
+            details={
+                "updated_fields": [
+                    f for f, val in (("email", profile_data.email), ("full_name", profile_data.full_name)) if val is not None
+                ]
+            },
         )
         await db.commit()
         return UserOut.from_orm_with_roles(user)
@@ -86,7 +90,6 @@ async def create_user(
             details={
                 "created_user_id": str(user.user_id),
                 "created_username": user.username,
-                "email": user.email,
                 "roles": user_data.roles,
             },
         )
@@ -98,7 +101,7 @@ async def create_user(
             action="USER_CREATE",
             status="FAILED",
             user_id=current_user.user_id,
-            details={"attempted_username": user_data.username, "reason": str(e)},
+            details={"reason": str(e)},
         )
         await db.commit()
         raise HTTPException(
@@ -148,9 +151,11 @@ async def update_user(
             details={
                 "target_user_id": str(user_id),
                 "target_username": user.username,
-                "email": user_data.email,
                 "is_active": user_data.is_active,
                 "roles": user_data.roles,
+                "updated_fields": [
+                    f for f, val in (("email", user_data.email), ("full_name", user_data.full_name)) if val is not None
+                ],
             },
         )
         await db.commit()
