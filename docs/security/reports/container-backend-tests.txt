@@ -1,42 +1,46 @@
 ============================= test session starts ==============================
-platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3.12
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
 cachedir: .pytest_cache
-rootdir: /repo/backend/backend/tests
-plugins: platformdirs-4.16.0, anyio-4.16.0
-collecting ... collected 19 items
+rootdir: /repo
+plugins: platformdirs-4.16.0, anyio-4.16.0, huggingface_hub-2.8.0
+collecting ... collected 27 items
 
-../repo/backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_agency_and_ownership_scoping_blocks_cross_user_and_cross_agency PASSED [  5%]
-../repo/backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_app_env_production_rejects_dev_placeholders PASSED [ 10%]
-../repo/backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_audit_log_sanitizer_masks_secrets_and_pii PASSED [ 15%]
-../repo/backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_fernet_rejects_placeholder_key PASSED [ 21%]
-../repo/backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_jwt_strict_validation_and_argon2id_rehash PASSED [ 26%]
-../repo/backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_login_rate_limiter_blocks_brute_force PASSED [ 31%]
-../repo/backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_password_complexity_and_role_validation PASSED [ 36%]
-../repo/backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_production_config_fails_closed_on_weak_secrets PASSED [ 42%]
-../repo/backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_sanitize_filename_and_local_path_traversal PASSED [ 47%]
-../repo/backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_seaweedfs_rejects_traversal_and_query_smuggling PASSED [ 52%]
-../repo/backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_zip_service_blocks_zip_bomb_and_zip_slip PASSED [ 57%]
-../repo/backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_zip_service_rejects_nested_archives_and_corrupt_zips PASSED [ 63%]
-../repo/backend/backend/tests/test_infrastructure_security.py::test_compose_has_no_unpinned_latest_images PASSED [ 68%]
-../repo/backend/backend/tests/test_infrastructure_security.py::test_compose_internal_ports_bound_to_loopback_only PASSED [ 73%]
-../repo/backend/backend/tests/test_infrastructure_security.py::test_compose_services_apply_least_privilege_options PASSED [ 78%]
-../repo/backend/backend/tests/test_infrastructure_security.py::test_compose_prod_does_not_mount_mutable_source_code PASSED [ 84%]
-../repo/backend/backend/tests/test_infrastructure_security.py::test_dockerfiles_use_non_root_and_avoid_copying_host_certs PASSED [ 89%]
-../repo/backend/backend/tests/test_infrastructure_security.py::test_nginx_security_headers_tls_and_server_tokens PASSED [ 94%]
-../repo/backend/backend/tests/test_infrastructure_security.py::test_dockerignore_and_gitignore_exclude_secrets_and_certs PASSED [100%]
+backend/backend/tests/test_infrastructure_security.py::test_compose_has_no_unpinned_latest_images PASSED [  3%]
+backend/backend/tests/test_infrastructure_security.py::test_compose_internal_ports_bound_to_loopback_only PASSED [  7%]
+backend/backend/tests/test_infrastructure_security.py::test_compose_services_apply_least_privilege_options PASSED [ 11%]
+backend/backend/tests/test_infrastructure_security.py::test_compose_prod_does_not_mount_mutable_source_code PASSED [ 14%]
+backend/backend/tests/test_infrastructure_security.py::test_dockerfiles_use_non_root_and_avoid_copying_host_certs PASSED [ 18%]
+backend/backend/tests/test_infrastructure_security.py::test_nginx_security_headers_tls_and_server_tokens PASSED [ 22%]
+backend/backend/tests/test_infrastructure_security.py::test_dockerignore_and_gitignore_exclude_secrets_and_certs PASSED [ 25%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_agency_and_ownership_scoping_blocks_cross_user_and_cross_agency PASSED [ 29%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_app_env_production_rejects_dev_placeholders PASSED [ 33%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_audit_log_sanitizer_masks_secrets_and_pii PASSED [ 37%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_fernet_rejects_placeholder_key PASSED [ 40%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_jwt_strict_validation_and_argon2id_rehash PASSED [ 44%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_login_rate_limiter_blocks_brute_force PASSED [ 48%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_password_complexity_and_role_validation PASSED [ 51%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_production_config_fails_closed_on_weak_secrets PASSED [ 55%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_refresh_request_accepts_empty_cookie_body PASSED [ 59%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_sanitize_filename_and_local_path_traversal PASSED [ 62%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_seaweedfs_rejects_traversal_and_query_smuggling PASSED [ 66%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_zip_service_blocks_zip_bomb_and_zip_slip PASSED [ 70%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_zip_service_rejects_nested_archives_and_corrupt_zips PASSED [ 74%]
+backend/backend/tests/test_key_rotation.py::test_parse_fernet_rejects_placeholder_and_empty PASSED [ 77%]
+backend/backend/tests/test_key_rotation.py::test_dry_run_verifies_without_modifying_storage PASSED [ 81%]
+backend/backend/tests/test_key_rotation.py::test_execute_reencrypts_verifies_and_supports_rollback PASSED [ 85%]
+backend/backend/tests/test_key_rotation.py::test_rotation_aborts_on_sha256_mismatch PASSED [ 88%]
+backend/backend/tests/test_key_rotation.py::test_missing_object_fails_by_default_and_skips_when_allowed PASSED [ 92%]
+backend/backend/tests/test_report_images.py::TestReportImageModelsAndSchemas::test_report_image_model_instantiation PASSED [ 96%]
+backend/backend/tests/test_report_images.py::TestReportImageModelsAndSchemas::test_report_image_schemas_validation PASSED [100%]
 
 =============================== warnings summary ===============================
-test_security_controls.py::TestBackendSecurityControls::test_agency_and_ownership_scoping_blocks_cross_user_and_cross_agency
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_agency_and_ownership_scoping_blocks_cross_user_and_cross_agency
   /usr/local/lib/python3.12/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is deprecated and slated for removal in Python 3.13
     from crypt import crypt as _crypt
 
-test_security_controls.py::TestBackendSecurityControls::test_jwt_strict_validation_and_argon2id_rehash
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_jwt_strict_validation_and_argon2id_rehash
   /usr/local/lib/python3.12/site-packages/passlib/handlers/argon2.py:716: DeprecationWarning: Accessing argon2.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for structlog's packaging metadata.
     _argon2_cffi.__version__, max_version)
 
-../usr/local/lib/python3.12/site-packages/_pytest/cacheprovider.py:487
-  /usr/local/lib/python3.12/site-packages/_pytest/cacheprovider.py:487: PytestCacheWarning: could not create cache path /repo/backend/backend/tests/.pytest_cache/v/cache/nodeids: [Errno 30] Read-only file system: '/repo/backend/backend/tests/pytest-cache-files-kw3fu8ig'
-    config.cache.set("cache/nodeids", sorted(str(n) for n in self.cached_nodeids))
-
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 19 passed, 3 warnings in 2.35s ========================
+======================== 27 passed, 2 warnings in 6.51s ========================

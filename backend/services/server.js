@@ -183,11 +183,12 @@ function createCorsMiddleware(allowedOriginsInput) {
     return (req, res, next) => {
         const origin = req && req.headers ? req.headers.origin : undefined;
         if (origin) {
-            if (!origins.has(origin)) {
+            const matchedOrigin = Array.from(origins).find((o) => o === origin);
+            if (!matchedOrigin) {
                 res.status(403).send('Cross-origin request denied.');
                 return;
             }
-            res.setHeader('Access-Control-Allow-Origin', origin);
+            res.setHeader('Access-Control-Allow-Origin', matchedOrigin);
             res.setHeader('Vary', 'Origin');
             res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
             res.setHeader('Access-Control-Allow-Headers', 'Authorization, X-Dashboard-Token');

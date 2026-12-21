@@ -262,3 +262,10 @@ class TestBackendSecurityControls(unittest.TestCase):
         self.assertEqual(resolve_scoped_agency_and_owner(auditor_ag1, ag1), (ag1, None))
         self.assertEqual(resolve_scoped_agency_and_owner(auditor_no_ag, None), (None, u2))
         self.assertEqual(resolve_scoped_agency_and_owner(admin_user, ag2), (ag2, None))
+
+    def test_refresh_request_accepts_empty_cookie_body(self):
+        pytest.importorskip("pydantic")
+        from app.schemas.auth import RefreshRequest
+
+        req = RefreshRequest()
+        assert req.refresh_token is None

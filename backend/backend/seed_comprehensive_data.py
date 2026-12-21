@@ -586,7 +586,7 @@ async def seed_database():
                 mime_type="application/pdf" if ext == ".pdf" else ("application/vnd.openxmlformats-officedocument.wordprocessingml.document" if ext == ".docx" else "text/plain"),
                 file_size=file_size,
                 sha256_hash=sha256,
-                simhash=hashlib.md5(f"{filename}".encode()).hexdigest(),
+                simhash=hashlib.sha256(f"simhash:{filename}".encode()).hexdigest()[:16],
                 page_count=page_count,
                 upload_status=status_choice,
                 created_at=report_time,

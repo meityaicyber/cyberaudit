@@ -14,9 +14,10 @@ COPY . .
 RUN npm run build
 
 # Production stage
-FROM nginx:1.27-alpine
+FROM nginxinc/nginx-unprivileged:1.29-alpine
 
-RUN apk add --no-cache openssl
+USER root
+RUN apk upgrade --no-cache && apk add --no-cache openssl
 
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
@@ -29,8 +30,13 @@ RUN mkdir -p /etc/nginx/certs && \
         -keyout /etc/nginx/certs/key.pem \
         -out /etc/nginx/certs/cert.pem \
         -subj "/CN=localhost" \
-        -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+        -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" && \
+    chown -R 101:101 /etc/nginx/certs /usr/share/nginx/html && \
+    chmod 644 /etc/nginx/certs/cert.pem && \
+    chmod 600 /etc/nginx/certs/key.pem
 
-EXPOSE 80 443
+USER nginx
+
+EXPOSE 8080 8443
 
 CMD ["nginx", "-g", "daemon off;"]

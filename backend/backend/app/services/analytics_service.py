@@ -255,150 +255,64 @@ async def get_category_breakdown(db: AsyncSession, agency_id: Optional[UUID] = N
 
 
 async def get_trend(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None, owner_user_id: Optional[UUID] = None) -> list:
-    """Get vulnerability count by month (last 12 months) based on reports_data.report_date."""
-    # Use raw SQL for date_trunc which is PostgreSQL specific
-    base_sql = """
-        SELECT
-            to_char(date_trunc('month', v.created_at), 'YYYY-MM') AS month,
-            COUNT(v.finding_id) AS count
-        FROM detailed_observations v
-        JOIN reports_data rd ON v.report_id = rd.report_id
-    """
-    
-    where_clauses = [
-        "v.created_at >= (CURRENT_DATE - INTERVAL '12 months')",
-        "v.created_at IS NOT NULL"
-    ]
-    params = {}
-    
-    if report_id:
-        where_clauses.append("v.report_id = :report_id")
-        params["report_id"] = str(report_id)
-    elif owner_user_id:
-        base_sql += " JOIN reports r ON v.report_id = r.report_id "
-        where_clauses.append("r.uploaded_by = :owner_user_id")
-        params["owner_user_id"] = str(owner_user_id)
-    elif agency_id:
-        base_sql += " JOIN reports r ON v.report_id = r.report_id "
-        where_clauses.append("r.agency_id = :agency_id")
-        params["agency_id"] = str(agency_id)
-        
-    apply_raw_filters(where_clauses, params, time_range, severities, statuses)
-        
-    sql_query = base_sql + " WHERE " + " AND ".join(where_clauses) + """
-        GROUP BY date_trunc('month', v.created_at)
-        ORDER BY date_trunc('month', v.created_at)
-    """
+    """Get vulnerability count by month (last 12 months) using parameterized SQLAlchemy ORM expressions."""
+    from datetime import timedelta
 
-    result = await db.execute(text(sql_query), params)
+    month_expr = func.to_char(func.date_trunc("month", DetailedObservation.created_at), "YYYY-MM")
+    twelve_months_ago = datetime.now(timezone.utc) - timedelta(days=365)
+    query = (
+        select(
+            month_expr.label("month"),
+            func.count(DetailedObservation.finding_id).label("count"),
+        )
+        .join(ReportsData, DetailedObservation.report_id == ReportsData.report_id)
+        .where(
+            DetailedObservation.created_at >= twelve_months_ago,
+            DetailedObservation.created_at.isnot(None),
+        )
+    )
+    query = apply_orm_filters(query, agency_id, report_id, time_range, severities, statuses, owner_user_id)
+    query = query.group_by(func.date_trunc("month", DetailedObservation.created_at)).order_by(
+        func.date_trunc("month", DetailedObservation.created_at)
+    )
+
+    result = await db.execute(query)
     rows = result.all()
     return [{"month": row.month, "count": row.count} for row in rows]
 
 
 async def get_top_cwe(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None, owner_user_id: Optional[UUID] = None) -> list:
-    """Get top 10 CWE IDs by frequency (unnest the cwe array)."""
-    base_sql = """
-        SELECT cwe_item.cwe_id, COUNT(*) AS count
-        FROM detailed_observations AS v
-    """
-    
-    where_clauses = ["v.cwe IS NOT NULL"]
-    params = {}
-    
-    if report_id:
-        where_clauses.append("v.report_id = :report_id")
-        params["report_id"] = str(report_id)
-    elif owner_user_id:
-        base_sql += " JOIN reports AS r ON v.report_id = r.report_id "
-        where_clauses.append("r.uploaded_by = :owner_user_id")
-        params["owner_user_id"] = str(owner_user_id)
-    elif agency_id:
-        base_sql += " JOIN reports AS r ON v.report_id = r.report_id "
-        where_clauses.append("r.agency_id = :agency_id")
-        params["agency_id"] = str(agency_id)
+    """Get top 10 CWE IDs by frequency (unnest the cwe array via ORM)."""
+    cwe_col = func.unnest(DetailedObservation.cwe).label("cwe_id")
+    query = select(cwe_col, func.count().label("count")).where(DetailedObservation.cwe.isnot(None))
+    query = apply_orm_filters(query, agency_id, report_id, time_range, severities, statuses, owner_user_id)
+    query = query.group_by(cwe_col).order_by(func.count().desc()).limit(10)
 
-    apply_raw_filters(where_clauses, params, time_range, severities, statuses)
-
-    base_sql += " CROSS JOIN LATERAL unnest(v.cwe) AS cwe_item(cwe_id) "
-    sql_query = base_sql + " WHERE " + " AND ".join(where_clauses) + """
-        GROUP BY cwe_item.cwe_id
-        ORDER BY count DESC
-        LIMIT 10
-    """
-    
-    result = await db.execute(text(sql_query), params)
+    result = await db.execute(query)
     rows = result.all()
     return [{"cwe_id": row.cwe_id, "count": row.count} for row in rows]
 
 
 async def get_top_cve(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None, owner_user_id: Optional[UUID] = None) -> list:
-    """Get top 10 CVE IDs by frequency (unnest the cve_id array)."""
-    base_sql = """
-        SELECT cve_item.cve_id, COUNT(*) AS count
-        FROM detailed_observations AS v
-    """
-    
-    where_clauses = ["v.cve_id IS NOT NULL"]
-    params = {}
-    
-    if report_id:
-        where_clauses.append("v.report_id = :report_id")
-        params["report_id"] = str(report_id)
-    elif owner_user_id:
-        base_sql += " JOIN reports AS r ON v.report_id = r.report_id "
-        where_clauses.append("r.uploaded_by = :owner_user_id")
-        params["owner_user_id"] = str(owner_user_id)
-    elif agency_id:
-        base_sql += " JOIN reports AS r ON v.report_id = r.report_id "
-        where_clauses.append("r.agency_id = :agency_id")
-        params["agency_id"] = str(agency_id)
+    """Get top 10 CVE IDs by frequency (unnest the cve_id array via ORM)."""
+    cve_col = func.unnest(DetailedObservation.cve_id).label("cve_id")
+    query = select(cve_col, func.count().label("count")).where(DetailedObservation.cve_id.isnot(None))
+    query = apply_orm_filters(query, agency_id, report_id, time_range, severities, statuses, owner_user_id)
+    query = query.group_by(cve_col).order_by(func.count().desc()).limit(10)
 
-    apply_raw_filters(where_clauses, params, time_range, severities, statuses)
-
-    base_sql += " CROSS JOIN LATERAL unnest(v.cve_id) AS cve_item(cve_id) "
-    sql_query = base_sql + " WHERE " + " AND ".join(where_clauses) + """
-        GROUP BY cve_item.cve_id
-        ORDER BY count DESC
-        LIMIT 10
-    """
-
-    result = await db.execute(text(sql_query), params)
+    result = await db.execute(query)
     rows = result.all()
     return [{"cve_id": row.cve_id, "count": row.count} for row in rows]
 
 
 async def get_affected_assets(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None, owner_user_id: Optional[UUID] = None) -> list:
-    """Get top 15 most-attacked assets (unnest the affected_asset array)."""
-    base_sql = """
-        SELECT asset_item.asset, COUNT(*) AS count
-        FROM detailed_observations AS v
-    """
-    
-    where_clauses = ["v.affected_asset IS NOT NULL"]
-    params = {}
-    
-    if report_id:
-        where_clauses.append("v.report_id = :report_id")
-        params["report_id"] = str(report_id)
-    elif owner_user_id:
-        base_sql += " JOIN reports AS r ON v.report_id = r.report_id "
-        where_clauses.append("r.uploaded_by = :owner_user_id")
-        params["owner_user_id"] = str(owner_user_id)
-    elif agency_id:
-        base_sql += " JOIN reports AS r ON v.report_id = r.report_id "
-        where_clauses.append("r.agency_id = :agency_id")
-        params["agency_id"] = str(agency_id)
+    """Get top 15 most-attacked assets (unnest the affected_asset array via ORM)."""
+    asset_col = func.unnest(DetailedObservation.affected_asset).label("asset")
+    query = select(asset_col, func.count().label("count")).where(DetailedObservation.affected_asset.isnot(None))
+    query = apply_orm_filters(query, agency_id, report_id, time_range, severities, statuses, owner_user_id)
+    query = query.group_by(asset_col).order_by(func.count().desc()).limit(15)
 
-    apply_raw_filters(where_clauses, params, time_range, severities, statuses)
-
-    base_sql += " CROSS JOIN LATERAL unnest(v.affected_asset) AS asset_item(asset) "
-    sql_query = base_sql + " WHERE " + " AND ".join(where_clauses) + """
-        GROUP BY asset_item.asset
-        ORDER BY count DESC
-        LIMIT 15
-    """
-
-    result = await db.execute(text(sql_query), params)
+    result = await db.execute(query)
     rows = result.all()
     return [{"asset": row.asset, "count": row.count} for row in rows]
 

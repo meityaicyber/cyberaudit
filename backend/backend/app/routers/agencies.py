@@ -29,7 +29,7 @@ async def create_agency(
             user_id=current_user.user_id,
             details={
                 "agency_id": str(agency.agency_id),
-                "name": agency.name,
+                "name": agency.agency_name,
                 "agency_code": agency.agency_code,
             },
         )
@@ -41,7 +41,7 @@ async def create_agency(
             action="AGENCY_CREATE",
             status="FAILED",
             user_id=current_user.user_id,
-            details={"name": agency_in.name, "reason": str(e)},
+            details={"name": agency_in.agency_name, "reason": str(e)},
         )
         await db.commit()
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
@@ -105,7 +105,7 @@ async def update_agency(
             action="AGENCY_UPDATE",
             status="SUCCESS",
             user_id=current_user.user_id,
-            details={"agency_id": str(agency_id), "name": agency.name},
+            details={"agency_id": str(agency_id), "name": agency.agency_name},
         )
         await db.commit()
         return agency
@@ -122,7 +122,7 @@ async def delete_agency(
     """Delete an agency (admin only)."""
     try:
         agency = await agency_service.get_agency_by_id(db, agency_id)
-        agency_name = agency.name if agency else str(agency_id)
+        agency_name = agency.agency_name if agency else str(agency_id)
         success = await agency_service.delete_agency(db, agency_id)
         if not success:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Agency not found")

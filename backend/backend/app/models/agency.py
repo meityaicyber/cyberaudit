@@ -68,3 +68,7 @@ class Agency(Base):
 
     # Relationships
     reports = relationship("Report", back_populates="agency", lazy="noload")
+
+    @property
+    def name(self) -> str:
+        return self.agency_name

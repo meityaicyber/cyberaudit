@@ -1,12 +1,11 @@
-Working... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:01
-Run started:2026-12-18 11:14:21.203490+00:00
+Run started:2026-12-21 08:12:01.009262+00:00
 
 Test results:
 >> Issue: [B615:huggingface_unsafe_download] Unsafe Hugging Face Hub download without revision pinning in hf_hub_download()
    Severity: Medium   Confidence: High
    CWE: CWE-494 (https://cwe.mitre.org/data/definitions/494.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b615_huggingface_unsafe_download.html
-   Location: /repo/backend/backend/app/services/trend_analysis/forecasting_engine.py:200:19
+   Location: backend/backend/app/services/trend_analysis/forecasting_engine.py:200:19
 199	        logger.info("Initializing Salesforce Moirai 2.0 Foundation Model...")
 200	        cfg_path = hf_hub_download("Salesforce/moirai-2.0-R-small", "config.json")
 201	        with open(cfg_path) as f:
@@ -16,25 +15,15 @@ Test results:
    Severity: Medium   Confidence: High
    CWE: CWE-494 (https://cwe.mitre.org/data/definitions/494.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b615_huggingface_unsafe_download.html
-   Location: /repo/backend/backend/app/services/trend_analysis/forecasting_engine.py:204:23
+   Location: backend/backend/app/services/trend_analysis/forecasting_engine.py:204:23
 203	
 204	        weights_path = hf_hub_download("Salesforce/moirai-2.0-R-small", "model.safetensors")
 205	        device = "cuda" if torch.cuda.is_available() else "cpu"
 
 --------------------------------------------------
->> Issue: [B310:blacklist] Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.
-   Severity: Medium   Confidence: High
-   CWE: CWE-22 (https://cwe.mitre.org/data/definitions/22.html)
-   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b310-urllib-urlopen
-   Location: /repo/document-standardization/report_to_json/download.py:50:9
-49	        req.add_header("Authorization", f"Bearer {token}")
-50	    with urllib.request.urlopen(req, timeout=120) as resp:
-51	        return json.loads(resp.read().decode("utf-8"))
-
---------------------------------------------------
 
 Code scanned:
-	Total lines of code: 19197
+	Total lines of code: 19137
 	Total lines skipped (#nosec): 0
 	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
 
@@ -42,11 +31,11 @@ Run metrics:
 	Total issues (by severity):
 		Undefined: 0
 		Low: 59
-		Medium: 5
+		Medium: 4
 		High: 0
 	Total issues (by confidence):
 		Undefined: 0
 		Low: 2
 		Medium: 6
-		High: 56
+		High: 55
 Files skipped (0):

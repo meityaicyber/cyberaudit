@@ -1,0 +1,22 @@
+CyberAudit Production-Mode Staging Integration Verification Report
+Total Checks: 19 | PASSED: 19 | FAILED: 0
+
+[PASS] 1a_backend_health_prod -- status=200 body={"status":"healthy","service":"cyber-audit-backend"}
+[PASS] 1b_openapi_disabled_in_prod -- /docs=404 /openapi.json=404
+[PASS] 1c_nginx_tls_and_security_headers -- status=200 missing=[] server='nginx'
+[PASS] 2a_admin_login_and_cookie_flags -- status=200 rt_present=True csrf_present=True secure=True
+[PASS] 2b_refresh_without_csrf_blocked -- status=403
+[PASS] 2c_refresh_rotation_succeeds -- status=200 rotated=True
+[PASS] 2d_refresh_reuse_revokes_session -- replay=401 subsequent_rt2=401
+[PASS] 2e_logout_revokes_refresh_session -- logout=200 post_logout_refresh=401
+[PASS] 3a_admin_provisions_agencies_and_users -- codes=(201, 201, 201, 201, 201)
+[PASS] 3b_rbac_vertical_and_tampered_jwt_blocked -- users=403 mk_ag=403 tampered=401
+[PASS] 4a_auditor_a_upload_valid_pdf_with_clamav -- status=201 body={"report_id":"5cbc8ffd-be67-4a29-9d9d-aac03a2c6c4b","original_filename":"staging_valid.pdf","upload_status":"VALIDATED","file_size":156,"sha256_hash":"908a7723211844954e053c46db5ab865eae8fb81ce51a6582
+[PASS] 4b_viewer_and_cross_agency_upload_denied -- viewer_up=403 cross_agency_up=403
+[PASS] 4c_clamav_blocks_eicar_malware -- status=400 detail={"detail":"Malware detected: Eicar-Test-Signature"}
+[PASS] 4d_spoofed_magic_bytes_rejected -- status=400 detail={"detail":"File content type 'application/x-dosexec' does not match extension '.pdf'"}
+[PASS] 4e_cross_agency_idor_blocked -- get=403 dl=403 pipe=403 ag_stat=403
+[PASS] 4f_authorized_download_matches_sha256 -- status=200 bytes=156
+[PASS] 5_staging_key_rotation_and_rollback -- rot={'mode': 'execute', 'total': 4, 'verified': 0, 'rotated': 4, 'already_rotated': 0, 'skipped_missing': 0, 'failed': 0, 'new_key_id': 'v2-staging'} rb={'mode': 'rollback', 'total': 4, 'restored': 4, 'failed': 0} post_rb_dl=200
+[PASS] 6a_ai_pipeline_auth_and_report_id_validation -- unauth=401 badkey=401 badid=400
+[PASS] 6b_doc_standardization_ssrf_blocks_loopback_and_metadata -- SSRF_BLOCKED=5/5

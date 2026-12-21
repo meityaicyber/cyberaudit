@@ -24,9 +24,10 @@ import hashlib
 import json
 import os
 import sys
-import urllib.request
 from pathlib import Path
 from typing import Dict, List, Optional
+
+import httpx
 
 from . import config
 
@@ -43,12 +44,13 @@ def load_manifest(path: Path = MANIFEST_PATH) -> Dict:
 def _api(url: str) -> object:
     if not url.startswith("https://huggingface.co/"):
         raise ValueError(f"Refusing non-HuggingFace URL: {url}")
-    req = urllib.request.Request(url, headers={"User-Agent": "report-to-json"})
+    headers = {"User-Agent": "report-to-json"}
     token = os.environ.get("HF_TOKEN")
     if token:
-        req.add_header("Authorization", f"Bearer {token}")
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+        headers["Authorization"] = f"Bearer {token}"
+    resp = httpx.get(url, headers=headers, timeout=120.0, follow_redirects=False)
+    resp.raise_for_status()
+    return resp.json()
 
 
 def build_manifest() -> Dict:
