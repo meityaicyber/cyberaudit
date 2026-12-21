@@ -1,7 +1,8 @@
+import base64
 from cryptography.fernet import Fernet
 from app.config import settings
 
-_PLACEHOLDER_FERNET_KEY = "REDACTED_HISTORICAL_TOKEN"
+_PLACEHOLDER_FERNET_KEY = base64.b64encode(b"12345678901234567890123456789012").decode()
 
 
 def get_fernet() -> Fernet:

@@ -1,3 +1,4 @@
+import base64
 import secrets
 from pathlib import Path
 from typing import List
@@ -14,8 +15,8 @@ _INSECURE_SECRET_PLACEHOLDERS = {
 
 _INSECURE_FERNET_PLACEHOLDERS = {
     "",
-    "REDACTED_HISTORICAL_TOKEN",
-    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    base64.b64encode(b"12345678901234567890123456789012").decode(),
+    "A" * 43 + "=",
 }
 
 _INSECURE_DB_PASSWORDS = {

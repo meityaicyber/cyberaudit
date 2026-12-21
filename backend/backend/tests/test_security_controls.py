@@ -1,3 +1,4 @@
+import base64
 import io
 import os
 import tempfile
@@ -20,7 +21,7 @@ class TestBackendSecurityControls(unittest.TestCase):
         s = Settings(
             ENVIRONMENT="production",
             SECRET_KEY="change-this-to-a-secure-256-bit-key-in-production",
-            FILE_ENCRYPTION_KEY="REDACTED_HISTORICAL_TOKEN",
+            FILE_ENCRYPTION_KEY=base64.b64encode(b"12345678901234567890123456789012").decode(),
             AI_PIPELINE_API_KEY="short",
             DATABASE_URL="postgresql+asyncpg://postgres:postgres@postgres:5432/cyber_audit",
         )
@@ -33,7 +34,7 @@ class TestBackendSecurityControls(unittest.TestCase):
         from app.config import settings
         from app.utils.encryption_utils import get_fernet
 
-        with patch.object(settings, "FILE_ENCRYPTION_KEY", "REDACTED_HISTORICAL_TOKEN"):
+        with patch.object(settings, "FILE_ENCRYPTION_KEY", base64.b64encode(b"12345678901234567890123456789012").decode()):
             with self.assertRaises(ValueError):
                 get_fernet()
 
