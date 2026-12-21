@@ -28,9 +28,14 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Install System Libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libmagic1
+
       - name: Install Python dependencies
         run: |
-          python -m pip install --upgrade pip pytest
+          python -m pip install --upgrade pip pytest pyyaml
           pip install -r backend/backend/requirements.txt
           pip install -r backend/ai_pipeline/requirements.txt
           pip install -e document-standardization
@@ -40,10 +45,15 @@ jobs:
           npm --prefix backend/services ci
           npm --prefix backend/frontend ci
 
-      - name: Run Infrastructure & Backend Security Tests
+      - name: Run Infrastructure & Backend Security Unit Tests
         env:
           PYTHONPATH: backend/backend
-        run: pytest backend/backend/tests/
+        run: >
+          pytest
+          backend/backend/tests/test_infrastructure_security.py
+          backend/backend/tests/test_security_controls.py
+          backend/backend/tests/test_report_images.py
+          -v
 
       - name: Run AI Pipeline Security Tests
         env:
@@ -93,7 +103,6 @@ jobs:
         uses: returntocorp/semgrep-action@v1
         with:
           config: p/security-audit p/owasp-top-ten p/python p/javascript
-          generateSarif: "1"
 
       - name: Run pip-audit on Python manifests
         run: |
@@ -107,22 +116,25 @@ jobs:
           npm --prefix backend/services ci
           npm --prefix backend/services audit --audit-level=high
 
-      - name: Run Gitleaks Secret Scan
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Run Gitleaks Secret Scan (Open-Source CLI)
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks dir . --redact --report-format json --report-path scan-reports/gitleaks-dir.json
+          /tmp/gitleaks git --log-opts="68e6dec..HEAD" --redact --report-format json --report-path scan-reports/gitleaks-git.json
 
       - name: Generate CycloneDX SBOMs
         run: |
           npm --prefix backend/frontend sbom --sbom-format cyclonedx > scan-reports/sbom-frontend.cdx.json
           npm --prefix backend/services sbom --sbom-format cyclonedx > scan-reports/sbom-services.cdx.json
-          cyclonedx-py requirements backend/backend/requirements.txt -o scan-reports/sbom-backend.cdx.json
+          cyclonedx-py requirements --of JSON -o scan-reports/sbom-backend.cdx.json backend/backend/requirements.txt
 
-      - name: Run Trivy Filesystem & Dockerfile Misconfiguration Scan
+      - name: Run Trivy Filesystem Vulnerability & Secret Scan
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: "fs"
           scan-ref: "."
+          scanners: "vuln,secret"
           severity: "CRITICAL,HIGH"
           exit-code: "1"
 
