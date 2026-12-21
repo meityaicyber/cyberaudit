@@ -1,0 +1,26 @@
+{
+  "clustring": {
+    "protected": true,
+    "enforce_admins": true,
+    "required_checks": [
+      "Automated Functional & Security Regression Tests",
+      "SAST, Dependency Audit, Container Scan & SBOM"
+    ],
+    "strict": true,
+    "required_reviews": 1,
+    "allow_force_pushes": false,
+    "allow_deletions": false
+  },
+  "ssdlc-security-hardening": {
+    "protected": true,
+    "enforce_admins": true,
+    "required_checks": [
+      "Automated Functional & Security Regression Tests",
+      "SAST, Dependency Audit, Container Scan & SBOM"
+    ],
+    "strict": true,
+    "required_reviews": 1,
+    "allow_force_pushes": false,
+    "allow_deletions": false
+  }
+}

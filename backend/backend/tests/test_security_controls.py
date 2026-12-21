@@ -269,3 +269,21 @@ class TestBackendSecurityControls(unittest.TestCase):
 
         req = RefreshRequest()
         assert req.refresh_token is None
+
+    def test_csrf_cookie_path_allows_spa_document_cookie_on_reload(self):
+        pytest.importorskip("fastapi")
+        from fastapi import Response
+        from starlette.requests import Request
+        from app.routers.auth import _set_auth_cookies
+
+        scope = {"type": "http", "scheme": "https", "method": "POST", "path": "/api/auth/login", "headers": []}
+        req = Request(scope)
+        resp = Response()
+        _set_auth_cookies(resp, req, "rt-dummy", "csrf-dummy")
+        set_cookies = [v.decode("utf-8") for k, v in resp.raw_headers if k.lower() == b"set-cookie"]
+        rt_hdr = next(h for h in set_cookies if h.startswith("ca_refresh_token="))
+        csrf_hdr = next(h for h in set_cookies if h.startswith("ca_csrf_token="))
+        self.assertIn("HttpOnly", rt_hdr)
+        self.assertIn("Path=/api/auth", rt_hdr)
+        self.assertIn("Path=/;", csrf_hdr)
+        self.assertNotIn("HttpOnly", csrf_hdr)

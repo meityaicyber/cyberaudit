@@ -192,16 +192,21 @@ def get_moirai2_model() -> Optional[Any]:
     _moirai2_init_attempted = True
     try:
         import json
+        import os
         import torch
         from safetensors.torch import load_file
         from huggingface_hub import hf_hub_download
 
-        logger.info("Initializing Salesforce Moirai 2.0 Foundation Model...")
-        cfg_path = hf_hub_download("Salesforce/moirai-2.0-R-small", "config.json")
+        moirai_rev = os.environ.get(
+            "MOIRAI2_REVISION",
+            "30f43ff08c8494f4943ae1521e9d4e94a0fbb389",
+        )
+        logger.info("Initializing Salesforce Moirai 2.0 Foundation Model (rev %s)...", moirai_rev[:12])
+        cfg_path = hf_hub_download("Salesforce/moirai-2.0-R-small", "config.json", revision=moirai_rev)
         with open(cfg_path) as f:
             cfg = json.load(f)
 
-        weights_path = hf_hub_download("Salesforce/moirai-2.0-R-small", "model.safetensors")
+        weights_path = hf_hub_download("Salesforce/moirai-2.0-R-small", "model.safetensors", revision=moirai_rev)
         device = "cuda" if torch.cuda.is_available() else "cpu"
         weights = load_file(weights_path, device=device)
         model = Moirai2Forecaster(weights=weights, cfg=cfg, device=device)

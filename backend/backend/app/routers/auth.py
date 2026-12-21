@@ -54,7 +54,7 @@ def _set_auth_cookies(
         httponly=False,
         secure=secure_flag,
         samesite="lax",
-        path="/api/auth",
+        path="/",
         max_age=max_age,
     )
 
@@ -69,7 +69,7 @@ def _clear_auth_cookies(response: Response, request: Request) -> None:
     )
     response.delete_cookie(
         key=settings.CSRF_COOKIE_NAME,
-        path="/api/auth",
+        path="/",
         secure=secure_flag,
         samesite="lax",
     )

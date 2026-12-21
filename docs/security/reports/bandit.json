@@ -1,17 +1,17 @@
 {
   "errors": [],
-  "generated_at": "2026-12-21T08:11:56Z",
+  "generated_at": "2026-12-21T08:44:45Z",
   "metrics": {
     "_totals": {
-      "CONFIDENCE.HIGH": 55,
+      "CONFIDENCE.HIGH": 53,
       "CONFIDENCE.LOW": 2,
       "CONFIDENCE.MEDIUM": 6,
       "CONFIDENCE.UNDEFINED": 0,
       "SEVERITY.HIGH": 0,
       "SEVERITY.LOW": 59,
-      "SEVERITY.MEDIUM": 4,
+      "SEVERITY.MEDIUM": 2,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 19137,
+      "loc": 19142,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -666,15 +666,15 @@
       "skipped_tests": 0
     },
     "backend/backend/app/services/trend_analysis/forecasting_engine.py": {
-      "CONFIDENCE.HIGH": 2,
+      "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
       "CONFIDENCE.MEDIUM": 0,
       "CONFIDENCE.UNDEFINED": 0,
       "SEVERITY.HIGH": 0,
       "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 2,
+      "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 917,
+      "loc": 922,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -1121,46 +1121,5 @@
       "skipped_tests": 0
     }
   },
-  "results": [
-    {
-      "code": "199         logger.info(\"Initializing Salesforce Moirai 2.0 Foundation Model...\")\n200         cfg_path = hf_hub_download(\"Salesforce/moirai-2.0-R-small\", \"config.json\")\n201         with open(cfg_path) as f:\n",
-      "col_offset": 19,
-      "end_col_offset": 82,
-      "filename": "backend/backend/app/services/trend_analysis/forecasting_engine.py",
-      "issue_confidence": "HIGH",
-      "issue_cwe": {
-        "id": 494,
-        "link": "https://cwe.mitre.org/data/definitions/494.html"
-      },
-      "issue_severity": "MEDIUM",
-      "issue_text": "Unsafe Hugging Face Hub download without revision pinning in hf_hub_download()",
-      "line_number": 200,
-      "line_range": [
-        200
-      ],
-      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b615_huggingface_unsafe_download.html",
-      "test_id": "B615",
-      "test_name": "huggingface_unsafe_download"
-    },
-    {
-      "code": "203 \n204         weights_path = hf_hub_download(\"Salesforce/moirai-2.0-R-small\", \"model.safetensors\")\n205         device = \"cuda\" if torch.cuda.is_available() else \"cpu\"\n",
-      "col_offset": 23,
-      "end_col_offset": 92,
-      "filename": "backend/backend/app/services/trend_analysis/forecasting_engine.py",
-      "issue_confidence": "HIGH",
-      "issue_cwe": {
-        "id": 494,
-        "link": "https://cwe.mitre.org/data/definitions/494.html"
-      },
-      "issue_severity": "MEDIUM",
-      "issue_text": "Unsafe Hugging Face Hub download without revision pinning in hf_hub_download()",
-      "line_number": 204,
-      "line_range": [
-        204
-      ],
-      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b615_huggingface_unsafe_download.html",
-      "test_id": "B615",
-      "test_name": "huggingface_unsafe_download"
-    }
-  ]
+  "results": []
 }

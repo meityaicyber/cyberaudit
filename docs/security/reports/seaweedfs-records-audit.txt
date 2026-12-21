@@ -1,0 +1,26 @@
+﻿       category        | total_rows | distinct_agencies | distinct_uploaders | min_stored | max_stored |    algos    
+-----------------------+------------+-------------------+--------------------+------------+------------+-------------
+ kms-key-ag-* (seeded) |        121 |                35 |                 15 | 2025-08-21 | 2026-10-05 | AES-256-GCM
+ v1                    |         59 |                 0 |                  1 | 2026-09-25 | 2026-09-28 | Fernet
+(2 rows)
+
+    username     |   roles    | is_active | hash_prefix  
+-----------------+------------+-----------+--------------
+ admin           | {ADMIN}    | t         | $argon2id$v=
+ admin_sneha     | {ADMIN}    | t         | $argon2id$v=
+ auditor_ananya  | {AUDITOR}  | t         | $argon2id$v=
+ auditor_arjun   | {AUDITOR}  | t         | $argon2id$v=
+ auditor_karthik | {AUDITOR}  | t         | $argon2id$v=
+ auditor_meera   | {AUDITOR}  | t         | $argon2id$v=
+ auditor_pooja   | {AUDITOR}  | t         | $argon2id$v=
+ auditor_rohit   | {AUDITOR}  | t         | $argon2id$v=
+ auditor_vikram  | {AUDITOR}  | t         | $argon2id$v=
+ ciso_rajesh     | {ADMIN}    | t         | $argon2id$v=
+ reviewer_alok   | {REVIEWER} | t         | $argon2id$v=
+ reviewer_amit   | {REVIEWER} | t         | $argon2id$v=
+ reviewer_divya  | {REVIEWER} | t         | $argon2id$v=
+ reviewer_neha   | {REVIEWER} | t         | $argon2id$v=
+ reviewer_suresh | {REVIEWER} | t         | $argon2id$v=
+(15 rows)
+
+=== Audit of 180 file_storage rows in cyber-audit-db ===

@@ -1,0 +1,1814 @@
+{
+  "summary": {
+    "mode": "execute",
+    "total": 180,
+    "verified": 0,
+    "rotated": 59,
+    "already_rotated": 0,
+    "skipped_missing": 121,
+    "failed": 0,
+    "new_key_id": "v2-20261221"
+  },
+  "results": [
+    {
+      "storage_id": "b964ea48-a7b2-4f78-917c-1359270d123b",
+      "report_id": "abcc6ff5-a450-4245-9c0a-f31de59904f5",
+      "object_path": "/storage/reports/2025/08/enc_abcc6ff5a45042459c0af31de59904f5.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-008",
+      "new_key_id": "kms-key-ag-cert-008",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/08/enc_abcc6ff5a45042459c0af31de59904f5.docx"
+    },
+    {
+      "storage_id": "dfece209-2b9a-4da4-abed-9b404983f113",
+      "report_id": "e9754467-018e-4048-be2f-e3e1dedbc84a",
+      "object_path": "/storage/reports/2025/08/enc_e9754467018e4048be2fe3e1dedbc84a.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-pvt-001",
+      "new_key_id": "kms-key-ag-pvt-001",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/08/enc_e9754467018e4048be2fe3e1dedbc84a.pdf"
+    },
+    {
+      "storage_id": "45faece5-4acd-4846-b7c4-ae226bd4a0b5",
+      "report_id": "4da340f1-17c3-41c1-9f22-54dbca8e7877",
+      "object_path": "/storage/reports/2025/08/enc_4da340f117c341c19f2254dbca8e7877.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-012",
+      "new_key_id": "kms-key-ag-cert-012",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/08/enc_4da340f117c341c19f2254dbca8e7877.docx"
+    },
+    {
+      "storage_id": "181b2abe-e11b-47b1-bb05-20f92f135438",
+      "report_id": "3edadd41-4528-40ae-8dca-ea34fa3e52ee",
+      "object_path": "/storage/reports/2025/08/enc_3edadd41452840ae8dcaea34fa3e52ee.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-014",
+      "new_key_id": "kms-key-ag-cert-014",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/08/enc_3edadd41452840ae8dcaea34fa3e52ee.pdf"
+    },
+    {
+      "storage_id": "0e76a644-abe0-4acf-b22a-1cddf4f6f67d",
+      "report_id": "952c0e63-b4af-4ddb-a677-f2e35df55afb",
+      "object_path": "/storage/reports/2025/08/enc_952c0e63b4af4ddba677f2e35df55afb.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-006",
+      "new_key_id": "kms-key-ag-int-006",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/08/enc_952c0e63b4af4ddba677f2e35df55afb.pdf"
+    },
+    {
+      "storage_id": "d12f2161-e1f2-490e-a656-5653be9f97ab",
+      "report_id": "8dbfacc9-4d38-42bf-8bbf-28439a8235d0",
+      "object_path": "/storage/reports/2025/09/enc_8dbfacc94d3842bf8bbf28439a8235d0.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-015",
+      "new_key_id": "kms-key-ag-cert-015",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/09/enc_8dbfacc94d3842bf8bbf28439a8235d0.pdf"
+    },
+    {
+      "storage_id": "d513cc98-b1f9-4f80-bd2d-49af77a4224e",
+      "report_id": "2d1f60eb-9900-47b3-94ea-1e53d5151239",
+      "object_path": "/storage/reports/2025/09/enc_2d1f60eb990047b394ea1e53d5151239.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-004",
+      "new_key_id": "kms-key-ag-cert-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/09/enc_2d1f60eb990047b394ea1e53d5151239.pdf"
+    },
+    {
+      "storage_id": "9b5a3738-d191-49cd-ae18-be08d737e0f0",
+      "report_id": "a032c440-631e-4388-8714-bb2179a506b9",
+      "object_path": "/storage/reports/2025/09/enc_a032c440631e43888714bb2179a506b9.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-gov-005",
+      "new_key_id": "kms-key-ag-gov-005",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/09/enc_a032c440631e43888714bb2179a506b9.pdf"
+    },
+    {
+      "storage_id": "627f73f0-00a2-4dee-a9e9-4027d5147d27",
+      "report_id": "800db334-e9a4-4d57-973c-b8b365dfec28",
+      "object_path": "/storage/reports/2025/09/enc_800db334e9a44d57973cb8b365dfec28.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-007",
+      "new_key_id": "kms-key-ag-cert-007",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/09/enc_800db334e9a44d57973cb8b365dfec28.pdf"
+    },
+    {
+      "storage_id": "f73e83c6-c829-49c4-963e-dd4501ab32a6",
+      "report_id": "4c47d613-692b-4a87-98d2-bb6fb182f2e4",
+      "object_path": "/storage/reports/2025/09/enc_4c47d613692b4a8798d2bb6fb182f2e4.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-gov-005",
+      "new_key_id": "kms-key-ag-gov-005",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/09/enc_4c47d613692b4a8798d2bb6fb182f2e4.pdf"
+    },
+    {
+      "storage_id": "8ee71c27-081a-4f57-9e7a-090e5d0d18fb",
+      "report_id": "8850d16b-5aee-4f04-a40a-fbf5308e52fe",
+      "object_path": "/storage/reports/2025/09/enc_8850d16b5aee4f04a40afbf5308e52fe.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-005",
+      "new_key_id": "kms-key-ag-int-005",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/09/enc_8850d16b5aee4f04a40afbf5308e52fe.pdf"
+    },
+    {
+      "storage_id": "1c39fba3-d51c-42dd-ae4c-55970d2b299f",
+      "report_id": "939b05d0-092c-4edb-a173-e6ad19a51f8c",
+      "object_path": "/storage/reports/2025/10/enc_939b05d0092c4edba173e6ad19a51f8c.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-pvt-001",
+      "new_key_id": "kms-key-ag-pvt-001",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/10/enc_939b05d0092c4edba173e6ad19a51f8c.pdf"
+    },
+    {
+      "storage_id": "4ee8af3f-6e72-4037-b338-127b42b181df",
+      "report_id": "287944bc-221e-4396-800a-58dabf94a813",
+      "object_path": "/storage/reports/2025/10/enc_287944bc221e4396800a58dabf94a813.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-003",
+      "new_key_id": "kms-key-ag-int-003",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/10/enc_287944bc221e4396800a58dabf94a813.pdf"
+    },
+    {
+      "storage_id": "f593e42a-fdca-45cd-bea3-39817e801af9",
+      "report_id": "05251ac2-3df8-450d-b7db-a78e98f3fe32",
+      "object_path": "/storage/reports/2025/10/enc_05251ac23df8450db7dba78e98f3fe32.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-001",
+      "new_key_id": "kms-key-ag-int-001",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/10/enc_05251ac23df8450db7dba78e98f3fe32.pdf"
+    },
+    {
+      "storage_id": "cda35a17-d44f-4472-90dd-e8fa9df2854d",
+      "report_id": "ce09e929-dfc7-49bb-a118-232dacf68173",
+      "object_path": "/storage/reports/2025/10/enc_ce09e929dfc749bba118232dacf68173.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-005",
+      "new_key_id": "kms-key-ag-cert-005",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/10/enc_ce09e929dfc749bba118232dacf68173.pdf"
+    },
+    {
+      "storage_id": "a92ae195-6908-4079-a897-01edda19fa9d",
+      "report_id": "a39b739d-733c-4445-bb38-5fae87a0c02f",
+      "object_path": "/storage/reports/2025/10/enc_a39b739d733c4445bb385fae87a0c02f.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-004",
+      "new_key_id": "kms-key-ag-cert-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/10/enc_a39b739d733c4445bb385fae87a0c02f.pdf"
+    },
+    {
+      "storage_id": "358fa3a1-a40d-4397-9b1a-6257452ff1ad",
+      "report_id": "1b465e2e-d2f9-4c47-913c-82fa06db0594",
+      "object_path": "/storage/reports/2025/10/enc_1b465e2ed2f94c47913c82fa06db0594.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-003",
+      "new_key_id": "kms-key-ag-int-003",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/10/enc_1b465e2ed2f94c47913c82fa06db0594.pdf"
+    },
+    {
+      "storage_id": "0e96c6c2-1f7d-4b10-8ca2-337dd2d1625a",
+      "report_id": "8828e20b-41b5-4486-bddc-16f51434407b",
+      "object_path": "/storage/reports/2025/10/enc_8828e20b41b54486bddc16f51434407b.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-004",
+      "new_key_id": "kms-key-ag-int-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/10/enc_8828e20b41b54486bddc16f51434407b.docx"
+    },
+    {
+      "storage_id": "baee7f87-15aa-4f92-8dc4-d643b938cb95",
+      "report_id": "aa1512aa-675e-46d7-b087-ea867f0e4710",
+      "object_path": "/storage/reports/2025/10/enc_aa1512aa675e46d7b087ea867f0e4710.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-tpa-001",
+      "new_key_id": "kms-key-ag-tpa-001",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/10/enc_aa1512aa675e46d7b087ea867f0e4710.pdf"
+    },
+    {
+      "storage_id": "65014cbd-140d-4e29-b0f7-3712985bd8a6",
+      "report_id": "d674d3a0-e6fb-41c6-abbd-15c3e74853f7",
+      "object_path": "/storage/reports/2025/10/enc_d674d3a0e6fb41c6abbd15c3e74853f7.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-012",
+      "new_key_id": "kms-key-ag-cert-012",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/10/enc_d674d3a0e6fb41c6abbd15c3e74853f7.docx"
+    },
+    {
+      "storage_id": "3e03ef84-4f6e-479d-93d4-76945c575dbe",
+      "report_id": "5a2eaece-2582-47b9-8a84-31dc66a37488",
+      "object_path": "/storage/reports/2025/11/enc_5a2eaece258247b98a8431dc66a37488.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-gov-003",
+      "new_key_id": "kms-key-ag-gov-003",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/11/enc_5a2eaece258247b98a8431dc66a37488.pdf"
+    },
+    {
+      "storage_id": "e7575254-4ccf-4480-832e-707785c8aae3",
+      "report_id": "f7c227db-6b90-421b-8c85-0938b969fa27",
+      "object_path": "/storage/reports/2025/11/enc_f7c227db6b90421b8c850938b969fa27.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-pvt-002",
+      "new_key_id": "kms-key-ag-pvt-002",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/11/enc_f7c227db6b90421b8c850938b969fa27.docx"
+    },
+    {
+      "storage_id": "18fb1b2c-bb9d-4182-9ec7-0b53dc59664a",
+      "report_id": "ab4308a0-2385-4874-b8a1-321eda8e6c55",
+      "object_path": "/storage/reports/2025/11/enc_ab4308a023854874b8a1321eda8e6c55.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-015",
+      "new_key_id": "kms-key-ag-cert-015",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/11/enc_ab4308a023854874b8a1321eda8e6c55.pdf"
+    },
+    {
+      "storage_id": "e27f5d0f-9b4c-4de0-b44c-9eea9c5da2bd",
+      "report_id": "44a9080a-8729-4f9a-84de-3b5355df4377",
+      "object_path": "/storage/reports/2025/11/enc_44a9080a87294f9a84de3b5355df4377.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-006",
+      "new_key_id": "kms-key-ag-int-006",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/11/enc_44a9080a87294f9a84de3b5355df4377.pdf"
+    },
+    {
+      "storage_id": "578fa130-32ab-49ab-8d28-503820332ed4",
+      "report_id": "c11e41ae-f6bb-4dd9-a37f-46453a76c71e",
+      "object_path": "/storage/reports/2025/11/enc_c11e41aef6bb4dd9a37f46453a76c71e.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-010",
+      "new_key_id": "kms-key-ag-cert-010",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/11/enc_c11e41aef6bb4dd9a37f46453a76c71e.pdf"
+    },
+    {
+      "storage_id": "3c840cdb-6dfa-4582-b727-4a3cded3de7b",
+      "report_id": "b7733013-7c89-41f8-88d7-92d8a83ac448",
+      "object_path": "/storage/reports/2025/11/enc_b77330137c8941f888d792d8a83ac448.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-001",
+      "new_key_id": "kms-key-ag-int-001",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/11/enc_b77330137c8941f888d792d8a83ac448.pdf"
+    },
+    {
+      "storage_id": "e92adc6d-84b0-4d37-b045-107a008691c3",
+      "report_id": "0efb8826-4a5c-4435-b078-bf105af2d99e",
+      "object_path": "/storage/reports/2025/11/enc_0efb88264a5c4435b078bf105af2d99e.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-tpa-004",
+      "new_key_id": "kms-key-ag-tpa-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/11/enc_0efb88264a5c4435b078bf105af2d99e.docx"
+    },
+    {
+      "storage_id": "026d46ca-b9ce-4d3e-a3c0-945f76dbb8b9",
+      "report_id": "ad8cf6e3-1960-4912-96d3-7dc93a1ace35",
+      "object_path": "/storage/reports/2025/11/enc_ad8cf6e31960491296d37dc93a1ace35.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-tpa-004",
+      "new_key_id": "kms-key-ag-tpa-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/11/enc_ad8cf6e31960491296d37dc93a1ace35.pdf"
+    },
+    {
+      "storage_id": "d88a4e6d-d081-4366-8e82-bc6d03c1929f",
+      "report_id": "39bd1be9-aa5f-44a3-856d-3a7c3b3adc8e",
+      "object_path": "/storage/reports/2025/11/enc_39bd1be9aa5f44a3856d3a7c3b3adc8e.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-014",
+      "new_key_id": "kms-key-ag-cert-014",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/11/enc_39bd1be9aa5f44a3856d3a7c3b3adc8e.docx"
+    },
+    {
+      "storage_id": "3a13f98a-e58c-4ef9-899e-e8196bbeb241",
+      "report_id": "aa3e0a71-2d94-4371-8e79-3d97225ee5f5",
+      "object_path": "/storage/reports/2025/11/enc_aa3e0a712d9443718e793d97225ee5f5.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-004",
+      "new_key_id": "kms-key-ag-int-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/11/enc_aa3e0a712d9443718e793d97225ee5f5.pdf"
+    },
+    {
+      "storage_id": "4a89cf71-119e-4b66-b1eb-f42ba71954d7",
+      "report_id": "2d3c49e0-e4bd-45e5-b9ae-de5fdfcf4681",
+      "object_path": "/storage/reports/2025/12/enc_2d3c49e0e4bd45e5b9aede5fdfcf4681.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-009",
+      "new_key_id": "kms-key-ag-cert-009",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/12/enc_2d3c49e0e4bd45e5b9aede5fdfcf4681.pdf"
+    },
+    {
+      "storage_id": "dee51b40-a328-44a7-a50d-35005064a931",
+      "report_id": "e6bd7539-1c62-4fd8-9ea5-a2489539c8c0",
+      "object_path": "/storage/reports/2025/12/enc_e6bd75391c624fd89ea5a2489539c8c0.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-001",
+      "new_key_id": "kms-key-ag-int-001",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/12/enc_e6bd75391c624fd89ea5a2489539c8c0.pdf"
+    },
+    {
+      "storage_id": "127cf1c6-1dda-496d-b79d-ed3e7e5818b7",
+      "report_id": "e9451802-9ce5-4e81-9f3f-c32c8fa3bbfa",
+      "object_path": "/storage/reports/2025/12/enc_e94518029ce54e819f3fc32c8fa3bbfa.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-009",
+      "new_key_id": "kms-key-ag-cert-009",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/12/enc_e94518029ce54e819f3fc32c8fa3bbfa.pdf"
+    },
+    {
+      "storage_id": "57b00908-fa27-4315-896a-7bdfc1900bff",
+      "report_id": "2129cef7-c28e-4806-950a-340d85d4daf6",
+      "object_path": "/storage/reports/2025/12/enc_2129cef7c28e4806950a340d85d4daf6.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-004",
+      "new_key_id": "kms-key-ag-cert-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2025/12/enc_2129cef7c28e4806950a340d85d4daf6.pdf"
+    },
+    {
+      "storage_id": "813cbf6c-7870-41a0-a8b7-20abcef83cb0",
+      "report_id": "af5a0c7f-4a00-4fd3-926d-093e691c6f1d",
+      "object_path": "/storage/reports/2026/01/enc_af5a0c7f4a004fd3926d093e691c6f1d.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-014",
+      "new_key_id": "kms-key-ag-cert-014",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/01/enc_af5a0c7f4a004fd3926d093e691c6f1d.pdf"
+    },
+    {
+      "storage_id": "475e56d1-5cbb-411b-999a-43c243586567",
+      "report_id": "0a537168-2db4-45ef-bb1d-e0554c1fee25",
+      "object_path": "/storage/reports/2026/01/enc_0a5371682db445efbb1de0554c1fee25.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-pvt-002",
+      "new_key_id": "kms-key-ag-pvt-002",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/01/enc_0a5371682db445efbb1de0554c1fee25.pdf"
+    },
+    {
+      "storage_id": "eebae392-4782-4e1e-8467-4fdca1e8c23b",
+      "report_id": "14ff4c1e-6868-47dd-8adc-c5d3dde49888",
+      "object_path": "/storage/reports/2026/01/enc_14ff4c1e686847dd8adcc5d3dde49888.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-003",
+      "new_key_id": "kms-key-ag-cert-003",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/01/enc_14ff4c1e686847dd8adcc5d3dde49888.pdf"
+    },
+    {
+      "storage_id": "3e11c0a3-7b7c-45c0-b28d-01f3f79ba908",
+      "report_id": "589e905b-0d48-45f3-9e5d-29a05a1dbd13",
+      "object_path": "/storage/reports/2026/01/enc_589e905b0d4845f39e5d29a05a1dbd13.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-pvt-005",
+      "new_key_id": "kms-key-ag-pvt-005",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/01/enc_589e905b0d4845f39e5d29a05a1dbd13.pdf"
+    },
+    {
+      "storage_id": "4997988e-020f-4e9f-80da-fa9cdd9cbf66",
+      "report_id": "f0269669-6fe4-4c28-b93e-cbf0ee7f64ba",
+      "object_path": "/storage/reports/2026/01/enc_f02696696fe44c28b93ecbf0ee7f64ba.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-002",
+      "new_key_id": "kms-key-ag-int-002",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/01/enc_f02696696fe44c28b93ecbf0ee7f64ba.pdf"
+    },
+    {
+      "storage_id": "74fb2f7a-28e6-4d0e-8052-fcdb36ced024",
+      "report_id": "31fcacaa-9fe0-4304-b9ac-c44651b4476c",
+      "object_path": "/storage/reports/2026/01/enc_31fcacaa9fe04304b9acc44651b4476c.txt",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-pvt-003",
+      "new_key_id": "kms-key-ag-pvt-003",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/01/enc_31fcacaa9fe04304b9acc44651b4476c.txt"
+    },
+    {
+      "storage_id": "b6163a6d-5d10-4323-8b9f-afd0e78b8502",
+      "report_id": "58323073-02e5-4f30-8832-ede04ab7fbe6",
+      "object_path": "/storage/reports/2026/01/enc_5832307302e54f308832ede04ab7fbe6.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-gov-004",
+      "new_key_id": "kms-key-ag-gov-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/01/enc_5832307302e54f308832ede04ab7fbe6.pdf"
+    },
+    {
+      "storage_id": "6d4e09e0-cb00-4b35-8385-008613f90f27",
+      "report_id": "bd3cb379-a0e6-4d80-9d94-648480deff4e",
+      "object_path": "/storage/reports/2026/01/enc_bd3cb379a0e64d809d94648480deff4e.txt",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-pvt-001",
+      "new_key_id": "kms-key-ag-pvt-001",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/01/enc_bd3cb379a0e64d809d94648480deff4e.txt"
+    },
+    {
+      "storage_id": "2854f09d-0ba6-4f9a-8bc2-a9b94049ffd9",
+      "report_id": "bf6e6055-444f-42da-bd33-80128be5a50c",
+      "object_path": "/storage/reports/2026/01/enc_bf6e6055444f42dabd3380128be5a50c.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-gov-004",
+      "new_key_id": "kms-key-ag-gov-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/01/enc_bf6e6055444f42dabd3380128be5a50c.pdf"
+    },
+    {
+      "storage_id": "a1f89e91-6d99-488f-8cff-b70990f9955e",
+      "report_id": "145e0425-8a4d-41b9-ad6d-2b2a35f712de",
+      "object_path": "/storage/reports/2026/02/enc_145e04258a4d41b9ad6d2b2a35f712de.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-gov-003",
+      "new_key_id": "kms-key-ag-gov-003",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/02/enc_145e04258a4d41b9ad6d2b2a35f712de.pdf"
+    },
+    {
+      "storage_id": "efa24115-c625-415e-b2fe-92e160bedebd",
+      "report_id": "745a0289-db4b-40ec-b0cf-ffd81cc8c60d",
+      "object_path": "/storage/reports/2026/02/enc_745a0289db4b40ecb0cfffd81cc8c60d.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-tpa-001",
+      "new_key_id": "kms-key-ag-tpa-001",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/02/enc_745a0289db4b40ecb0cfffd81cc8c60d.pdf"
+    },
+    {
+      "storage_id": "672ff5cf-50e5-4b5b-b18d-6e29d7e93a31",
+      "report_id": "5b579a1c-db10-4fa1-b080-e98298900dc9",
+      "object_path": "/storage/reports/2026/02/enc_5b579a1cdb104fa1b080e98298900dc9.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-gov-004",
+      "new_key_id": "kms-key-ag-gov-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/02/enc_5b579a1cdb104fa1b080e98298900dc9.pdf"
+    },
+    {
+      "storage_id": "5f2e8df8-b81e-4efa-b7e3-33c30d9fdaf5",
+      "report_id": "d8ad3948-504b-4510-9d5a-f8888aeebb8b",
+      "object_path": "/storage/reports/2026/02/enc_d8ad3948504b45109d5af8888aeebb8b.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-014",
+      "new_key_id": "kms-key-ag-cert-014",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/02/enc_d8ad3948504b45109d5af8888aeebb8b.pdf"
+    },
+    {
+      "storage_id": "31480af7-4f47-48ab-9e29-677f10975359",
+      "report_id": "4bb81cf0-0026-4952-82b3-d8155c40da0c",
+      "object_path": "/storage/reports/2026/02/enc_4bb81cf00026495282b3d8155c40da0c.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-010",
+      "new_key_id": "kms-key-ag-cert-010",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/02/enc_4bb81cf00026495282b3d8155c40da0c.pdf"
+    },
+    {
+      "storage_id": "92819392-992a-471d-bb00-56fdcfab50c2",
+      "report_id": "2e5a2926-a522-4ab2-8a32-44932528e928",
+      "object_path": "/storage/reports/2026/02/enc_2e5a2926a5224ab28a3244932528e928.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-tpa-002",
+      "new_key_id": "kms-key-ag-tpa-002",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/02/enc_2e5a2926a5224ab28a3244932528e928.pdf"
+    },
+    {
+      "storage_id": "0191e8ea-c46b-4bee-9ee2-8c0e792573f5",
+      "report_id": "c91fd3b1-703e-4a47-b82c-c8d6a5a3f579",
+      "object_path": "/storage/reports/2026/02/enc_c91fd3b1703e4a47b82cc8d6a5a3f579.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-001",
+      "new_key_id": "kms-key-ag-cert-001",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/02/enc_c91fd3b1703e4a47b82cc8d6a5a3f579.docx"
+    },
+    {
+      "storage_id": "b5282ee3-27c1-4480-a30b-e4c0ffd3d1c3",
+      "report_id": "1c47ca30-3da0-4003-8e26-7d7da642df79",
+      "object_path": "/storage/reports/2026/02/enc_1c47ca303da040038e267d7da642df79.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-004",
+      "new_key_id": "kms-key-ag-int-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/02/enc_1c47ca303da040038e267d7da642df79.pdf"
+    },
+    {
+      "storage_id": "70d41f3d-0a87-4b74-ba6e-b2231cc9f904",
+      "report_id": "45aaaa3e-ada8-4df1-af23-943fba564117",
+      "object_path": "/storage/reports/2026/03/enc_45aaaa3eada84df1af23943fba564117.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-011",
+      "new_key_id": "kms-key-ag-cert-011",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/03/enc_45aaaa3eada84df1af23943fba564117.pdf"
+    },
+    {
+      "storage_id": "561eaf06-f871-44e4-961b-4d9741bad2c9",
+      "report_id": "8ca3a673-f8d6-421d-9cc4-16730bb99203",
+      "object_path": "/storage/reports/2026/03/enc_8ca3a673f8d6421d9cc416730bb99203.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-011",
+      "new_key_id": "kms-key-ag-cert-011",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/03/enc_8ca3a673f8d6421d9cc416730bb99203.pdf"
+    },
+    {
+      "storage_id": "69749a9f-8dae-491d-90c6-9b2b244d948e",
+      "report_id": "de13391e-0d83-441e-93c8-9009796f75d7",
+      "object_path": "/storage/reports/2026/03/enc_de13391e0d83441e93c89009796f75d7.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-gov-004",
+      "new_key_id": "kms-key-ag-gov-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/03/enc_de13391e0d83441e93c89009796f75d7.pdf"
+    },
+    {
+      "storage_id": "06f03b6c-c5be-4d14-aabc-bed0a2e08f79",
+      "report_id": "6d54f0f0-6655-4d88-bb4e-c4ea6ecb5c47",
+      "object_path": "/storage/reports/2026/03/enc_6d54f0f066554d88bb4ec4ea6ecb5c47.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-010",
+      "new_key_id": "kms-key-ag-cert-010",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/03/enc_6d54f0f066554d88bb4ec4ea6ecb5c47.docx"
+    },
+    {
+      "storage_id": "5ca9331c-3871-4795-b031-9dba1c11bdf2",
+      "report_id": "39f763e4-9205-437b-9502-c5e11b608a32",
+      "object_path": "/storage/reports/2026/03/enc_39f763e49205437b9502c5e11b608a32.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-005",
+      "new_key_id": "kms-key-ag-cert-005",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/03/enc_39f763e49205437b9502c5e11b608a32.docx"
+    },
+    {
+      "storage_id": "e3f36e14-87f2-4598-a928-99bdf8f232f5",
+      "report_id": "984f57a5-fbb7-4a57-844f-3d61a57ef0ee",
+      "object_path": "/storage/reports/2026/03/enc_984f57a5fbb74a57844f3d61a57ef0ee.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-gov-002",
+      "new_key_id": "kms-key-ag-gov-002",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/03/enc_984f57a5fbb74a57844f3d61a57ef0ee.pdf"
+    },
+    {
+      "storage_id": "35e566ac-b534-4747-88f6-4c0380d16a34",
+      "report_id": "be2ee7c5-e98f-485b-87e9-fd9ff1f8e850",
+      "object_path": "/storage/reports/2026/03/enc_be2ee7c5e98f485b87e9fd9ff1f8e850.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-004",
+      "new_key_id": "kms-key-ag-cert-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/03/enc_be2ee7c5e98f485b87e9fd9ff1f8e850.pdf"
+    },
+    {
+      "storage_id": "fab0cd0a-3395-42dc-8198-719649abce58",
+      "report_id": "d15ed6c9-a3d1-4740-a929-9f102de62b02",
+      "object_path": "/storage/reports/2026/03/enc_d15ed6c9a3d14740a9299f102de62b02.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-005",
+      "new_key_id": "kms-key-ag-cert-005",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/03/enc_d15ed6c9a3d14740a9299f102de62b02.docx"
+    },
+    {
+      "storage_id": "9ae75de1-18cc-48af-b8bc-e232fd66f986",
+      "report_id": "620b7d77-49e7-4c43-b340-42f307afac91",
+      "object_path": "/storage/reports/2026/04/enc_620b7d7749e74c43b34042f307afac91.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-001",
+      "new_key_id": "kms-key-ag-cert-001",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/04/enc_620b7d7749e74c43b34042f307afac91.docx"
+    },
+    {
+      "storage_id": "92a41d58-60dc-46c7-aa51-d4becf20fa60",
+      "report_id": "b8228d4d-a38a-44a0-bd3b-c96f65f217ca",
+      "object_path": "/storage/reports/2026/04/enc_b8228d4da38a44a0bd3bc96f65f217ca.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-006",
+      "new_key_id": "kms-key-ag-int-006",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/04/enc_b8228d4da38a44a0bd3bc96f65f217ca.pdf"
+    },
+    {
+      "storage_id": "62cc925c-ddc2-4d24-9e79-e943eb74ecda",
+      "report_id": "7f24cedf-6189-440c-8f0a-49d6681ebf89",
+      "object_path": "/storage/reports/2026/04/enc_7f24cedf6189440c8f0a49d6681ebf89.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-pvt-003",
+      "new_key_id": "kms-key-ag-pvt-003",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/04/enc_7f24cedf6189440c8f0a49d6681ebf89.pdf"
+    },
+    {
+      "storage_id": "a5f07b7c-46fa-4cd2-8367-d85d8d6280fc",
+      "report_id": "30358348-27f4-4611-b859-cdacbecfb00c",
+      "object_path": "/storage/reports/2026/04/enc_3035834827f44611b859cdacbecfb00c.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-001",
+      "new_key_id": "kms-key-ag-int-001",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/04/enc_3035834827f44611b859cdacbecfb00c.pdf"
+    },
+    {
+      "storage_id": "fdda8f72-3be6-4047-b344-8f6f889ef54b",
+      "report_id": "04c36c65-3a2b-40e2-8c8b-39f36bf372a6",
+      "object_path": "/storage/reports/2026/04/enc_04c36c653a2b40e28c8b39f36bf372a6.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-005",
+      "new_key_id": "kms-key-ag-cert-005",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/04/enc_04c36c653a2b40e28c8b39f36bf372a6.pdf"
+    },
+    {
+      "storage_id": "30b0b98f-19e4-41e0-825c-d1ee0f4fffa8",
+      "report_id": "a80622e5-2081-42c7-8a65-cafbedfa8fc1",
+      "object_path": "/storage/reports/2026/04/enc_a80622e5208142c78a65cafbedfa8fc1.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-002",
+      "new_key_id": "kms-key-ag-cert-002",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/04/enc_a80622e5208142c78a65cafbedfa8fc1.pdf"
+    },
+    {
+      "storage_id": "9adc01ff-054d-4726-a776-a04972bcffef",
+      "report_id": "176bd282-60ae-45ef-b1bf-6934df04095e",
+      "object_path": "/storage/reports/2026/04/enc_176bd28260ae45efb1bf6934df04095e.txt",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-009",
+      "new_key_id": "kms-key-ag-cert-009",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/04/enc_176bd28260ae45efb1bf6934df04095e.txt"
+    },
+    {
+      "storage_id": "17586fc2-272c-4558-820b-2e7f5f4bf0d7",
+      "report_id": "44b8d792-7f1e-4d16-8465-fe49fd07c1e0",
+      "object_path": "/storage/reports/2026/04/enc_44b8d7927f1e4d168465fe49fd07c1e0.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-003",
+      "new_key_id": "kms-key-ag-cert-003",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/04/enc_44b8d7927f1e4d168465fe49fd07c1e0.docx"
+    },
+    {
+      "storage_id": "857330b6-1807-48f9-a3c1-357ad95583ae",
+      "report_id": "2c6734f9-1380-4264-9e68-f9754ff3b5ee",
+      "object_path": "/storage/reports/2026/04/enc_2c6734f9138042649e68f9754ff3b5ee.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-013",
+      "new_key_id": "kms-key-ag-cert-013",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/04/enc_2c6734f9138042649e68f9754ff3b5ee.pdf"
+    },
+    {
+      "storage_id": "9b32e085-6fc5-4c6d-b602-8c1c91b9cdfb",
+      "report_id": "b809ec84-c593-460e-bcee-24ead576e94c",
+      "object_path": "/storage/reports/2026/04/enc_b809ec84c593460ebcee24ead576e94c.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-005",
+      "new_key_id": "kms-key-ag-cert-005",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/04/enc_b809ec84c593460ebcee24ead576e94c.pdf"
+    },
+    {
+      "storage_id": "e175ef58-033c-45bf-ba67-84fee10f5e5e",
+      "report_id": "f354f6cc-f6a3-4347-9b91-63dfc8699376",
+      "object_path": "/storage/reports/2026/05/enc_f354f6ccf6a343479b9163dfc8699376.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-006",
+      "new_key_id": "kms-key-ag-int-006",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/05/enc_f354f6ccf6a343479b9163dfc8699376.docx"
+    },
+    {
+      "storage_id": "1e85a03c-40eb-406b-9b5e-df33ff111e52",
+      "report_id": "a53d2b1c-0947-4d95-b018-bdca58c7ae8b",
+      "object_path": "/storage/reports/2026/05/enc_a53d2b1c09474d95b018bdca58c7ae8b.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-pvt-001",
+      "new_key_id": "kms-key-ag-pvt-001",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/05/enc_a53d2b1c09474d95b018bdca58c7ae8b.pdf"
+    },
+    {
+      "storage_id": "3d14b349-4974-4883-9977-1e5174bdf699",
+      "report_id": "f8347d30-d5d9-4063-b93d-1f7a075d712d",
+      "object_path": "/storage/reports/2026/05/enc_f8347d30d5d94063b93d1f7a075d712d.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-gov-003",
+      "new_key_id": "kms-key-ag-gov-003",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/05/enc_f8347d30d5d94063b93d1f7a075d712d.pdf"
+    },
+    {
+      "storage_id": "41753db9-5772-43e6-8f94-eb9e7a35fd3f",
+      "report_id": "331bbc0c-f603-4a86-b471-ffacf3a7ba65",
+      "object_path": "/storage/reports/2026/05/enc_331bbc0cf6034a86b471ffacf3a7ba65.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-003",
+      "new_key_id": "kms-key-ag-int-003",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/05/enc_331bbc0cf6034a86b471ffacf3a7ba65.pdf"
+    },
+    {
+      "storage_id": "8f6716e5-b3b5-43fd-a4f3-a732a95ab9fa",
+      "report_id": "2aa771d0-c0ca-43ac-8f27-5308c2a80563",
+      "object_path": "/storage/reports/2026/05/enc_2aa771d0c0ca43ac8f275308c2a80563.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-tpa-002",
+      "new_key_id": "kms-key-ag-tpa-002",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/05/enc_2aa771d0c0ca43ac8f275308c2a80563.pdf"
+    },
+    {
+      "storage_id": "46dfa1d0-c640-4707-8d68-158d0bbe1f89",
+      "report_id": "ce133192-5e6b-4869-9745-8d23735b70a2",
+      "object_path": "/storage/reports/2026/05/enc_ce1331925e6b486997458d23735b70a2.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-tpa-003",
+      "new_key_id": "kms-key-ag-tpa-003",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/05/enc_ce1331925e6b486997458d23735b70a2.pdf"
+    },
+    {
+      "storage_id": "e0647deb-3147-4d58-a2e9-c1d1cfe56e12",
+      "report_id": "a780ed5f-8a9b-4cfb-b28b-aeef84d1b462",
+      "object_path": "/storage/reports/2026/05/enc_a780ed5f8a9b4cfbb28baeef84d1b462.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-004",
+      "new_key_id": "kms-key-ag-cert-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/05/enc_a780ed5f8a9b4cfbb28baeef84d1b462.pdf"
+    },
+    {
+      "storage_id": "7ea6d6e1-bd5e-4c7e-b4ef-1f2c1a05f3b7",
+      "report_id": "b4d60eaa-9ccb-47ed-8fb0-adb3fe9c43d9",
+      "object_path": "/storage/reports/2026/05/enc_b4d60eaa9ccb47ed8fb0adb3fe9c43d9.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-006",
+      "new_key_id": "kms-key-ag-int-006",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/05/enc_b4d60eaa9ccb47ed8fb0adb3fe9c43d9.pdf"
+    },
+    {
+      "storage_id": "333a1bd6-61e4-44eb-b040-17013c9288c1",
+      "report_id": "1727ca1e-bc72-4473-aa6b-6f949f49a0a2",
+      "object_path": "/storage/reports/2026/05/enc_1727ca1ebc724473aa6b6f949f49a0a2.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-009",
+      "new_key_id": "kms-key-ag-cert-009",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/05/enc_1727ca1ebc724473aa6b6f949f49a0a2.pdf"
+    },
+    {
+      "storage_id": "42e0f1f3-0966-4122-952e-20e1e53a7353",
+      "report_id": "5ed14220-24e4-47d5-a19b-76a74e31f3c8",
+      "object_path": "/storage/reports/2026/05/enc_5ed1422024e447d5a19b76a74e31f3c8.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-pvt-002",
+      "new_key_id": "kms-key-ag-pvt-002",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/05/enc_5ed1422024e447d5a19b76a74e31f3c8.pdf"
+    },
+    {
+      "storage_id": "a01d8243-838a-4ac4-a048-8e319038c4b5",
+      "report_id": "765a804b-2339-420f-aa04-51264ff0553f",
+      "object_path": "/storage/reports/2026/05/enc_765a804b2339420faa0451264ff0553f.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-gov-002",
+      "new_key_id": "kms-key-ag-gov-002",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/05/enc_765a804b2339420faa0451264ff0553f.pdf"
+    },
+    {
+      "storage_id": "38a0ee63-c1a3-4c21-a5a9-05f90169885b",
+      "report_id": "39c0281a-2084-4553-a19a-a6437ae7d450",
+      "object_path": "/storage/reports/2026/06/enc_39c0281a20844553a19aa6437ae7d450.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-004",
+      "new_key_id": "kms-key-ag-int-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/06/enc_39c0281a20844553a19aa6437ae7d450.pdf"
+    },
+    {
+      "storage_id": "0ccb81da-eb0b-418c-a612-7338a9964659",
+      "report_id": "57bcbe23-3f73-43d2-86dd-a5f5b15cae07",
+      "object_path": "/storage/reports/2026/06/enc_57bcbe233f7343d286dda5f5b15cae07.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-012",
+      "new_key_id": "kms-key-ag-cert-012",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/06/enc_57bcbe233f7343d286dda5f5b15cae07.pdf"
+    },
+    {
+      "storage_id": "df3e6631-3969-4416-a6ed-78a70db34c11",
+      "report_id": "5c2c1626-51ac-41e7-8793-c456445d8518",
+      "object_path": "/storage/reports/2026/06/enc_5c2c162651ac41e78793c456445d8518.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-014",
+      "new_key_id": "kms-key-ag-cert-014",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/06/enc_5c2c162651ac41e78793c456445d8518.docx"
+    },
+    {
+      "storage_id": "bba07b00-2f67-4577-bce1-886009d7a048",
+      "report_id": "f4f66868-b302-4ff8-ae87-c0c282e12f99",
+      "object_path": "/storage/reports/2026/06/enc_f4f66868b3024ff8ae87c0c282e12f99.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-pvt-001",
+      "new_key_id": "kms-key-ag-pvt-001",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/06/enc_f4f66868b3024ff8ae87c0c282e12f99.pdf"
+    },
+    {
+      "storage_id": "0dcb280e-437f-4066-a354-265c40906f5b",
+      "report_id": "d892a251-656a-4c2f-b5d4-d85ce985b8e4",
+      "object_path": "/storage/reports/2026/06/enc_d892a251656a4c2fb5d4d85ce985b8e4.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-pvt-002",
+      "new_key_id": "kms-key-ag-pvt-002",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/06/enc_d892a251656a4c2fb5d4d85ce985b8e4.pdf"
+    },
+    {
+      "storage_id": "85a8112e-6f24-4082-a610-486f6942eedc",
+      "report_id": "a04afdfb-69a3-4e69-bf49-6d9f90fcce70",
+      "object_path": "/storage/reports/2026/06/enc_a04afdfb69a34e69bf496d9f90fcce70.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-gov-004",
+      "new_key_id": "kms-key-ag-gov-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/06/enc_a04afdfb69a34e69bf496d9f90fcce70.pdf"
+    },
+    {
+      "storage_id": "c28343ab-8344-4b87-ac3e-5c665277aa9a",
+      "report_id": "65fd2e6c-b66d-4fde-b6d2-35961a2408fb",
+      "object_path": "/storage/reports/2026/07/enc_65fd2e6cb66d4fdeb6d235961a2408fb.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-006",
+      "new_key_id": "kms-key-ag-cert-006",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/07/enc_65fd2e6cb66d4fdeb6d235961a2408fb.pdf"
+    },
+    {
+      "storage_id": "76b34251-3a46-4fb2-b7a0-19ba3454f8ee",
+      "report_id": "b4ac254c-fee4-418b-9247-7579b8c7e3d4",
+      "object_path": "/storage/reports/2026/07/enc_b4ac254cfee4418b92477579b8c7e3d4.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-tpa-004",
+      "new_key_id": "kms-key-ag-tpa-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/07/enc_b4ac254cfee4418b92477579b8c7e3d4.docx"
+    },
+    {
+      "storage_id": "a216743d-38d9-43e1-8f5f-22098686364d",
+      "report_id": "cf73f4c2-1989-4217-a751-c20e844ae555",
+      "object_path": "/storage/reports/2026/07/enc_cf73f4c219894217a751c20e844ae555.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-002",
+      "new_key_id": "kms-key-ag-int-002",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/07/enc_cf73f4c219894217a751c20e844ae555.pdf"
+    },
+    {
+      "storage_id": "02a07bdd-8aa0-48b8-bca4-052e82a87924",
+      "report_id": "8fe2b2ab-3389-4f03-9951-bcb4db9e991d",
+      "object_path": "/storage/reports/2026/07/enc_8fe2b2ab33894f039951bcb4db9e991d.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-006",
+      "new_key_id": "kms-key-ag-cert-006",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/07/enc_8fe2b2ab33894f039951bcb4db9e991d.pdf"
+    },
+    {
+      "storage_id": "771e8584-8609-4435-a4c0-875cc41b5aaf",
+      "report_id": "a7ddab6e-ee23-4f52-9496-c32fc77b597b",
+      "object_path": "/storage/reports/2026/07/enc_a7ddab6eee234f529496c32fc77b597b.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-pvt-005",
+      "new_key_id": "kms-key-ag-pvt-005",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/07/enc_a7ddab6eee234f529496c32fc77b597b.pdf"
+    },
+    {
+      "storage_id": "817fc553-a7a6-467f-a5d3-2817c664f5e2",
+      "report_id": "929b51cb-692a-46bd-8ea7-cc4ce2dd5bfe",
+      "object_path": "/storage/reports/2026/07/enc_929b51cb692a46bd8ea7cc4ce2dd5bfe.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-008",
+      "new_key_id": "kms-key-ag-cert-008",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/07/enc_929b51cb692a46bd8ea7cc4ce2dd5bfe.pdf"
+    },
+    {
+      "storage_id": "f5b8acd5-06c2-43fa-9742-c71ba2f06fbe",
+      "report_id": "4b871c94-ac4c-4128-b3ff-a83546f44d34",
+      "object_path": "/storage/reports/2026/07/enc_4b871c94ac4c4128b3ffa83546f44d34.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-tpa-004",
+      "new_key_id": "kms-key-ag-tpa-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/07/enc_4b871c94ac4c4128b3ffa83546f44d34.pdf"
+    },
+    {
+      "storage_id": "6e85835e-c349-4b68-a77e-279f1bc0ce1d",
+      "report_id": "f6d29f32-cf6c-44b4-95a1-391ffe106495",
+      "object_path": "/storage/reports/2026/08/enc_f6d29f32cf6c44b495a1391ffe106495.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-pvt-004",
+      "new_key_id": "kms-key-ag-pvt-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/08/enc_f6d29f32cf6c44b495a1391ffe106495.pdf"
+    },
+    {
+      "storage_id": "f412a523-bd25-43a7-b8cb-4351b75dca9c",
+      "report_id": "97aeb098-948a-4991-a577-6443186176de",
+      "object_path": "/storage/reports/2026/08/enc_97aeb098948a4991a5776443186176de.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-gov-003",
+      "new_key_id": "kms-key-ag-gov-003",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/08/enc_97aeb098948a4991a5776443186176de.pdf"
+    },
+    {
+      "storage_id": "8b97f305-1e61-45bf-92e0-5d97bbfd2929",
+      "report_id": "d0dcfdf0-8848-4771-b301-e7acc2084823",
+      "object_path": "/storage/reports/2026/08/enc_d0dcfdf088484771b301e7acc2084823.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-009",
+      "new_key_id": "kms-key-ag-cert-009",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/08/enc_d0dcfdf088484771b301e7acc2084823.pdf"
+    },
+    {
+      "storage_id": "83b3e68d-50c8-4979-b166-fd6022ac633f",
+      "report_id": "060f102a-795c-41cc-b566-d6a6d712d1ba",
+      "object_path": "/storage/reports/2026/08/enc_060f102a795c41ccb566d6a6d712d1ba.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-014",
+      "new_key_id": "kms-key-ag-cert-014",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/08/enc_060f102a795c41ccb566d6a6d712d1ba.pdf"
+    },
+    {
+      "storage_id": "617032f1-30e5-4627-8727-7485b4dba355",
+      "report_id": "bf146cc4-523e-48d1-a980-535393c858b5",
+      "object_path": "/storage/reports/2026/08/enc_bf146cc4523e48d1a980535393c858b5.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-007",
+      "new_key_id": "kms-key-ag-cert-007",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/08/enc_bf146cc4523e48d1a980535393c858b5.pdf"
+    },
+    {
+      "storage_id": "7e5028da-6b55-4776-8ee2-05cb24129134",
+      "report_id": "5bceec9c-2e79-4bfb-9b57-b88033084a8e",
+      "object_path": "/storage/reports/2026/08/enc_5bceec9c2e794bfb9b57b88033084a8e.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-001",
+      "new_key_id": "kms-key-ag-cert-001",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/08/enc_5bceec9c2e794bfb9b57b88033084a8e.docx"
+    },
+    {
+      "storage_id": "d27abd75-0bf4-48c3-a8bc-0b04c82ee871",
+      "report_id": "51829f73-b7e7-4912-9741-ae22399c1cbf",
+      "object_path": "/storage/reports/2026/08/enc_51829f73b7e749129741ae22399c1cbf.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-003",
+      "new_key_id": "kms-key-ag-cert-003",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/08/enc_51829f73b7e749129741ae22399c1cbf.pdf"
+    },
+    {
+      "storage_id": "711cf33d-b6e2-43bc-a548-28660943ef3e",
+      "report_id": "8c665b99-c857-447e-8b38-a0f1445136a4",
+      "object_path": "/storage/reports/2026/08/enc_8c665b99c857447e8b38a0f1445136a4.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-gov-005",
+      "new_key_id": "kms-key-ag-gov-005",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/08/enc_8c665b99c857447e8b38a0f1445136a4.pdf"
+    },
+    {
+      "storage_id": "97983ec7-340f-49f4-b3e5-c1fb7eb8a502",
+      "report_id": "c74a22bd-312d-46df-a65b-40b9fdcf2aa3",
+      "object_path": "/storage/reports/2026/09/enc_c74a22bd312d46dfa65b40b9fdcf2aa3.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-003",
+      "new_key_id": "kms-key-ag-cert-003",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/09/enc_c74a22bd312d46dfa65b40b9fdcf2aa3.pdf"
+    },
+    {
+      "storage_id": "6d8797df-80bb-4305-acd5-33d4d99d0a33",
+      "report_id": "2c28be89-553b-4c25-98a9-9c702e8250d0",
+      "object_path": "/storage/reports/2026/09/enc_2c28be89553b4c2598a99c702e8250d0.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-003",
+      "new_key_id": "kms-key-ag-int-003",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/09/enc_2c28be89553b4c2598a99c702e8250d0.pdf"
+    },
+    {
+      "storage_id": "271c7029-c6b5-46e6-8c62-cf210e468065",
+      "report_id": "0a242b23-727e-4f6d-bce9-31602c740aba",
+      "object_path": "/storage/reports/2026/09/enc_0a242b23727e4f6dbce931602c740aba.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-gov-004",
+      "new_key_id": "kms-key-ag-gov-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/09/enc_0a242b23727e4f6dbce931602c740aba.pdf"
+    },
+    {
+      "storage_id": "66b8c3a8-df2b-4fe0-b18b-59f47de0baaa",
+      "report_id": "9522fd1e-9a2c-4d74-96b7-39bc20dd4f21",
+      "object_path": "/storage/reports/2026/09/enc_9522fd1e9a2c4d7496b739bc20dd4f21.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-pvt-001",
+      "new_key_id": "kms-key-ag-pvt-001",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/09/enc_9522fd1e9a2c4d7496b739bc20dd4f21.pdf"
+    },
+    {
+      "storage_id": "836a5103-ce17-4900-8a8b-f6939b39e9a1",
+      "report_id": "56cbbf7e-acf8-4701-8c4c-1914b368721e",
+      "object_path": "/storage/reports/2026/09/enc_56cbbf7eacf847018c4c1914b368721e.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-tpa-001",
+      "new_key_id": "kms-key-ag-tpa-001",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/09/enc_56cbbf7eacf847018c4c1914b368721e.docx"
+    },
+    {
+      "storage_id": "9110a281-0417-4294-ae1e-29b3c6160da8",
+      "report_id": "308a8a8a-e864-420f-8c78-90e7442cf90c",
+      "object_path": "/storage/reports/2026/09/enc_308a8a8ae864420f8c7890e7442cf90c.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-006",
+      "new_key_id": "kms-key-ag-cert-006",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/09/enc_308a8a8ae864420f8c7890e7442cf90c.pdf"
+    },
+    {
+      "storage_id": "3e2f75af-f84c-4d8c-8f2b-11143a294ce0",
+      "report_id": "ed3ae94f-f228-4599-a621-b922aa101928",
+      "object_path": "/storage/reports/2026/09/enc_ed3ae94ff2284599a621b922aa101928.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-pvt-002",
+      "new_key_id": "kms-key-ag-pvt-002",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/09/enc_ed3ae94ff2284599a621b922aa101928.pdf"
+    },
+    {
+      "storage_id": "48778ec0-cd5e-4fd2-9579-6074178020aa",
+      "report_id": "95c5a010-e8ad-44f4-8a44-432f96c58a2f",
+      "object_path": "/storage/reports/2026/09/enc_95c5a010e8ad44f48a44432f96c58a2f.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-gov-001",
+      "new_key_id": "kms-key-ag-gov-001",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/09/enc_95c5a010e8ad44f48a44432f96c58a2f.pdf"
+    },
+    {
+      "storage_id": "871ac7c2-ac3e-4d3b-8cac-1ecf95244b45",
+      "report_id": "84ebde81-869b-4384-ab59-906a6663901a",
+      "object_path": "/storage/reports/2026/09/enc_84ebde81869b4384ab59906a6663901a.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-pvt-003",
+      "new_key_id": "kms-key-ag-pvt-003",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/09/enc_84ebde81869b4384ab59906a6663901a.pdf"
+    },
+    {
+      "storage_id": "71e95ce0-e34b-417f-a6bf-9ef2c9ccab4b",
+      "report_id": "f6c185b5-e290-43ba-9aef-e78523573514",
+      "object_path": "/storage/reports/2026/09/enc_f6c185b5e29043ba9aefe78523573514.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-006",
+      "new_key_id": "kms-key-ag-cert-006",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/09/enc_f6c185b5e29043ba9aefe78523573514.pdf"
+    },
+    {
+      "storage_id": "715ef846-c5e3-4065-a0ce-b116bdeaa01f",
+      "report_id": "1b0f2821-1d17-4a81-9772-c2a9d5b91eb9",
+      "object_path": "/storage/reports/2026/09/enc_1b0f28211d174a819772c2a9d5b91eb9.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-005",
+      "new_key_id": "kms-key-ag-cert-005",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/09/enc_1b0f28211d174a819772c2a9d5b91eb9.pdf"
+    },
+    {
+      "storage_id": "de038182-33c1-44d6-a2b1-469a0c4d379e",
+      "report_id": "49eb77e5-4677-4bc4-a5b1-f65f9e7079f1",
+      "object_path": "/storage/reports/2026/09/enc_49eb77e546774bc4a5b1f65f9e7079f1.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-tpa-002",
+      "new_key_id": "kms-key-ag-tpa-002",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/09/enc_49eb77e546774bc4a5b1f65f9e7079f1.pdf"
+    },
+    {
+      "storage_id": "298a92f9-a594-44a4-8997-f08d9a954504",
+      "report_id": "cfda89ea-2b45-49e8-b4a2-e9ed4d813432",
+      "object_path": "/storage/reports/2026/09/enc_cfda89ea2b4549e8b4a2e9ed4d813432.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-gov-002",
+      "new_key_id": "kms-key-ag-gov-002",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/09/enc_cfda89ea2b4549e8b4a2e9ed4d813432.pdf"
+    },
+    {
+      "storage_id": "00a421d5-8d3e-4d33-ba7c-610570faae5b",
+      "report_id": "47b4b4e8-c83e-4d73-b3a6-72eeb5746172",
+      "object_path": "/storage/reports/2026/09/enc_47b4b4e8c83e4d73b3a672eeb5746172.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-001",
+      "new_key_id": "kms-key-ag-int-001",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/09/enc_47b4b4e8c83e4d73b3a672eeb5746172.docx"
+    },
+    {
+      "storage_id": "45098735-0e71-4739-ae5f-d9c77dd3bb59",
+      "report_id": "0997c77e-e980-48f6-b516-3e12d1aa93d4",
+      "object_path": "2026/09/62f725b04c11df21b218a84ba639d4b9614888fb544f4e19bb26122f644a6edc.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "ca7e822c-b22f-4885-97f2-abb0fe427a15",
+      "report_id": "e03972ed-8f32-4856-8894-899accfb2948",
+      "object_path": "2026/09/066b58d22cfbe3dc26bf90825353b1f9dfa67e4926afc8686ffd513dde06b377.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "5cd503dc-cd27-4f20-acf7-6495ce07d616",
+      "report_id": "3dff7909-8587-4217-b184-f9b9ac40cd51",
+      "object_path": "2026/09/83f711258a9de0ec424a7eadf7a80da4d3c96e4d736b9420c21dc458550d5d3d.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "e4ac1735-a6d8-4838-ad64-c3ff4a1b45bd",
+      "report_id": "2eaea1b2-1dcf-4844-b895-bcc4e2ebfdfa",
+      "object_path": "2026/09/6e334013e156d40b219943436a01b26f128808081fcd3efec4f26a5fabd07c68.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "0c1d26a0-789e-4fc5-ab72-c09cb286536d",
+      "report_id": "534cb949-7460-4060-b604-8eb1383d5a10",
+      "object_path": "2026/09/5ff7c50474a58aafca334247804930690ba085411513579f486422a07899ef66.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "24a50b69-9ff0-429b-bc9e-9bdd18e8295e",
+      "report_id": "448fb828-d552-4eb3-ac9e-5057d9f0b372",
+      "object_path": "2026/09/874f4776c5709b02230c7764a9841739f34868525481d63f1c8daad49b79f4a4.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "95adefb4-4c14-47ea-b28c-7c26c9dbca54",
+      "report_id": "e8db62e1-f494-4b84-ab69-06b8956a52b6",
+      "object_path": "2026/09/f28b9feb3701a81508f4d2046993fc265f37904f6dd930da8f917c7f18062bd4.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "9791eb0b-8a7a-400c-95ab-30a820a39aae",
+      "report_id": "973c74d3-ce95-4c37-8926-61c407d88462",
+      "object_path": "2026/09/58f80117ffb212c5d346566c4831f345a073027561724e1fdd3f2a552e9bb750.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "92365853-2a92-4bf9-8d75-ae51f1bda646",
+      "report_id": "84e1cc1c-3916-4363-9c32-1a69b5dbd7c8",
+      "object_path": "2026/09/ac634d716207d9a1adc52253af074647eea0b4d853a0c2abbb6984fad33a7749.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "0d7dd850-60ca-4348-9dbb-301bff997d1f",
+      "report_id": "ec8af6fe-3d90-4156-b106-cf84a0b42f3e",
+      "object_path": "2026/09/03ff93907031af84411e1be36f0ee85219fb02ab5d9dedd4457bc572711b4432.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "9c5ecf55-f9f6-4a46-b0d5-996883dd3661",
+      "report_id": "4843a5fe-36e4-43ab-b356-1b1f642fcdb9",
+      "object_path": "2026/09/9784bc74b76c0dd585690e44c8b1b0479bc689e54f9d757922e51a5d9c371314.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "fdde94ce-b9d7-4a1c-803e-59fb0c946daf",
+      "report_id": "69fcc800-b82f-426a-9cf7-1597f5813e5f",
+      "object_path": "2026/09/bf532e06cef829154722ecddfe6fb69ff0d7177d1efd5b7bcb5b28c8ce6c1829.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "e70d9b6c-c370-4098-a29b-5fba123db401",
+      "report_id": "3156047c-4987-498b-97e8-c6364f4ae204",
+      "object_path": "2026/09/6789ccc60dc8a88a70a04802a6cb4ca30313ad6cab9db8d897722201f45cb1da.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "09f9721d-ced4-4d0b-8857-4a45ce97a38e",
+      "report_id": "6597cf73-f9f1-4895-b452-eb6b575517f7",
+      "object_path": "2026/09/9f8f198e9af21b67a632619a0eb1143c3cd1fecb1d8deb391ce522cb6574b3f3.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "a0795d1d-d385-4929-a8de-94d72a48c048",
+      "report_id": "46264863-5d6f-4ef3-b1a5-841deca0ad21",
+      "object_path": "2026/09/dad8ef7b0f72879088223f121bbf5b18b45ff5456d14508156dc3c01468d84f1.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "659cc8b7-f0ba-4996-a31e-ca1995aa58b9",
+      "report_id": "31371be1-88a7-408e-9822-cc359dd12f57",
+      "object_path": "2026/09/618d4897fd69da43f7fc1caf622dd6d1655ca249e103a17f7cc3bd537169e73b.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "b374563b-d775-4b96-a158-d6f6beadcc31",
+      "report_id": "799a77c8-b00c-4ac5-9ce6-380929570316",
+      "object_path": "2026/09/1b45df4638ca0f030ba630b29874cad1750c39647ad85334836d23e9a5087189.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "dbf04bd3-1e76-4f9c-86d1-4f7ecf71d6d4",
+      "report_id": "cda24a17-6369-474e-8966-9e0368569525",
+      "object_path": "2026/09/822b0c1ccf042b9f283fbcb19e993797bdfb525d0f5fe9558da4284c68624e72.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "e48c32fa-84fb-4b9c-ab7e-c1b1e94d7f98",
+      "report_id": "dea3443b-221c-478e-a2d9-2162e38d8333",
+      "object_path": "2026/09/6e0b4f38a76b4c94ef404adbc05f26659bcd5bc3a78ce03817565a4d608d1290.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "a536fb49-29c5-4633-bf75-813ab8b4c7b9",
+      "report_id": "443e3ffa-f150-462e-8fec-ca7ed6118d9e",
+      "object_path": "2026/09/87b600fe005501e636cf2fae989ea7d87fed3ff36f7fce6a8663ef69f6ff1f91.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "3f6f7749-27f3-4235-b805-e5790555e04e",
+      "report_id": "70b5ae92-7a6f-4cd1-b569-c6199a9ae073",
+      "object_path": "2026/09/0fa359ca7571c1929a084f945f650e280a98387fb129e32463f36ac3eaeafc66.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "ebecaaaf-c88a-4ad8-a69c-c890c94efa0f",
+      "report_id": "425a5d20-63a7-4fb2-a88a-4535864ae881",
+      "object_path": "2026/09/7c9e0369f5be1f36ded295ecc153661c2299077b03af90d3b64a5217f5a0b192.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "026333c4-8fe7-4bc1-9992-2c4c19effd49",
+      "report_id": "cd2e964e-e839-4c7f-b143-1e4135ea004e",
+      "object_path": "2026/09/c77d9d5287b40b68222f85e33b4f4d638389cb88eb47bc382615febb497cf352.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "d16eea45-53b5-4ec9-a60a-b0e9549e4dce",
+      "report_id": "1b69fbc4-e596-4af7-9fba-cae726b51305",
+      "object_path": "2026/09/c5cdb822c9b4b74d1de9d96647186a783a1402f0dbc499f384183f3a00dc5fc7.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "fae6d72c-37e7-4a25-8091-0b5e033c6806",
+      "report_id": "8a4aee17-0b27-4bb6-8db8-84f3a1680ae0",
+      "object_path": "2026/09/a52bbe8221db2cd908ea1670738e7e5cd2dbd798506d94dcef9c4f42d4102706.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "5c33ff71-48d3-47be-9ca6-2e799ea12c43",
+      "report_id": "dfb14db8-3a57-4c8e-8720-0ed50fecb4c4",
+      "object_path": "2026/09/0b6dc3795b6c7d2d7de224f7adb0a09cbc5fbf6e84409414f02af1ac8969a08a.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "52b78eb9-8871-4718-9835-02e0a74de7f7",
+      "report_id": "861cc459-61d5-4e77-9091-c4403b3187ae",
+      "object_path": "2026/09/37bb495017d9c307113a295d92df82ae5857e18b3e64144b16456cad5615ddf6.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "9e20e1e5-ec70-4675-8349-5eccf8ec736d",
+      "report_id": "5adef608-ed2a-4660-bad5-35efc51f8e40",
+      "object_path": "2026/09/7031e4b60e59a88087f42617aa15546a80888491824aed2fc40d717247498e45.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "0bd62e5f-01e4-4e8a-a658-f5621fcb7246",
+      "report_id": "8990d95c-bab9-4eda-b896-49cec04970dc",
+      "object_path": "2026/09/d556c5be04b6bfaf5585ad677d6d5e7397b492b93dd849cd7598eec8904d298a.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "a3bd048a-b9ca-436a-b9a2-687d5c738448",
+      "report_id": "3d1ba095-5e6e-49e6-800e-a662d8f703ff",
+      "object_path": "2026/09/745a34194496d9b3e455203cdb95a514f7315aedd5c8562734f5fb11ce3b8866.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "973337e1-25f2-4e47-b7f7-d48a42ec0510",
+      "report_id": "ac4eaea5-f132-4a58-818d-116dd6f4c5c6",
+      "object_path": "2026/09/49007afa21ae1cf4ad308e976e72cf8bc66538f45b3bf27fc62c68c62050563f.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "f49c340f-8345-4988-8118-ede4c3452629",
+      "report_id": "1a6b0dc6-98a2-460e-a12e-1c736ee896a5",
+      "object_path": "2026/09/e601245b2d0e70b5564d0c384f2826984462c1e26aa2c4a400497c421548a5b2.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "2131cb7d-bee8-44f3-8153-0be5a08dcb87",
+      "report_id": "2b8d0c6f-6346-4b61-a75c-696b3dfc367e",
+      "object_path": "2026/09/9e98ffb0115a117dfa149dc4606b3d6663e3e7a32c9d0abeff92862c32d9e80e.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "2bbd81bc-cefa-4d9e-b66d-0b5809fc0c94",
+      "report_id": "26c6ed9f-46dc-4b76-a70f-5d375fa0d287",
+      "object_path": "2026/09/d8aff393d5b6ab9fab2ba9a0dd0b513022c26a5df9f59b5a96e26b006a059274.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "2561e017-b50a-4073-8b89-db543fa1de8d",
+      "report_id": "27859c16-e512-43cd-82a7-40b5d285e5a0",
+      "object_path": "2026/09/3f62ee9d4fa1eef836eb0987feac235dd839f7502b7c0746e33194e540ebae01.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "478c2863-3278-473e-8f33-5cb5fd010c0f",
+      "report_id": "be93e838-c7fe-44d7-bd92-d6af4a124b36",
+      "object_path": "2026/09/fc6d62daffa935c7196e53cd130b904d46e4729df415caa699a86d8ba251258a.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "67ce94c0-c179-40b6-b169-0b754f7deeef",
+      "report_id": "323fa582-cc21-4702-abed-560ee00d1f97",
+      "object_path": "2026/09/717d56504129220645cf1f5ab2bc5ba9bfd04256f5185a0835a76844f56726f0.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "05a21ed8-95d8-4879-8ef5-a1f406928ec7",
+      "report_id": "e9b50a8d-bdfc-4934-812a-dc35044c48ff",
+      "object_path": "2026/09/3baa27b386663999b7d9fd5e84f732b391d183cef240546d6a9db3dc17e8981e.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "17b0ac36-a908-485f-b18b-c254bbd0e66d",
+      "report_id": "474d018c-dfba-4beb-9bd2-9af804d92fbd",
+      "object_path": "2026/09/9b52931ddf7bb1dd27082e6805df5ef8745eda714b8dc40d12d6d7ec5dd14f0a.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "46756fa9-a4ab-444a-b157-6028074b76d3",
+      "report_id": "a0a1ecaf-7b3b-4183-9144-3eeb3f2a88be",
+      "object_path": "2026/09/fe146f27ef6115a68314b152390ade780f3a3bdcd0dcd64a1d2b7aa2a17d02ec.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "1a0b3d81-6e9f-4421-bf1b-1b3a780da22b",
+      "report_id": "f8ae9839-4c34-4b7f-9968-d07fd1e2dbed",
+      "object_path": "2026/09/48f1f9a0a888d6391c6f96852965095812063bae13caa409a44adff89cd40d2f.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "bec255e1-68ca-4211-892e-88696265e768",
+      "report_id": "624cb2ce-c57e-4315-a44d-633c00d77fbf",
+      "object_path": "2026/09/fa958f6c6958ee4fdc265f03f870820fbfc4fb45f5a241f3a6021f40d73c961b.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "0eece494-2fe5-44f6-a4d3-13c5d55c7396",
+      "report_id": "bfbb1cc5-6f92-46fa-9378-7a5af82c7038",
+      "object_path": "2026/09/b826bd47fb68ec53470b5eaed9fd143651a294f4257f03ad09eadc06d6d3d4cc.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "083b908f-c6ae-4faf-a66a-ae01e50493b4",
+      "report_id": "ed11afd1-be69-4b5a-a39c-1f84892fd2c6",
+      "object_path": "2026/09/da57707cc056f157477524d2bacfa061bd9b2694fe05f108cbe01e31bc3bca33.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "8a0ded45-2197-46e6-ba40-a600a83fac7d",
+      "report_id": "9e06b8ec-fa60-410b-b610-9bdd7e73b4e5",
+      "object_path": "2026/09/d34e016187009d6a1a7404c27e4f3382cb7a94abe8ab6ba0246bbc29cbf5ed23.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "869eb8cb-d4f6-4b4f-bd3f-cd45749be9ff",
+      "report_id": "dd7d79a0-4c39-469b-9dbc-aa22c6b294a8",
+      "object_path": "2026/09/3baad40656bf86f275a509fa3235668925768df133fa895d8e51d78f6a4e1e19.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "b0586ce0-5c68-4490-b90c-fad816fd26f3",
+      "report_id": "580144ae-1a33-41a8-8eb0-55b043d2b30f",
+      "object_path": "2026/09/4301af0f56b702467fece0e9315411751dfefaf8010bc00d14830bd493c36331.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "656e52bc-9c14-43d4-9741-fefe8610b186",
+      "report_id": "88910e41-f861-4804-80ca-9b83aaa7cc66",
+      "object_path": "2026/09/4adcb86066ce1de07a38d53296a1660818cca628fb73353b11b018783a3184e0.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "4922c739-be26-4f12-879e-fe10a2d35e8a",
+      "report_id": "e64a41ce-9706-43c9-a784-9d50c23f4d2c",
+      "object_path": "2026/09/94d083b096d6a00dec32e672d57c7e801a1aaf71c613014a7d7a162cfb12d674.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "8825dc0a-881e-48e9-a062-eb51277dc007",
+      "report_id": "47a899d9-0f0c-446d-b687-16f1b337db08",
+      "object_path": "2026/09/cb5a47d8d58ae6c3b66304fea08a9d35b59377d0f95d95e9ee29e90bf2c79950.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "f233d407-cc0d-46be-b59c-95d13ff8d204",
+      "report_id": "4eaf3da1-f93f-4a69-99de-98ba8a6554aa",
+      "object_path": "2026/09/5e1119cd037daf2ce9e3e92a1d47c8c7ab82e1925deb219699bb6beaa936cc42.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "07c1508a-260d-4851-a0b8-4a6b5d18826c",
+      "report_id": "8c4053b2-c953-4f03-a1ca-d8a8805930a6",
+      "object_path": "2026/09/4422acd675d20206520db88b3934a0874ac4f8e63e9cf6a490a41ab565ff426a.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "c9a214bc-7e8f-443e-b2a1-2b91b4abb377",
+      "report_id": "88385181-d415-418d-8eac-26334a64fe2f",
+      "object_path": "2026/09/9e744c47de4b3220c7bff7c96bf0695e0db0c30e8b9a9199155416df7306b8fc.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "d5baa2a0-ce18-4ff4-9c1c-da068dbf5674",
+      "report_id": "1f07e849-83c3-43c9-ae9d-821e0ba7662b",
+      "object_path": "2026/09/eb76fcc096fcc8956e191139762eb6084979ec51bb1a297c6362f9c96b23b4ce.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "555ab83e-1a8c-45f8-a5b1-3a064d13c583",
+      "report_id": "19fb0779-8541-4822-8a81-017d3a70d96e",
+      "object_path": "2026/09/e28b2d7d038a5336036f0e7c23fefefc92964bd5dc2fe588ddcd5c5194018a30.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "7d1a14aa-c4b0-4430-a91c-cf39320caffc",
+      "report_id": "6dfb2d6a-1c28-4704-adcf-fbd3451e742b",
+      "object_path": "2026/09/e2ec9f923404cf6f19541b053dcf676f36b37a3f63ef193ad0279b5657858326.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "63f936be-c8b2-4eb9-9c18-3891717cfa55",
+      "report_id": "5982176e-0824-4f43-b7c8-a745baad0da7",
+      "object_path": "/storage/reports/2026/09/enc_5982176e08244f43b7c8a745baad0da7.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-pvt-005",
+      "new_key_id": "kms-key-ag-pvt-005",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/09/enc_5982176e08244f43b7c8a745baad0da7.pdf"
+    },
+    {
+      "storage_id": "6b68de1f-e8a8-419d-9d45-b660c97cc3f2",
+      "report_id": "d04a992f-92ab-45c2-82b9-20b76555c581",
+      "object_path": "2026/09/e3a14261c7b3d999638b88fb08fb45dc2b28bafd39aa72d24156e479677879bf.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "f875a3be-27d3-41ac-9471-fb15cebb8759",
+      "report_id": "530c481c-6125-4aee-85f2-291846da478c",
+      "object_path": "2026/09/0a9423c23c2e803ae32a46d263947ccf682a12f56bcfe0863e845da10d3a2174.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "bf89cd3f-cd8d-4f4f-b23f-552ba9e89563",
+      "report_id": "399a7f9b-6832-472e-b71c-b1d24ff5538e",
+      "object_path": "2026/09/da28c241408379d10ff7a61a8233d9e234dd0f9a7ae1f42e17d26c1a32ab23b3.pdf",
+      "status": "rotated",
+      "previous_key_id": "v1",
+      "new_key_id": "v2-20261221",
+      "sha256_verified": true,
+      "detail": "re-encrypted and verified"
+    },
+    {
+      "storage_id": "af6664d3-dd2e-4ce5-a56c-e1e171907669",
+      "report_id": "a0c464ed-7d03-481a-b7ca-f64ebf7a1d28",
+      "object_path": "/storage/reports/2026/09/enc_a0c464ed7d03481ab7caf64ebf7a1d28.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-int-003",
+      "new_key_id": "kms-key-ag-int-003",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/09/enc_a0c464ed7d03481ab7caf64ebf7a1d28.docx"
+    },
+    {
+      "storage_id": "c594b29e-fac6-484b-9b30-73118c52c70c",
+      "report_id": "34042785-7e39-4b80-8030-397964c7a8dd",
+      "object_path": "/storage/reports/2026/10/enc_340427857e394b808030397964c7a8dd.txt",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-tpa-004",
+      "new_key_id": "kms-key-ag-tpa-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/10/enc_340427857e394b808030397964c7a8dd.txt"
+    },
+    {
+      "storage_id": "642f40b1-7e7b-427c-92e0-4eb940275acc",
+      "report_id": "c439fde3-55a8-414f-88cb-d4f2c88f3d85",
+      "object_path": "/storage/reports/2026/10/enc_c439fde355a8414f88cbd4f2c88f3d85.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-tpa-004",
+      "new_key_id": "kms-key-ag-tpa-004",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/10/enc_c439fde355a8414f88cbd4f2c88f3d85.pdf"
+    },
+    {
+      "storage_id": "1afa964e-bf96-46ef-9604-cdf5b3b4d11b",
+      "report_id": "baf8d372-4375-4597-ada1-4375e950033b",
+      "object_path": "/storage/reports/2026/10/enc_baf8d37243754597ada14375e950033b.pdf",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-cert-013",
+      "new_key_id": "kms-key-ag-cert-013",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/10/enc_baf8d37243754597ada14375e950033b.pdf"
+    },
+    {
+      "storage_id": "47b55b1f-f6b6-4cbe-8edd-3c28c60f678d",
+      "report_id": "f73ab42b-a426-4e05-9c3f-10078eb395c9",
+      "object_path": "/storage/reports/2026/10/enc_f73ab42ba4264e059c3f10078eb395c9.docx",
+      "status": "skipped_missing",
+      "previous_key_id": "kms-key-ag-tpa-002",
+      "new_key_id": "kms-key-ag-tpa-002",
+      "sha256_verified": false,
+      "detail": "missing object skipped: File not found in SeaweedFS: storage/reports/2026/10/enc_f73ab42ba4264e059c3f10078eb395c9.docx"
+    }
+  ]
+}

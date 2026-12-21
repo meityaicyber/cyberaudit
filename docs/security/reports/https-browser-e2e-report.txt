@@ -1,0 +1,10 @@
+CyberAudit Trusted-CA HTTPS Browser E2E Verification Report
+Target: https://localhost:3443
+Chrome TLS Trust Pin (CA SPKI SHA-256): vJgTYF52R+6xeuSuCb9hTqTj1Pbs/Zh1cZEst53TjVE=
+Passed: 5/5
+
+[PASS] 1_https_login_page_load -- {"href":"https://localhost:3443/login","proto":"https:","title":"CyberAudit - Report Management System"}
+[PASS] 2_https_login_succeeds -- https://localhost:3443/dashboard
+[PASS] 3_reports_nav_memory_storage_and_httponly_cookie -- url=https://localhost:3443/reports lsKeys=["cyber_sidebar_collapsed","cyber_theme_mode"] rt_httpOnly=true rt_secure=true csrf_in_doc_cookie=true
+[PASS] 4_https_reload_persists_session_via_refresh_cookie -- href=https://localhost:3443/reports authCalls=["POST /api/auth/refresh->200","GET /api/auth/me->200"]
+[PASS] 5_logout_revokes_cookie_and_stays_logged_out -- outCalled=true postLogoutReload=https://localhost:3443/login
