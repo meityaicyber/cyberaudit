@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Exclude container SHA-256 layer/BOMRef digest fields in generated Trivy JSON scan artifacts"
+paths = [
+  '''^docs/security/reports/trivy-img-.*\.json$''',
+]
