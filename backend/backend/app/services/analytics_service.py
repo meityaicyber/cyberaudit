@@ -258,11 +258,11 @@ async def get_trend(db: AsyncSession, agency_id: Optional[UUID] = None, report_i
     """Get vulnerability count by month (last 12 months) using parameterized SQLAlchemy ORM expressions."""
     from datetime import timedelta
 
-    month_expr = func.to_char(func.date_trunc("month", DetailedObservation.created_at), "YYYY-MM")
+    month_bucket = func.date_trunc("month", DetailedObservation.created_at)
     twelve_months_ago = datetime.now(timezone.utc) - timedelta(days=365)
     query = (
         select(
-            month_expr.label("month"),
+            month_bucket.label("month_bucket"),
             func.count(DetailedObservation.finding_id).label("count"),
         )
         .join(ReportsData, DetailedObservation.report_id == ReportsData.report_id)
@@ -272,13 +272,20 @@ async def get_trend(db: AsyncSession, agency_id: Optional[UUID] = None, report_i
         )
     )
     query = apply_orm_filters(query, agency_id, report_id, time_range, severities, statuses, owner_user_id)
-    query = query.group_by(func.date_trunc("month", DetailedObservation.created_at)).order_by(
-        func.date_trunc("month", DetailedObservation.created_at)
-    )
+    query = query.group_by(month_bucket).order_by(month_bucket)
 
     result = await db.execute(query)
     rows = result.all()
-    return [{"month": row.month, "count": row.count} for row in rows]
+    return [
+        {
+            "month": row.month_bucket.strftime("%Y-%m")
+            if hasattr(row.month_bucket, "strftime")
+            else str(row.month_bucket)[:7],
+            "count": row.count,
+        }
+        for row in rows
+        if row.month_bucket is not None
+    ]
 
 
 async def get_top_cwe(db: AsyncSession, agency_id: Optional[UUID] = None, report_id: Optional[UUID] = None, time_range: Optional[str] = None, severities: Optional[list] = None, statuses: Optional[list] = None, owner_user_id: Optional[UUID] = None) -> list:
