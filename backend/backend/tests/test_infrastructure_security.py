@@ -86,3 +86,18 @@ def test_dockerignore_and_gitignore_exclude_secrets_and_certs():
         assert pattern in root_gitignore, f".gitignore missing {pattern}"
         assert pattern in backend_dockerignore, f"backend/.dockerignore missing {pattern}"
     assert "certs" in frontend_dockerignore or "*.pem" in frontend_dockerignore
+
+
+def test_api_routes_use_fixed_upstream_and_configured_host():
+    conf = (BACKEND_DIR / "frontend/nginx.conf").read_text(encoding="utf-8")
+    assert "server backend:8002 resolve;" in conf
+    assert re.findall(r"proxy_pass\s+([^;]+);", conf) == ["http://audit_api"] * 2
+    assert re.findall(r"proxy_set_header\s+Host\s+([^;]+);", conf) == ["$server_name"] * 2
+
+
+def test_security_workflow_pins_external_actions():
+    workflow = yaml.safe_load((REPO_ROOT / ".github/workflows/security.yml").read_text(encoding="utf-8"))
+    actions = [step["uses"] for job in workflow["jobs"].values() for step in job["steps"] if "uses" in step]
+    assert actions
+    for action in actions:
+        assert re.fullmatch(r"[^@]+@[0-9a-f]{40}", action), action
