@@ -14,8 +14,8 @@ class TokenResponse(BaseModel):
     expires_in: int = 1800
 
 
-class RefreshRequest(BaseModel):
-    refresh_token: Optional[str] = None
+class RefreshRequest(BaseModel, extra="forbid"):
+    """Browser clients may send an empty object. Credentials belong in cookies."""
 
 
 class TokenData(BaseModel):

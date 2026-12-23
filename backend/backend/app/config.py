@@ -142,6 +142,9 @@ class Settings(BaseSettings):
         if env != "production":
             return
 
+        if not self.COOKIE_SECURE:
+            raise RuntimeError("COOKIE_SECURE must be true in production.")
+
         if self.DEBUG:
             raise RuntimeError("DEBUG must be false in production.")
 

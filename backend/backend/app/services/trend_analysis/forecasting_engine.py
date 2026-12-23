@@ -339,7 +339,7 @@ class ForecastingEngine:
         2. Amazon Chronos-2 (120M parameter universal time-series model with tokenized language architecture)
         3. Salesforce Moirai-2.0 (Decoder-only universal foundation model with quantile loss formulation)
         4. Tri-Model Consensus Ensemble (Auto-selects best backtested foundation model per channel)
-    - Fallback Engine: Statistical & Econometric Models (ETS / Holt-Winters, ARIMA, Prophet)
+    - Fallback Engine: Statistical & Econometric Models (ETS / Holt-Winters, ARIMA)
     - Baseline Benchmarks: Seasonal-Naive, Rolling Moving Average (k=3)
     - Chronological Rolling-Origin Backtesting (Zero Future Leakage, WAPE, MAE, RMSE, MASE)
     - Probabilistic Uncertainty Intervals (80% and 95% prediction intervals)

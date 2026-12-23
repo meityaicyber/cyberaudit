@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: ["main", "master", "develop", "clustring", "ssdlc-security-hardening"]
   push:
-    branches: ["main", "master", "ssdlc-security-hardening"]
+    branches: ["main", "master", "clustring", "ssdlc-security-hardening"]
   schedule:
     # Weekly scheduled dependency & image vulnerability scan (Mondays 03:00 UTC)
     - cron: "0 3 * * 1"
@@ -18,13 +18,13 @@ jobs:
     name: Automated Functional & Security Regression Tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.11"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "20"
 
@@ -52,6 +52,7 @@ jobs:
           pytest
           backend/backend/tests/test_infrastructure_security.py
           backend/backend/tests/test_security_controls.py
+          backend/backend/tests/test_cookie_contract.py
           backend/backend/tests/test_key_rotation.py
           backend/backend/tests/test_report_images.py
           -v
@@ -78,15 +79,15 @@ jobs:
     name: SAST, Dependency Audit, Container Scan & SBOM
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.11"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "20"
 
@@ -101,9 +102,9 @@ jobs:
           bandit -r backend/backend/app backend/ai_pipeline document-standardization/report_to_json --severity-level high --confidence-level medium
 
       - name: Run Semgrep SAST
-        uses: returntocorp/semgrep-action@v1
-        with:
-          config: p/security-audit p/owasp-top-ten p/python p/javascript
+        run: |
+          semgrep scan --error --strict --metrics=off --json-output scan-reports/semgrep.json \
+            --config p/security-audit --config p/owasp-top-ten --config p/python --config p/javascript .
 
       - name: Run pip-audit on Python manifests
         run: |
@@ -131,7 +132,7 @@ jobs:
           cyclonedx-py requirements --of JSON -o scan-reports/sbom-backend.cdx.json backend/backend/requirements.txt
 
       - name: Run Trivy Filesystem Vulnerability & Secret Scan
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:
           scan-type: "fs"
           scan-ref: "."
@@ -141,7 +142,7 @@ jobs:
 
       - name: Upload Security Scan & SBOM Artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ssdlc-security-reports
           path: scan-reports/

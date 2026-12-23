@@ -167,23 +167,16 @@ class TestBackendSecurityControls(unittest.TestCase):
             with self.assertRaises(JWTError):
                 decode_token(tok[:-4] + "zzzz")
 
-            # Wrong issuer rejected
-            bad_iss = jwt.encode(
-                {"sub": "1", "exp": decoded["exp"], "type": "access", "jti": "j1", "iss": "evil", "aud": settings.JWT_AUDIENCE},
-                settings.SECRET_KEY,
-                algorithm="HS256",
-            )
-            with self.assertRaises(JWTError):
-                decode_token(bad_iss)
+            for claim in ("iat", "sid"):
+                incomplete = decoded.copy()
+                del incomplete[claim]
+                with self.subTest(missing=claim), self.assertRaises(jwt.MissingRequiredClaimError):
+                    decode_token(jwt.encode(incomplete, settings.SECRET_KEY, algorithm=settings.ALGORITHM))
 
-            # Missing aud / wrong aud rejected
-            bad_aud = jwt.encode(
-                {"sub": "1", "exp": decoded["exp"], "type": "access", "jti": "j1", "iss": settings.JWT_ISSUER, "aud": "wrong"},
-                settings.SECRET_KEY,
-                algorithm="HS256",
-            )
-            with self.assertRaises(JWTError):
-                decode_token(bad_aud)
+            for claim in ("iss", "aud"):
+                invalid = {**decoded, claim: "wrong"}
+                with self.subTest(invalid=claim), self.assertRaises(JWTError):
+                    decode_token(jwt.encode(invalid, settings.SECRET_KEY, algorithm=settings.ALGORITHM))
 
             # Argon2id verifies cleanly without unnecessary rehash
             pw_hash = hash_password("StrongP@ssword123!")
@@ -268,7 +261,7 @@ class TestBackendSecurityControls(unittest.TestCase):
         from app.schemas.auth import RefreshRequest
 
         req = RefreshRequest()
-        assert req.refresh_token is None
+        assert req.model_dump() == {}
 
     def test_csrf_cookie_path_allows_spa_document_cookie_on_reload(self):
         pytest.importorskip("fastapi")
