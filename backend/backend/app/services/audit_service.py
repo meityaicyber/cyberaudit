@@ -93,17 +93,18 @@ async def create_audit_log(
         if user_agent and "user_agent" not in log_details:
             log_details["user_agent"] = user_agent[:300]
 
-        log = AuditLog(
-            log_id=uuid.uuid4(),
-            user_id=user_id,
-            report_id=report_id,
-            action=action.upper(),
-            status=status.upper(),
-            details=log_details,
-            created_at=datetime.now(timezone.utc),
-        )
-        db.add(log)
-        await db.flush()
+        async with db.begin_nested():
+            log = AuditLog(
+                log_id=uuid.uuid4(),
+                user_id=user_id,
+                report_id=report_id,
+                action=action.upper(),
+                status=status.upper(),
+                details=log_details,
+                created_at=datetime.now(timezone.utc),
+            )
+            db.add(log)
+            await db.flush()
 
         # Check if this qualifies as a SecurityEvent
         is_security_alert = (
@@ -122,17 +123,18 @@ async def create_audit_log(
                 severity = "HIGH"
 
             desc_text = log_details.get("reason") or f"Security relevant failure during {action}"
-            sec_event = SecurityEvent(
-                event_id=uuid.uuid4(),
-                user_id=user_id,
-                severity=severity,
-                event_type=action.upper(),
-                description=str(desc_text),
-                event_metadata=log_details,
-                created_at=datetime.now(timezone.utc),
-            )
-            db.add(sec_event)
-            await db.flush()
+            async with db.begin_nested():
+                sec_event = SecurityEvent(
+                    event_id=uuid.uuid4(),
+                    user_id=user_id,
+                    severity=severity,
+                    event_type=action.upper(),
+                    description=str(desc_text),
+                    event_metadata=log_details,
+                    created_at=datetime.now(timezone.utc),
+                )
+                db.add(sec_event)
+                await db.flush()
 
         return log
     except Exception as e:
@@ -150,17 +152,18 @@ async def create_security_event(
 ) -> Optional[SecurityEvent]:
     """Record a direct security incident / event."""
     try:
-        sec_event = SecurityEvent(
-            event_id=uuid.uuid4(),
-            user_id=user_id,
-            severity=severity.upper(),
-            event_type=event_type.upper(),
-            description=description,
-            event_metadata=metadata or {},
-            created_at=datetime.now(timezone.utc),
-        )
-        db.add(sec_event)
-        await db.flush()
+        async with db.begin_nested():
+            sec_event = SecurityEvent(
+                event_id=uuid.uuid4(),
+                user_id=user_id,
+                severity=severity.upper(),
+                event_type=event_type.upper(),
+                description=description,
+                event_metadata=metadata or {},
+                created_at=datetime.now(timezone.utc),
+            )
+            db.add(sec_event)
+            await db.flush()
         return sec_event
     except Exception as e:
         logger.error(f"Failed to create security event: {e}", exc_info=True)

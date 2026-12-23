@@ -280,3 +280,111 @@ class TestBackendSecurityControls(unittest.TestCase):
         self.assertIn("Path=/api/auth", rt_hdr)
         self.assertIn("Path=/;", csrf_hdr)
         self.assertNotIn("HttpOnly", csrf_hdr)
+
+    def test_security_event_metadata_column_and_migration_reconciliation(self):
+        pytest.importorskip("sqlalchemy")
+        import os
+        from app.models.audit import SecurityEvent
+
+        col_names = {col.name for col in SecurityEvent.__table__.columns}
+        self.assertIn("metadata", col_names)
+        self.assertNotIn("event_metadata", col_names)
+
+        mig_path = os.path.abspath(
+            os.path.join(
+                os.path.dirname(__file__),
+                "..",
+                "alembic",
+                "versions",
+                "h2i3j4k5l6m7_align_security_events_metadata_column.py",
+            )
+        )
+        self.assertTrue(os.path.isfile(mig_path))
+        with open(mig_path, "r", encoding="utf-8") as fh:
+            mig_src = fh.read()
+        self.assertIn('down_revision: Union[str, None] = "g1h2i3j4k5l6"', mig_src)
+        self.assertIn('new_column_name="metadata"', mig_src)
+
+    def test_failed_login_returns_401_and_audit_uses_savepoint(self):
+        pytest.importorskip("fastapi")
+        import asyncio
+        from unittest.mock import AsyncMock, MagicMock, patch
+        from fastapi import HTTPException, Response
+        from starlette.requests import Request
+        from app.routers.auth import login
+        from app.schemas.auth import LoginRequest
+        from app.services import audit_service
+
+        class _Savepoint:
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, exc_type, exc, tb):
+                return False
+
+        mock_db = MagicMock()
+        mock_db.begin_nested = MagicMock(return_value=_Savepoint())
+        mock_db.add = MagicMock()
+        mock_db.flush = AsyncMock(side_effect=RuntimeError("simulated db error"))
+
+        res = asyncio.run(
+            audit_service.create_audit_log(
+                mock_db,
+                action="USER_LOGIN_FAILED",
+                status="FAILED",
+                details={"reason": "Invalid credentials"},
+            )
+        )
+        self.assertIsNone(res)
+        mock_db.begin_nested.assert_called_once()
+
+        # Verify /login invalid credentials returns 401 and does not raise 500
+        scope = {"type": "http", "scheme": "https", "method": "POST", "path": "/api/auth/login", "headers": []}
+        req = Request(scope)
+        resp = Response()
+        login_db = MagicMock()
+        login_db.commit = AsyncMock()
+        with patch("app.routers.auth.auth_service.authenticate_user", AsyncMock(return_value=None)), patch(
+            "app.routers.auth.audit_service.create_audit_log", AsyncMock(return_value=None)
+        ) as audit_mock:
+            with self.assertRaises(HTTPException) as ctx:
+                asyncio.run(
+                    login(
+                        request=req,
+                        response=resp,
+                        login_data=LoginRequest(username="nonexistent_test_user", password="WrongPassword123!"),
+                        db=login_db,
+                    )
+                )
+        self.assertEqual(ctx.exception.status_code, 401)
+        audit_mock.assert_awaited_once()
+        login_db.commit.assert_awaited_once()
+
+    def test_analytics_get_trend_avoids_postgres_grouping_error(self):
+        pytest.importorskip("sqlalchemy")
+        import asyncio
+        from datetime import datetime, timezone
+        from types import SimpleNamespace
+        from unittest.mock import AsyncMock, MagicMock
+        from sqlalchemy.dialects import postgresql
+        from app.services import analytics_service
+
+        captured_queries = []
+
+        class _Result:
+            def all(self):
+                return [SimpleNamespace(month_bucket=datetime(2026, 9, 1, tzinfo=timezone.utc), count=42)]
+
+        async def _fake_execute(query):
+            captured_queries.append(query)
+            return _Result()
+
+        mock_db = MagicMock()
+        mock_db.execute = AsyncMock(side_effect=_fake_execute)
+        rows = asyncio.run(analytics_service.get_trend(mock_db))
+        self.assertEqual(rows, [{"month": "2026-09", "count": 42}])
+        self.assertEqual(len(captured_queries), 1)
+        compiled_sql = str(captured_queries[0].compile(dialect=postgresql.dialect()))
+        # SELECT must not wrap date_trunc in to_char with separate bind params from GROUP BY
+        self.assertNotIn("to_char(", compiled_sql.lower())
+        self.assertIn("GROUP BY date_trunc(", compiled_sql)
