@@ -9,6 +9,7 @@ import io
 import os
 import subprocess
 import tempfile
+from pathlib import Path
 import logging
 
 logger = logging.getLogger(__name__)
@@ -50,12 +51,15 @@ def _convert_with_libreoffice(file_bytes: bytes, extension: str, original_filena
             result = subprocess.run(
                 [
                     "libreoffice",
+                    # Give each conversion a private writable profile on the tmpfs.
+                    f"-env:UserInstallation={(Path(tmpdir) / 'profile').as_uri()}",
                     "--headless",
                     "--norestore",
                     "--convert-to", "pdf",
                     "--outdir", tmpdir,
                     input_path,
                 ],
+                env={**os.environ, "HOME": tmpdir, "XDG_CACHE_HOME": tmpdir},
                 capture_output=True,
                 text=True,
                 timeout=60,  # 60 second timeout

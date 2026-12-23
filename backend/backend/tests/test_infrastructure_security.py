@@ -101,3 +101,33 @@ def test_security_workflow_pins_external_actions():
     assert actions
     for action in actions:
         assert re.fullmatch(r"[^@]+@[0-9a-f]{40}", action), action
+
+
+def test_python_runtimes_pin_base_and_remove_installer():
+    for service in ("backend", "ai_pipeline"):
+        recipe = (BACKEND_DIR / service / "Dockerfile").read_text(encoding="utf-8")
+        assert re.search(r"^FROM ubuntu:24\.04@sha256:[a-f0-9]{64}$", recipe, re.MULTILINE)
+        assert recipe.index("python -m pip check") < recipe.index("python -m pip uninstall -y pip")
+    backend = (BACKEND_DIR / "backend/Dockerfile").read_text(encoding="utf-8")
+    assert "dpkg --compare-versions" in backend and "2.9.14+dfsg-1.3ubuntu3.8" in backend
+
+
+def test_converter_keeps_profiles_inside_temporary_directory(monkeypatch):
+    from app.utils import pdf_converter
+
+    profiles = []
+
+    def run(args, **kwargs):
+        root = Path(kwargs["env"]["HOME"])
+        assert root.is_dir()
+        assert kwargs["env"]["XDG_CACHE_HOME"] == str(root)
+        assert f"-env:UserInstallation={(root / 'profile').as_uri()}" in args
+        profiles.append(root)
+        (root / "input.pdf").write_bytes(b"%PDF-test")
+        return pdf_converter.subprocess.CompletedProcess(args, 0)
+
+    monkeypatch.setattr(pdf_converter.subprocess, "run", run)
+    for ext in (".txt", ".docx"):
+        assert pdf_converter.convert_to_pdf(b"sample", ext, "sample" + ext) == b"%PDF-test"
+    assert profiles[0] != profiles[1]
+    assert all(not path.exists() for path in profiles)
