@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: ["main", "master", "develop", "clustring", "ssdlc-security-hardening"]
   push:
-    branches: ["main", "master", "ssdlc-security-hardening"]
+    branches: ["main", "master", "clustring", "ssdlc-security-hardening"]
   schedule:
     # Weekly scheduled dependency & image vulnerability scan (Mondays 03:00 UTC)
     - cron: "0 3 * * 1"
@@ -52,6 +52,7 @@ jobs:
           pytest
           backend/backend/tests/test_infrastructure_security.py
           backend/backend/tests/test_security_controls.py
+          backend/backend/tests/test_cookie_contract.py
           backend/backend/tests/test_key_rotation.py
           backend/backend/tests/test_report_images.py
           -v

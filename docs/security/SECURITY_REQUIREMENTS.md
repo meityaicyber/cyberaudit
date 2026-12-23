@@ -14,10 +14,7 @@
 - **REQ-AUTH-04:** Refresh token rotation must invalidate the previous refresh token hash; reuse of an already-rotated token must revoke the entire session. Constant-time comparison (`hmac.compare_digest`) must be used.
 - **REQ-AUTH-05:** Sessions must be invalidated immediately on logout, user deactivation, password change, or role modification (`UserSession` deletion + required `sid` verification in `get_current_user`).
 - **REQ-AUTH-06:** Brute-force rate limiting must protect both `/api/auth/login` and `/api/auth/refresh`.
-- **REQ-AUTH-07 (Token Transport Architecture Decision — Pending Approval in Phase 1):**
-  - *Recommended Option A:* Store `refresh_token` in an `HttpOnly`, `Secure`, `SameSite=Lax` (or `Strict`) cookie scoped to `/api/auth`, paired with a short-lived `access_token` kept **in React memory only** (never `localStorage`), plus double-submit / custom-header CSRF protection on cookie-authenticated endpoints (`/api/auth/refresh`, `/api/auth/logout`).
-  - *Alternative Option B:* Full `HttpOnly` cookie transport for both `access_token` and `refresh_token` with CSRF token header validation on all state-changing requests.
-  - Both eliminate `localStorage` token theft via XSS. Option A preserves Bearer header compatibility for API/SSE clients (`fetch` SSE streams) while eliminating persistent `localStorage` exposure.
+- **REQ-AUTH-07 (Implemented transport, Option A)** Keep the access JWT in React memory. Send the refresh JWT only in an HttpOnly, SameSite=Lax cookie scoped to /api/auth with Secure mandatory in production. Reject refresh credentials in JSON. Require matching CSRF cookie and header on refresh and logout whenever a refresh cookie is present. Bearer-only logout still requires an authenticated user.
 
 ### 1.2 Authorization & Access Control (ASVS V4)
 - **REQ-AUTHZ-01:** Enforce RBAC (`ADMIN`, `AUDITOR`, `REVIEWER`) on every route using backend dependencies (`require_roles`); never rely on frontend `RoleGuard`.

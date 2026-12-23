@@ -1,0 +1,104 @@
+backend/backend/tests/test_cookie_contract.py::test_secure_cookie_required PASSED [  1%]
+backend/backend/tests/test_cookie_contract.py::test_refresh_requires_cookie PASSED [  2%]
+backend/backend/tests/test_cookie_contract.py::test_cookie_requests_require_matching_csrf[None-None-refresh] PASSED [  3%]
+backend/backend/tests/test_cookie_contract.py::test_cookie_requests_require_matching_csrf[None-None-logout] PASSED [  5%]
+backend/backend/tests/test_cookie_contract.py::test_cookie_requests_require_matching_csrf[None-a-refresh] PASSED [  6%]
+backend/backend/tests/test_cookie_contract.py::test_cookie_requests_require_matching_csrf[None-a-logout] PASSED [  7%]
+backend/backend/tests/test_cookie_contract.py::test_cookie_requests_require_matching_csrf[a-None-refresh] PASSED [  8%]
+backend/backend/tests/test_cookie_contract.py::test_cookie_requests_require_matching_csrf[a-None-logout] PASSED [ 10%]
+backend/backend/tests/test_cookie_contract.py::test_cookie_requests_require_matching_csrf[a-b-refresh] PASSED [ 11%]
+backend/backend/tests/test_cookie_contract.py::test_cookie_requests_require_matching_csrf[a-b-logout] PASSED [ 12%]
+backend/backend/tests/test_cookie_contract.py::test_cookie_refresh PASSED [ 13%]
+backend/backend/tests/test_cookie_contract.py::test_logout_with_matching_csrf PASSED [ 15%]
+backend/backend/tests/test_infrastructure_security.py::test_compose_has_no_unpinned_latest_images PASSED [ 16%]
+backend/backend/tests/test_infrastructure_security.py::test_compose_internal_ports_bound_to_loopback_only PASSED [ 17%]
+backend/backend/tests/test_infrastructure_security.py::test_compose_services_apply_least_privilege_options PASSED [ 18%]
+backend/backend/tests/test_infrastructure_security.py::test_compose_prod_does_not_mount_mutable_source_code PASSED [ 20%]
+backend/backend/tests/test_infrastructure_security.py::test_dockerfiles_use_non_root_and_avoid_copying_host_certs PASSED [ 21%]
+backend/backend/tests/test_infrastructure_security.py::test_nginx_security_headers_tls_and_server_tokens PASSED [ 22%]
+backend/backend/tests/test_infrastructure_security.py::test_dockerignore_and_gitignore_exclude_secrets_and_certs PASSED [ 24%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_agency_and_ownership_scoping_blocks_cross_user_and_cross_agency PASSED [ 25%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_app_env_production_rejects_dev_placeholders PASSED [ 26%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_audit_log_sanitizer_masks_secrets_and_pii PASSED [ 27%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_csrf_cookie_path_allows_spa_document_cookie_on_reload PASSED [ 29%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_fernet_rejects_placeholder_key PASSED [ 30%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_jwt_strict_validation_and_argon2id_rehash PASSED [ 31%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_login_rate_limiter_blocks_brute_force PASSED [ 32%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_password_complexity_and_role_validation PASSED [ 34%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_production_config_fails_closed_on_weak_secrets PASSED [ 35%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_refresh_request_accepts_empty_cookie_body PASSED [ 36%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_sanitize_filename_and_local_path_traversal PASSED [ 37%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_seaweedfs_rejects_traversal_and_query_smuggling PASSED [ 39%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_zip_service_blocks_zip_bomb_and_zip_slip PASSED [ 40%]
+backend/backend/tests/test_security_controls.py::TestBackendSecurityControls::test_zip_service_rejects_nested_archives_and_corrupt_zips PASSED [ 41%]
+backend/backend/tests/test_key_rotation.py::test_parse_fernet_rejects_placeholder_and_empty PASSED [ 43%]
+backend/backend/tests/test_key_rotation.py::test_dry_run_verifies_without_modifying_storage PASSED [ 44%]
+backend/backend/tests/test_key_rotation.py::test_execute_reencrypts_verifies_and_supports_rollback PASSED [ 45%]
+backend/backend/tests/test_key_rotation.py::test_rotation_aborts_on_sha256_mismatch PASSED [ 46%]
+backend/backend/tests/test_key_rotation.py::test_missing_object_fails_by_default_and_skips_when_allowed PASSED [ 48%]
+backend/backend/tests/test_report_images.py::TestReportImageModelsAndSchemas::test_report_image_model_instantiation PASSED [ 49%]
+backend/backend/tests/test_report_images.py::TestReportImageModelsAndSchemas::test_report_image_schemas_validation PASSED [ 50%]
+backend/ai_pipeline/test_ai_pipeline_security.py::test_ai_pipeline_requires_api_key_in_production_and_validates_report_id PASSED [ 51%]
+backend/ai_pipeline/test_ai_pipeline_security.py::test_ai_pipeline_redacts_secrets_and_verifies_manifest PASSED [ 53%]
+document-standardization/tests/test_security_hardening.py::test_require_local_rejects_non_http_schemes_and_userinfo[file://localhost/etc/passwd] PASSED [ 54%]
+document-standardization/tests/test_security_hardening.py::test_require_local_rejects_non_http_schemes_and_userinfo[file:///etc/passwd] PASSED [ 55%]
+document-standardization/tests/test_security_hardening.py::test_require_local_rejects_non_http_schemes_and_userinfo[ftp://127.0.0.1:8000/v1] PASSED [ 56%]
+document-standardization/tests/test_security_hardening.py::test_require_local_rejects_non_http_schemes_and_userinfo[http://admin:secret@127.0.0.1:8000/v1] PASSED [ 58%]
+document-standardization/tests/test_security_hardening.py::test_require_local_rejects_non_http_schemes_and_userinfo[http://169.254.169.254/latest/meta-data/] PASSED [ 59%]
+document-standardization/tests/test_security_hardening.py::test_require_local_rejects_non_http_schemes_and_userinfo[http://[fe80::1]:8000/v1] PASSED [ 60%]
+document-standardization/tests/test_security_hardening.py::test_require_local_rejects_non_http_schemes_and_userinfo[http://0.0.0.0:8000/v1] PASSED [ 62%]
+document-standardization/tests/test_security_hardening.py::test_require_local_rejects_non_http_schemes_and_userinfo[http://[::ffff:169.254.169.254]/v1] PASSED [ 63%]
+document-standardization/tests/test_security_hardening.py::test_require_local_rejects_non_http_schemes_and_userinfo[http://224.0.0.1:8000/v1] PASSED [ 64%]
+document-standardization/tests/test_security_hardening.py::test_dns_rebinding_is_blocked_by_single_resolve_pinning PASSED [ 65%]
+document-standardization/tests/test_security_hardening.py::test_opener_blocks_http_redirects PASSED [ 67%]
+document-standardization/tests/test_security_hardening.py::test_local_deep_storage_rejects_traversal_and_invalid_sha256 PASSED [ 68%]
+document-standardization/tests/test_security_hardening.py::test_seaweedfs_deep_storage_validates_ids_and_digests PASSED [ 69%]
+document-standardization/tests/test_security_hardening.py::test_ooxml_rejects_symlink_entries PASSED [ 70%]
+document-standardization/tests/test_security_hardening.py::test_ooxml_enforces_streaming_size_limit PASSED [ 72%]
+document-standardization/tests/test_security_hardening.py::test_download_rejects_non_hf_url_and_manifest_path_traversal PASSED [ 73%]
+document-standardization/tests/test_security_hardening.py::test_seaweedfs_rejects_ssrf_metadata_and_userinfo PASSED [ 74%]
+document-standardization/tests/test_security_hardening.py::test_ooxml_blocks_xxe_declarations_and_nested_archives PASSED [ 75%]
+document-standardization/tests/test_security_hardening.py::test_vlm_prompt_delimiter_escaping PASSED [ 77%]
+document-standardization/tests/test_backends.py::test_server_request_shape PASSED [ 78%]
+document-standardization/tests/test_backends.py::test_truncation_is_reported PASSED [ 79%]
+document-standardization/tests/test_backends.py::test_check_requires_the_served_model PASSED [ 81%]
+document-standardization/tests/test_backends.py::test_unreachable_server_is_a_backend_error PASSED [ 82%]
+document-standardization/tests/test_backends.py::test_create_backend_uses_the_local_server PASSED [ 83%]
+document-standardization/tests/test_backends.py::test_non_local_endpoints_are_refused_before_any_request[http://8.8.8.8/v1] PASSED [ 84%]
+document-standardization/tests/test_backends.py::test_non_local_endpoints_are_refused_before_any_request[https://[2001:4860:4860::8888]/v1] PASSED [ 86%]
+document-standardization/tests/test_backends.py::test_non_local_endpoints_are_refused_before_any_request[http:///v1] PASSED [ 87%]
+document-standardization/tests/test_backends.py::test_local_and_private_endpoints_are_allowed[http://127.0.0.1:8000/v1] PASSED [ 88%]
+document-standardization/tests/test_backends.py::test_local_and_private_endpoints_are_allowed[http://localhost:8000/v1] PASSED [ 89%]
+document-standardization/tests/test_backends.py::test_local_and_private_endpoints_are_allowed[http://10.1.2.3/v1] PASSED [ 91%]
+document-standardization/tests/test_backends.py::test_local_and_private_endpoints_are_allowed[http://192.168.0.7/v1] PASSED [ 92%]
+document-standardization/tests/test_backends.py::test_local_and_private_endpoints_are_allowed[http://172.20.0.4:8000/v1] PASSED [ 93%]
+document-standardization/tests/test_backends.py::test_local_and_private_endpoints_are_allowed[http://[::1]:8000/v1] PASSED [ 94%]
+document-standardization/tests/test_backends.py::test_a_host_resolving_outside_the_local_network_is_refused PASSED [ 96%]
+document-standardization/tests/test_backends.py::test_proxy_settings_are_ignored PASSED [ 97%]
+document-standardization/tests/test_backends.py::test_offline_mode_is_forced PASSED [ 98%]
+document-standardization/tests/test_backends.py::test_the_pipeline_runs_on_exactly_one_model PASSED [100%]
+============= 79 passed, 16 warnings, 4 subtests passed in 5.39s ==============
+tokenStore keeps access and CSRF tokens in memory only without persisting to localStorage (1.3546ms)
+readCookieValue parses cookies safely even with malformed percent-encoding (0.2117ms)
+sanitizeSpreadsheetCell prefixes formula triggers (0.5797ms)
+excel mapping round-trips safely via write-excel-file and read-excel-file (35.1717ms)
+validateContainerName rejects command injection and malformed names (1.2758ms)
+isValidToken uses constant-time comparison and rejects empty/wrong tokens (0.6733ms)
+extractTokenFromRequest supports Bearer, Basic, and X-Dashboard-Token headers (0.2437ms)
+createAuthMiddleware fails closed when unconfigured and rejects invalid tokens (0.3174ms)
+securityHeadersMiddleware sets CSP nonce and hardening headers (0.5512ms)
+redactSensitiveLogs strips tokens, passwords, and DB credentials (0.5779ms)
+listContainers and hasRecentErrors use argv execution without shell interpolation (0.4732ms)
+validateContainerName enforces strict service allowlist when provided (0.2103ms)
+createCorsMiddleware blocks untrusted origins and allows trusted origins (0.4587ms)
+createRateLimiter enforces request ceiling with 429 (0.4043ms)
+truncateLogs limits log size cleanly (0.2129ms)
+Express app rejects unauthenticated and unauthorized log requests and renders redacted logs when authorized (289.506ms)
+tests 16
+suites 0
+pass 16
+fail 0
+cancelled 0
+skipped 0
+todo 0
+duration_ms 641.4667

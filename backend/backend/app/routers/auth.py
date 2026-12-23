@@ -31,6 +31,13 @@ def _cookie_secure_flag(request: Request) -> bool:
     return bool(settings.COOKIE_SECURE and request.url.scheme == "https")
 
 
+def _require_csrf(request: Request) -> None:
+    cookie = request.cookies.get(settings.CSRF_COOKIE_NAME)
+    header = request.headers.get(settings.CSRF_HEADER_NAME)
+    if not cookie or not header or not constant_time_equals(cookie, header):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="CSRF validation failed")
+
+
 def _set_auth_cookies(
     response: Response,
     request: Request,
@@ -172,17 +179,8 @@ async def refresh_token(
 
     cookie_refresh = request.cookies.get(settings.REFRESH_COOKIE_NAME)
     if cookie_refresh:
-        csrf_cookie = request.cookies.get(settings.CSRF_COOKIE_NAME)
-        csrf_header = request.headers.get(settings.CSRF_HEADER_NAME)
-        if not csrf_cookie or not csrf_header or not constant_time_equals(csrf_cookie, csrf_header):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="CSRF validation failed",
-            )
+        _require_csrf(request)
         raw_refresh_token = cookie_refresh
-    elif refresh_data and refresh_data.refresh_token:
-        # Reject non-cookie refresh fallback unless explicitly running non-production API tests without cookies
-        raw_refresh_token = refresh_data.refresh_token
     else:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -219,13 +217,7 @@ async def logout(
     """Revoke all sessions for the current user, clear auth cookies, and record audit log."""
     cookie_refresh = request.cookies.get(settings.REFRESH_COOKIE_NAME)
     if cookie_refresh:
-        csrf_cookie = request.cookies.get(settings.CSRF_COOKIE_NAME)
-        csrf_header = request.headers.get(settings.CSRF_HEADER_NAME)
-        if csrf_cookie and (not csrf_header or not constant_time_equals(csrf_cookie, csrf_header)):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="CSRF validation failed",
-            )
+        _require_csrf(request)
 
     ip_address = request.client.host if request.client else None
     await auth_service.revoke_session(db, current_user.user_id)

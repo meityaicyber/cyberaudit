@@ -112,7 +112,7 @@ def decode_token(token: str) -> Dict[str, Any]:
         algorithms=[alg],
         issuer=settings.JWT_ISSUER,
         audience=settings.JWT_AUDIENCE,
-        options={"require": ["exp", "sub", "type", "jti", "iss", "aud"]},
+        options={"require": ["exp", "iat", "sid", "sub", "type", "jti", "iss", "aud"]},
     )
 
 
