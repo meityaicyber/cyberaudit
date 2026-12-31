@@ -23,7 +23,7 @@ function UploadReportPage() {
   const [agencies, setAgencies] = useState([]);
   const [selectedAgency, setSelectedAgency] = useState('');
 
-  // Single Upload state
+  // Single report state
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState(null);
@@ -675,7 +675,7 @@ function UploadReportPage() {
         });
       }
       setPdfFiles([]); // Free memory!
-      setTabValue(2); // Auto switch to Batch History & Monitor tab
+      setTabValue(2); // Auto switch to Batch history and controls tab
     } catch (err) {
       // Error notification handled in startServerBatch
     }
@@ -731,18 +731,18 @@ function UploadReportPage() {
       <Typography variant="h4" fontWeight={800} sx={{ mb: 1 }}>
         Upload reports
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
         Choose a single report or a batch. Check the selected files and agency before uploading.
       </Typography>
 
-      <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 4 }}>
+      <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2.5 }}>
         <Tabs value={tabValue} onChange={(e, v) => setTabValue(v)}>
-          <Tab label="Single Upload" />
-          <Tab label="New Bulk Upload" />
+          <Tab label="Single report" />
+          <Tab label="Bulk upload" />
           <Tab
             label={
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <span>Batch History & Monitor</span>
+                <span>Batch history and controls</span>
                 {bulkRunning && (
                   <Box
                     sx={{
@@ -761,14 +761,14 @@ function UploadReportPage() {
       </Box>
 
       {/* Common Agency Select */}
-      <Box sx={{ mb: 4, maxWidth: 400 }}>
+      {tabValue !== 2 && <Box sx={{ mb: 2.5, maxWidth: 480 }}>
         <FormControl fullWidth variant="outlined">
-          <InputLabel id="agency-select-label">Select Agency (Optional)</InputLabel>
+          <InputLabel id="agency-select-label">Audit agency (optional)</InputLabel>
           <Select
             labelId="agency-select-label"
             value={selectedAgency}
             onChange={(e) => setSelectedAgency(e.target.value)}
-            label="Select Agency (Optional)"
+            label="Audit agency (optional)"
             disabled={uploading || bulkRunning}
           >
             <MenuItem value=""><em>None</em></MenuItem>
@@ -779,23 +779,23 @@ function UploadReportPage() {
             ))}
           </Select>
         </FormControl>
-      </Box>
+      </Box>}
 
       {/* --- SINGLE UPLOAD TAB --- */}
       {tabValue === 0 && (
         <Card className="fade-in-up">
            {/* Same contents as before... */}
-           <CardContent sx={{ p: 4 }}>
-            <Paper {...getRootProps()} elevation={0} sx={{
+           <CardContent sx={{ p: { xs: 2, md: 3 } }}>
+            <Paper {...getRootProps()} className="drop-area" elevation={0} sx={{
                 p: 6, textAlign: 'center', cursor: uploading ? 'not-allowed' : 'pointer',
                 borderRadius: 3, border: '2px dashed', borderColor: isDragActive ? '#00D4FF' : isDragReject ? '#FF1744' : 'rgba(255,255,255,0.12)',
                 background: isDragActive ? 'rgba(0, 212, 255, 0.05)' : 'rgba(0, 0, 0, 0.15)', transition: 'all 0.3s ease',
                 '&:hover': { borderColor: 'rgba(0, 212, 255, 0.4)', background: 'rgba(0, 212, 255, 0.03)' },
               }}>
               <input {...getInputProps()} />
-              <CloudUpload sx={{ fontSize: 64, color: isDragActive ? '#00D4FF' : 'text.secondary', mb: 2, filter: isDragActive ? 'drop-shadow(0 0 12px rgba(0,212,255,0.5))' : 'none' }} />
-              <Typography variant="h6" fontWeight={600} sx={{ mb: 1 }}>{isDragActive ? 'Drop the file here' : 'Drag & drop a file here, or click to browse'}</Typography>
-              <Typography variant="body2" color="text.secondary">Supported formats: PDF, DOCX — Max size: 500MB</Typography>
+              <CloudUpload sx={{ fontSize: 44, color: isDragActive ? '#00D4FF' : 'text.secondary', mb: 2, filter: isDragActive ? 'drop-shadow(0 0 12px rgba(0,212,255,0.5))' : 'none' }} />
+              <Typography variant="h6" fontWeight={600} sx={{ mb: 1 }}>{isDragActive ? 'Drop the file here' : 'Select a file or drop it here'}</Typography>
+              <Typography variant="body2" color="text.secondary">PDF or DOCX — Max size: 500MB</Typography>
             </Paper>
 
             {uploading && (
@@ -851,7 +851,7 @@ function UploadReportPage() {
       {/* --- BULK UPLOAD TAB --- */}
       {tabValue === 1 && (
         <Card className="fade-in-up">
-          <CardContent sx={{ p: 4 }}>
+          <CardContent sx={{ p: { xs: 2, md: 3 } }}>
             {activeBatchId && bulkRunning && (
               <Alert
                 severity="info"

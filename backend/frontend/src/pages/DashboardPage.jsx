@@ -41,7 +41,6 @@ import {
   Shield,
   AutoAwesome,
   OpenInNew,
-  CheckCircleOutline,
   Search,
   Clear,
   ContentCopy,
@@ -411,10 +410,10 @@ function DashboardPage() {
       {/* ── Hero Welcome Bar ── */}
       <Box
         sx={{
-          mb: 3.5,
+          mb: 2.5,
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'flex-end',
+          alignItems: 'center',
           flexWrap: 'wrap',
           gap: 2,
         }}
@@ -424,7 +423,7 @@ function DashboardPage() {
             <Typography component="h1" variant="h4">Audit overview</Typography>
           </Box>
           <Typography variant="body2" sx={{ color: textSecondary, maxWidth: 700 }}>
-            Select a report status to filter recent uploads. Open Audit reports to search the full register.
+            Select a status to filter recent uploads.
           </Typography>
         </Box>
 
@@ -491,9 +490,8 @@ function DashboardPage() {
       </Box>
 
       {/* ── 1. Interactive KPI Stat Cards Row ── */}
-      <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} lg={2.4} md={4}>
-          <StatCard
+      <div className="summary-row">
+        <StatCard
             title="All reports"
             value={stats.total_reports}
             icon={<Description />}
@@ -504,9 +502,7 @@ function DashboardPage() {
               setStatusFilter('ALL');
             }}
           />
-        </Grid>
-        <Grid item xs={12} sm={6} lg={2.4} md={4}>
-          <StatCard
+        <StatCard
             title="Validated"
             value={stats.reports_by_status ? validatedCount : null}
             icon={<CheckCircle />}
@@ -517,9 +513,7 @@ function DashboardPage() {
               setStatusFilter(statusFilter === 'VALIDATED' ? 'ALL' : 'VALIDATED');
             }}
           />
-        </Grid>
-        <Grid item xs={12} sm={6} lg={2.4} md={4}>
-          <StatCard
+        <StatCard
             title="Rejected"
             value={stats.reports_by_status ? rejectedCount : null}
             icon={<Warning />}
@@ -530,9 +524,18 @@ function DashboardPage() {
               setStatusFilter(statusFilter === 'REJECTED' ? 'ALL' : 'REJECTED');
             }}
           />
-        </Grid>
-        <Grid item xs={12} sm={6} lg={2.4} md={4}>
-          <StatCard
+        <StatCard
+            title="Quarantined"
+            value={stats.reports_by_status ? stats.reports_by_status.QUARANTINED ?? 0 : null}
+            icon={<Security />}
+            color={warningColor}
+            isSelected={activeHubTab === 'REPORTS' && statusFilter === 'QUARANTINED'}
+            onClick={() => {
+              setActiveHubTab('REPORTS');
+              setStatusFilter(statusFilter === 'QUARANTINED' ? 'ALL' : 'QUARANTINED');
+            }}
+          />
+        <StatCard
             title="Activity events"
             value={stats.audit_summary?.total_events}
             icon={<History />}
@@ -544,21 +547,7 @@ function DashboardPage() {
               if (el) el.scrollIntoView({ behavior: 'smooth' });
             }}
           />
-        </Grid>
-        <Grid item xs={12} sm={6} lg={2.4} md={4}>
-          <StatCard
-            title="Quarantined"
-            value={stats.reports_by_status ? stats.reports_by_status.QUARANTINED ?? 0 : null}
-            icon={<Security />}
-            color={warningColor}
-            isSelected={activeHubTab === 'REPORTS' && statusFilter === 'QUARANTINED'}
-            onClick={() => {
-              setActiveHubTab('REPORTS');
-              setStatusFilter(statusFilter === 'QUARANTINED' ? 'ALL' : 'QUARANTINED');
-            }}
-          />
-        </Grid>
-      </Grid>
+      </div>
 
       {/* ── 2 & 3. Dual Charts Section ── */}
       <Grid container spacing={2.5} sx={{ mb: 3.5 }}>
@@ -583,7 +572,7 @@ function DashboardPage() {
                     Reports by status
                   </Typography>
                   <Typography variant="caption" sx={{ color: textSecondary }}>
-                    Select a status to filter recent reports.
+                    Breakdown of all audit reports
                   </Typography>
                 </Box>
 
@@ -837,23 +826,6 @@ function DashboardPage() {
                       );
                     })}
 
-                    <Box
-                      sx={{
-                        p: 1.2,
-                        borderRadius: 2,
-                        backgroundColor: isLight ? 'rgba(2, 132, 199, 0.04)' : 'rgba(0, 212, 255, 0.04)',
-                        border: isLight ? '1px solid rgba(2, 132, 199, 0.15)' : '1px solid rgba(0, 212, 255, 0.12)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 1,
-                        mt: 0.5,
-                      }}
-                    >
-                      <CheckCircleOutline sx={{ color: successColor, fontSize: 18, flexShrink: 0 }} />
-                      <Typography variant="caption" sx={{ color: textSecondary, fontSize: '0.8125rem' }}>
-                        Malware gate active. ISO 27001 & CERT-In standard schemas validated.
-                      </Typography>
-                    </Box>
                   </Box>
                 </Grid>
               </Grid>

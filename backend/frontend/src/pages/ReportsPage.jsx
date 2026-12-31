@@ -27,6 +27,7 @@ import {
   Pagination,
   Breadcrumbs,
   useTheme,
+  useMediaQuery,
 } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
@@ -1366,7 +1367,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                     }}
                     sx={{ color: '#00F0FF', textTransform: 'none', fontSize: '0.8125rem', ml: 'auto' }}
                   >
-                    Reset Filters
+                    Reset
                   </Button>
                 )}
               </Box>
@@ -2026,6 +2027,10 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
 
 /* ──────────── Reports Page ──────────── */
 function ReportsPage() {
+  const narrow = useMediaQuery('(max-width: 760px)');
+  const medium = useMediaQuery('(max-width: 1230px)');
+  const wide = useMediaQuery('(min-width: 1650px)');
+  const [columnChoices, setColumnChoices] = useState(null);
   const theme = useTheme();
   const isLight = theme.palette.mode === 'light';
   const navigate = useNavigate();
@@ -2116,7 +2121,7 @@ function ReportsPage() {
   // KPI counts
   // Status filters operate on this page of server-paginated results.
   const pageCounts = useMemo(() => [
-    ['ALL', 'All on this page', reports.length],
+    ['ALL', 'This page', reports.length],
     ...['VALIDATED', 'UPLOADED', 'QUARANTINED', 'REJECTED'].map(status => [
       status, status[0] + status.slice(1).toLowerCase(),
       reports.filter(report => report.upload_status === status).length,
@@ -2418,15 +2423,15 @@ function ReportsPage() {
     let border = 'rgba(255, 255, 255, 0.12)';
     if (upper === 'PDF') {
       bg = 'rgba(244, 63, 94, 0.12)';
-      text = '#FB7185';
+      text = isLight ? '#A32336' : '#FB7185';
       border = 'rgba(244, 63, 94, 0.3)';
     } else if (upper === 'DOCX') {
       bg = 'rgba(56, 189, 248, 0.12)';
-      text = '#38BDF8';
+      text = isLight ? '#155485' : '#38BDF8';
       border = 'rgba(56, 189, 248, 0.3)';
     } else if (upper === 'TXT') {
       bg = 'rgba(52, 211, 153, 0.12)';
-      text = '#34D399';
+      text = isLight ? '#116443' : '#34D399';
       border = 'rgba(52, 211, 153, 0.3)';
     }
     return (
@@ -2450,23 +2455,23 @@ function ReportsPage() {
   };
 
   const renderStatusPill = (status) => {
-    let color = '#38BDF8';
+    let color = isLight ? '#155485' : '#38BDF8';
     let bg = 'rgba(56, 189, 248, 0.1)';
     let border = 'rgba(56, 189, 248, 0.25)';
-    let dot = '#38BDF8';
+    let dot = isLight ? '#155485' : '#38BDF8';
 
     if (status === 'VALIDATED') {
-      color = '#34D399';
+      color = isLight ? '#116443' : '#34D399';
       bg = 'rgba(16, 185, 129, 0.1)';
       border = 'rgba(16, 185, 129, 0.3)';
       dot = '#10B981';
     } else if (status === 'QUARANTINED') {
-      color = '#FBBF24';
+      color = isLight ? '#834800' : '#FBBF24';
       bg = 'rgba(245, 158, 11, 0.1)';
       border = 'rgba(245, 158, 11, 0.3)';
       dot = '#F59E0B';
     } else if (status === 'REJECTED') {
-      color = '#F87171';
+      color = isLight ? '#A32323' : '#F87171';
       bg = 'rgba(239, 68, 68, 0.1)';
       border = 'rgba(239, 68, 68, 0.3)';
       dot = '#EF4444';
@@ -2495,7 +2500,6 @@ function ReportsPage() {
             height: 6,
             borderRadius: '50%',
             backgroundColor: dot,
-            boxShadow: `0 0 6px ${dot}`,
           }}
         />
         {status}
@@ -2548,7 +2552,7 @@ function ReportsPage() {
       {
         field: 'original_filename',
         headerName: 'File and SHA-256 hash',
-        minWidth: 340,
+        minWidth: 290,
         flex: 2.4,
         renderCell: (params) => {
           const report = params.row;
@@ -2614,7 +2618,8 @@ function ReportsPage() {
                   <Typography
                     onClick={() => navigate(`/reports/${report.report_id}`)}
                     variant="body2"
-                    fontWeight={700}
+                    fontWeight={600}
+                    title={report.original_filename}
                     noWrap
                     sx={{
                       cursor: 'pointer',
@@ -2700,9 +2705,9 @@ function ReportsPage() {
         headerName: 'Agency',
         width: 140,
         renderCell: (params) => (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, height: '100%' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, height: '100%', width: '100%', minWidth: 0 }}>
             <Business sx={{ fontSize: 15, color: 'var(--muted)' }} />
-            <Typography variant="body2" sx={{ fontSize: '0.8125rem', color: isLight ? '#334155' : '#CBD5E1', fontWeight: 600 }} noWrap>
+            <Typography title={params.row.agency?.agency_name} variant="body2" sx={{ fontSize: '0.8125rem', color: isLight ? '#334155' : '#CBD5E1', fontWeight: 600 }} noWrap>
               {params.row.agency?.agency_name || '—'}
             </Typography>
           </Box>
@@ -2799,7 +2804,7 @@ function ReportsPage() {
       },
       {
         field: 'pipeline',
-        headerName: 'Pipeline AI',
+        headerName: 'Analysis',
         width: 125,
         renderCell: (params) => (
           <Box sx={{ display: 'flex', alignItems: 'center', height: '100%' }}>
@@ -2830,94 +2835,32 @@ function ReportsPage() {
       {
         field: 'actions',
         headerName: 'Actions',
-        minWidth: 260,
-        flex: 1.4,
+        width: 198,
+        headerAlign: 'center',
         sortable: false,
         renderCell: (params) => {
           const report = params.row;
           return (
-            <Box
-              sx={{
-                display: 'flex',
-                gap: 1,
-                alignItems: 'center',
-                justifyContent: 'flex-end',
-                height: '100%',
-                width: '100%',
-                pr: 1,
-              }}
-            >
-              <Button
-                size="small"
-                variant="outlined"
-                startIcon={<Security sx={{ fontSize: 14 }} />}
-                onClick={(e) => handleViewResults(report, e)}
-                sx={{
-                  color: 'var(--warn)',
-                  borderColor: 'rgba(245, 158, 11, 0.4)',
-                  bgcolor: 'rgba(245, 158, 11, 0.06)',
-                  '&:hover': { borderColor: '#FBBF24', bgcolor: 'rgba(245, 158, 11, 0.15)' },
-                  textTransform: 'none',
-                  fontWeight: 700,
-                  fontSize: '0.8125rem',
-                  px: 1.2,
-                  py: 0.35,
-                  borderRadius: '6px',
-                }}
-              >
-                Inspect
-              </Button>
-              <Button
-                size="small"
-                variant="outlined"
-                startIcon={<Visibility sx={{ fontSize: 14 }} />}
-                onClick={() => navigate(`/reports/${report.report_id}`)}
-                sx={{
-                  color: 'var(--action)',
-                  borderColor: 'rgba(0, 240, 255, 0.4)',
-                  bgcolor: 'rgba(0, 240, 255, 0.06)',
-                  '&:hover': { borderColor: '#00F0FF', bgcolor: 'rgba(0, 240, 255, 0.15)' },
-                  textTransform: 'none',
-                  fontWeight: 700,
-                  fontSize: '0.8125rem',
-                  px: 1.2,
-                  py: 0.35,
-                  borderRadius: '6px',
-                }}
-              >
-                Details
-              </Button>
-              <Tooltip title="Download original report file" arrow>
-                <IconButton
-                  size="small"
-                  onClick={(e) => handleDownload(report.report_id, report.original_filename, e)}
-                  sx={{
-                    color: 'var(--ok)',
-                    bgcolor: 'rgba(16, 185, 129, 0.08)',
-                    p: 0.7,
-                    borderRadius: '6px',
-                    border: '1px solid rgba(16, 185, 129, 0.2)',
-                    '&:hover': { bgcolor: 'rgba(16, 185, 129, 0.2)' },
-                  }}
-                >
-                  <Download sx={{ fontSize: 16 }} />
+            <Box className="report-actions">
+              <Tooltip title="Inspect findings">
+                <IconButton aria-label="Inspect findings" onClick={e => handleViewResults(report, e)}>
+                  <Security fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="Report details">
+                <IconButton aria-label="Report details" onClick={() => navigate('/reports/' + report.report_id)}>
+                  <Visibility fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="Download original">
+                <IconButton aria-label="Download original" onClick={e => handleDownload(report.report_id, report.original_filename, e)}>
+                  <Download fontSize="small" />
                 </IconButton>
               </Tooltip>
               {isAdmin() && (
-                <Tooltip title="Delete report from repository" arrow>
-                  <IconButton
-                    size="small"
-                    onClick={(e) => handleDelete(report.report_id, e)}
-                    sx={{
-                      color: 'var(--danger)',
-                      bgcolor: 'rgba(239, 68, 68, 0.08)',
-                      p: 0.7,
-                      borderRadius: '6px',
-                      border: '1px solid rgba(239, 68, 68, 0.2)',
-                      '&:hover': { bgcolor: 'rgba(239, 68, 68, 0.2)' },
-                    }}
-                  >
-                    <Delete sx={{ fontSize: 16 }} />
+                <Tooltip title="Delete report">
+                  <IconButton aria-label="Delete report" color="error" onClick={e => handleDelete(report.report_id, e)}>
+                    <Delete fontSize="small" />
                   </IconButton>
                 </Tooltip>
               )}
@@ -2930,7 +2873,7 @@ function ReportsPage() {
   );
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       {/* ── Breadcrumb & Top Page Header ── */}
       <Box
         sx={{
@@ -2943,8 +2886,8 @@ function ReportsPage() {
       >
         <Box>
           <Typography component="h1" variant="h4">Audit reports</Typography>
-          <Typography variant="body2" sx={{ color: 'var(--muted)', mt: 0.5, fontSize: '0.82rem' }}>
-            Search by filename or SHA-256 hash. Open a report to review its validation results and findings.
+          <Typography variant="body2" sx={{ color: 'var(--muted)', mt: 0.5, fontSize: '0.9375rem' }}>
+            Search by filename or SHA-256 hash.
           </Typography>
         </Box>
 
@@ -2999,11 +2942,11 @@ function ReportsPage() {
         </Stack>
       </Box>
 
-      <Box component="section" aria-label="Report status filters" sx={{ mb: 2 }}>
+      <Box component="section" aria-label="Report status filters">
         <Typography variant="body2" sx={{ mb: 1 }}>
           {isLoading ? 'Loading reports…' : (rowCount + ' matching reports. Status and format filters apply to this page only.')}
         </Typography>
-        <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
+        <Box className="summary-row report-counts">
           {pageCounts.map(([status, name, count]) => (
             <button key={status} type="button" className="metric"
               aria-pressed={statusFilter === status}
@@ -3015,20 +2958,7 @@ function ReportsPage() {
       </Box>
 
       {/* ── Toolbar: Search, Filters, and View Switcher ── */}
-      <Box
-        sx={{
-          p: 2,
-          borderRadius: '5px',
-          backgroundColor: isLight ? '#FFFFFF' : '#0D1527',
-          border: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255, 255, 255, 0.07)',
-          boxShadow: isLight ? '0 4px 16px -2px rgba(15, 23, 42, 0.05)' : 'none',
-          display: 'flex',
-          flexDirection: { xs: 'column', lg: 'row' },
-          gap: 2,
-          alignItems: { xs: 'stretch', lg: 'center' },
-          justifyContent: 'space-between',
-        }}
-      >
+      <Box className="report-tools">
         {/* Left: Search input */}
         <TextField
           id="reports-search"
@@ -3038,7 +2968,7 @@ function ReportsPage() {
           value={search}
           onChange={handleSearchChange}
           sx={{
-            width: { xs: '100%', lg: 380 },
+            flex: '1 1 220px', minWidth: 0,
             '& .MuiOutlinedInput-root': {
               backgroundColor: isLight ? '#F8FAFC' : 'rgba(7, 11, 18, 0.8)',
               borderRadius: '8px',
@@ -3065,59 +2995,17 @@ function ReportsPage() {
           }}
         />
 
-        {/* Center: Filter Pills */}
-        <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ gap: 0.8 }}>
-          {/* Status Pills */}
-          {['ALL', 'VALIDATED', 'UPLOADED', 'QUARANTINED', 'REJECTED'].map((st) => (
-            <Chip
-              key={st}
-              label={st === 'ALL' ? 'All Status' : st}
-              size="small"
-              onClick={() => setStatusFilter(st)}
-              sx={{
-                fontSize: '0.8125rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                backgroundColor: statusFilter === st ? (isLight ? 'rgba(2, 132, 199, 0.12)' : 'rgba(0, 240, 255, 0.15)') : (isLight ? 'rgba(15, 23, 42, 0.05)' : 'rgba(255, 255, 255, 0.04)'),
-                color: statusFilter === st ? (isLight ? '#0284C7' : '#00F0FF') : (isLight ? '#475569' : '#94A3B8'),
-                border: '1px solid',
-                borderColor: statusFilter === st ? (isLight ? 'rgba(2, 132, 199, 0.4)' : 'rgba(0, 240, 255, 0.4)') : (isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.08)'),
-                '&:hover': {
-                  backgroundColor: isLight ? 'rgba(2, 132, 199, 0.08)' : 'rgba(0, 240, 255, 0.1)',
-                  color: isLight ? '#0284C7' : '#00F0FF',
-                },
-              }}
-            />
+        <div className="format-controls" role="group" aria-label="File format">
+          {['ALL', '.pdf', '.docx'].map(fmt => (
+            <button type="button" key={fmt} aria-pressed={formatFilter === fmt}
+              onClick={() => setFormatFilter(fmt)}>
+              {fmt === 'ALL' ? 'All formats' : fmt.slice(1).toUpperCase()}
+            </button>
           ))}
-
-          <Divider orientation="vertical" flexItem sx={{ borderColor: isLight ? 'rgba(15, 23, 42, 0.1)' : 'rgba(255, 255, 255, 0.1)', my: 0.5 }} />
-
-          {/* Format Pills */}
-          {['ALL', '.pdf', '.docx'].map((fmt) => (
-            <Chip
-              key={fmt}
-              label={fmt === 'ALL' ? 'All Formats' : fmt.toUpperCase()}
-              size="small"
-              onClick={() => setFormatFilter(fmt)}
-              sx={{
-                fontSize: '0.8125rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                backgroundColor: formatFilter === fmt ? (isLight ? 'rgba(2, 132, 199, 0.12)' : 'rgba(56, 189, 248, 0.15)') : (isLight ? 'rgba(15, 23, 42, 0.05)' : 'rgba(255, 255, 255, 0.04)'),
-                color: formatFilter === fmt ? (isLight ? '#0284C7' : '#38BDF8') : (isLight ? '#475569' : '#94A3B8'),
-                border: '1px solid',
-                borderColor: formatFilter === fmt ? (isLight ? 'rgba(2, 132, 199, 0.4)' : 'rgba(56, 189, 248, 0.4)') : (isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.08)'),
-                '&:hover': {
-                  backgroundColor: isLight ? 'rgba(2, 132, 199, 0.08)' : 'rgba(56, 189, 248, 0.1)',
-                  color: isLight ? '#0284C7' : '#38BDF8',
-                },
-              }}
-            />
-          ))}
-        </Stack>
+        </div>
 
         {/* Right: View Mode Toggle */}
-        <Stack direction="row" spacing={0.5} alignItems="center" sx={{ alignSelf: { xs: 'flex-end', lg: 'center' } }}>
+        <Stack direction="row" spacing={0.5} alignItems="center" sx={{ ml: 'auto' }}>
           {(statusFilter !== 'ALL' || formatFilter !== 'ALL' || search) && (
             <Button
               size="small"
@@ -3130,7 +3018,7 @@ function ReportsPage() {
                 '&:hover': { color: 'var(--action)' },
               }}
             >
-              Reset Filters
+              Reset
             </Button>
           )}
 
@@ -3139,10 +3027,10 @@ function ReportsPage() {
               size="small"
               onClick={() => setViewMode('table')}
               sx={{
-                backgroundColor: viewMode === 'table' ? 'rgba(0, 240, 255, 0.15)' : 'transparent',
-                color: viewMode === 'table' ? '#00F0FF' : '#64748B',
+                backgroundColor: viewMode === 'table' ? 'rgba(71, 132, 190, 0.12)' : 'transparent',
+                color: viewMode === 'table' ? 'var(--action)' : 'var(--muted)',
                 border: '1px solid',
-                borderColor: viewMode === 'table' ? 'rgba(0, 240, 255, 0.4)' : 'transparent',
+                borderColor: viewMode === 'table' ? 'var(--action)' : 'transparent',
                 borderRadius: '6px',
               }}
             >
@@ -3155,10 +3043,10 @@ function ReportsPage() {
               size="small"
               onClick={() => setViewMode('grid')}
               sx={{
-                backgroundColor: viewMode === 'grid' ? 'rgba(0, 240, 255, 0.15)' : 'transparent',
-                color: viewMode === 'grid' ? '#00F0FF' : '#64748B',
+                backgroundColor: viewMode === 'grid' ? 'rgba(71, 132, 190, 0.12)' : 'transparent',
+                color: viewMode === 'grid' ? 'var(--action)' : 'var(--muted)',
                 border: '1px solid',
-                borderColor: viewMode === 'grid' ? 'rgba(0, 240, 255, 0.4)' : 'transparent',
+                borderColor: viewMode === 'grid' ? 'var(--action)' : 'transparent',
                 borderRadius: '6px',
               }}
             >
@@ -3182,7 +3070,12 @@ function ReportsPage() {
           <Box sx={{ height: 600, width: '100%' }}>
             <DataGrid
               rows={filteredReports}
-              columns={columns}
+            columns={columns}
+            columnVisibilityModel={columnChoices ?? {
+              sno: wide, uploader_username: wide, version: wide, file_size: wide,
+              agency: !narrow, created_at: !medium, pipeline: !medium,
+            }}
+            onColumnVisibilityModelChange={setColumnChoices}
               getRowId={(row) => row.report_id}
               rowCount={rowCount}
               loading={isLoading}
