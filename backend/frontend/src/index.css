@@ -68,8 +68,22 @@ a { color: var(--action); text-underline-offset: .18em; }
 .command button[type], .command form button { min-height: 36px; }
 .command form button { background: transparent; color: #123859; border: 0; border-left: 1px solid #bdcddd; width: 44px; display: grid; place-items: center; }
 .workspace { display: flex; min-height: calc(100vh - 165px); }
-.side { background: var(--paper); width: 15rem; flex: none; border-right: 1px solid var(--line); }
-.workspace > .side { position: sticky; top: 0; align-self: flex-start; min-height: calc(100vh - 165px); max-height: 100vh; overflow-y: auto; }
+.side { background: var(--paper); width: min(15rem, 100vw); flex: none; }
+/* Keep the menu column continuous while its links stick below the scrolling masthead. */
+@media screen {
+  .workspace { background: var(--paper); }
+  .workspace > .side {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    max-height: 100vh;
+    max-height: 100dvh;
+    overflow-y: auto;
+  }
+  .workspace > .sheet { background: var(--color-bg-base); }
+  .side + .sheet { border-left: 1px solid var(--line); }
+  .MuiDrawer-paper > .side { min-height: 100%; }
+}
 .nav-head { justify-content: space-between; padding: 5px 12px 5px 20px; }
 .side section { border-top: 1px solid var(--line); padding: 9px 0; }
 .group-title { font-size: .775rem; font-weight: 700; color: var(--muted); padding: 4px 20px 7px; text-transform: uppercase; letter-spacing: .06em; }
@@ -79,6 +93,15 @@ a { color: var(--action); text-underline-offset: .18em; }
 .side a:focus-visible { outline-offset: -3px; }
 .compact { width: 64px; }
 .compact a, .compact .nav-head { justify-content: center; padding-inline: 0; }
+@media screen and (max-height: 850px) {
+  .workspace > .side section { padding-block: 5px; }
+  .workspace > .side .group-title { padding-block: 3px; }
+  .workspace > .side a { padding-block: 8px; }
+}
+@media screen and (max-height: 760px) {
+  .workspace > .side section { padding-block: 3px; }
+  .workspace > .side a { padding-block: 6px; }
+}
 .sheet { min-width: 0; flex: 1; display: flex; flex-direction: column; }
 .sheet main { padding: clamp(14px, 1.8vw, 32px); flex: 1; overflow-x: auto; }
 .portal-foot { justify-content: space-between; flex-wrap: wrap; background: var(--paper); border-top: 1px solid var(--line); color: var(--muted); font-size: .825rem; gap: 8px; padding-block: 16px; }
