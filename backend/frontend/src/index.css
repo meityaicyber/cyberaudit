@@ -428,3 +428,45 @@ button.analysis-stat:hover { border-color: var(--action); background: var(--tint
   .identity .agency { font-size: .8125rem; }
   .account { font-size: .875rem; }
 }
+
+
+/* Analysis dialogs are rendered outside main by MUI. Apply the same light
+   palette to their text, leaving chart series and status markers intact. */
+:root[data-theme="light"]:has(#content :is(.risk-panel, .forecast-head)) {
+  & :is(.MuiDialog-paper, .MuiDrawer-paper):not(:has(.side)) {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  & :is(.risk-panel, #content > div:has(.forecast-head), .MuiDialog-paper, .MuiDrawer-paper:not(:has(.side))) {
+    & :is(.MuiTypography-root, .MuiTableCell-root, .MuiSelect-select, .MuiOutlinedInput-root, .MuiInputBase-input) {
+      color: var(--ink);
+    }
+    & :is(.MuiTypography-caption, .MuiFormHelperText-root, .MuiInputLabel-root, .MuiTablePagination-root) {
+      color: var(--muted);
+    }
+    & .MuiTableCell-head { background: var(--band); }
+    & .MuiChip-colorDefault { color: var(--ink); }
+    & .MuiChip-colorDefault .MuiChip-label { color: inherit; }
+    & :is(.MuiButton-text, .MuiButton-outlined, .MuiIconButton-root, .MuiTab-root) {
+      color: var(--action);
+    }
+    & .MuiButton-outlined { border-color: #829bb2; }
+    & .MuiToggleButton-root { color: var(--muted); }
+    & .MuiToggleButton-root.Mui-selected { color: var(--action); background: var(--tint); }
+    & .MuiButton-containedPrimary:not(.Mui-disabled) { background: var(--action); color: white; }
+    & .MuiButton-containedPrimary:not(.Mui-disabled):hover { background: #103d68; }
+    & .MuiButton-contained .MuiTypography-root { color: inherit; }
+    & .MuiButton-root.Mui-disabled { background: var(--band); color: var(--muted); }
+    & :is(.MuiTypography-root, .MuiTableCell-root) > .MuiSvgIcon-root { color: currentColor; }
+    & :is(.Mui-error, .MuiButton-colorError:not(.MuiButton-contained), .MuiIconButton-colorError) { color: var(--danger); }
+    & .MuiSlider-root { color: var(--action); }
+    & .recharts-cartesian-axis-tick-value { fill: var(--muted); }
+    & .recharts-legend-item-text { color: var(--ink) !important; }
+    & .recharts-default-tooltip {
+      background: var(--paper) !important;
+      border-color: var(--line) !important;
+      color: var(--ink) !important;
+    }
+    & .recharts-tooltip-item { color: var(--ink) !important; }
+  }
+}
