@@ -253,7 +253,7 @@ export default function ForecastingConfigConsole({
           alignItems: 'center',
           flexWrap: 'wrap',
           gap: 2,
-          background: isLight ? 'linear-gradient(90deg, #FFFFFF 0%, #F8FAFC 100%)' : 'linear-gradient(90deg, rgba(13,21,39,0.95) 0%, rgba(15,23,42,0.95) 100%)',
+          background: 'var(--paper)',
           borderBottom: expanded ? (isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.08)') : 'none',
         }}
       >
@@ -270,9 +270,9 @@ export default function ForecastingConfigConsole({
             <Tune />
           </Box>
           <Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
               <Typography variant="subtitle1" fontWeight={800} sx={{ color: isLight ? '#0F172A' : '#F8FAFC' }}>
-                Forecasting Engine & Model Console
+                Model settings
               </Typography>
               <Chip
                 size="small"
@@ -287,7 +287,7 @@ export default function ForecastingConfigConsole({
               />
               <Chip
                 size="small"
-                label={`${selectedTargets.length} target streams`}
+                label={`${selectedTargets.length} measures`}
                 sx={{
                   bgcolor: isLight ? 'rgba(15, 23, 42, 0.06)' : 'rgba(255,255,255,0.05)',
                   color: isLight ? '#475569' : '#94A3B8',
@@ -296,7 +296,7 @@ export default function ForecastingConfigConsole({
               />
               <Chip
                 size="small"
-                label={`${currentModelParams.horizon || 6} Steps`}
+                label={`${currentModelParams.horizon || 6} periods`}
                 sx={{
                   bgcolor: isLight ? 'rgba(2, 132, 199, 0.1)' : 'rgba(0, 212, 255, 0.1)',
                   color: isLight ? '#0284C7' : '#00D4FF',
@@ -306,12 +306,12 @@ export default function ForecastingConfigConsole({
               />
             </Box>
             <Typography variant="caption" color="text.secondary">
-              Select foundation forecasting model, configure probabilistic hyperparameters, and toggle target risk streams
+              Choose a model, forecast length and measures to include.
             </Typography>
           </Box>
         </Box>
 
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
           {onOpenCompare && (
             <Button
               size="small"
@@ -326,26 +326,27 @@ export default function ForecastingConfigConsole({
                 '&:hover': { borderColor: '#00D4FF', bgcolor: 'rgba(0, 212, 255, 0.08)' },
               }}
             >
-              Model Benchmark Matrix
+              Compare runs
             </Button>
           )}
 
           <Button
             size="small"
             variant="outlined"
-            onClick={() => setExpanded(!expanded)}
+            aria-expanded={expanded} onClick={() => setExpanded(!expanded)}
             endIcon={expanded ? <ExpandLess /> : <ExpandMore />}
             sx={{
               color: 'var(--muted)',
-              borderColor: 'rgba(255,255,255,0.15)',
+              borderColor: 'var(--line)',
               fontWeight: 700,
               textTransform: 'none',
-              '&:hover': { borderColor: activeModelMeta.color, color: activeModelMeta.color },
+              '&:hover': { borderColor: 'var(--action)', color: 'var(--action)' },
             }}
           >
-            {expanded ? 'Hide Controls' : 'Configure Model & Parameters'}
+            {expanded ? 'Hide settings' : 'Edit settings'}
           </Button>
 
+          {expanded && (
           <Button
             variant="contained"
             disabled={isRunning}
@@ -365,6 +366,7 @@ export default function ForecastingConfigConsole({
           >
             {isRunning ? 'Forecasting...' : `Run ${activeModelMeta.name}`}
           </Button>
+          )}
         </Box>
       </Box>
 
@@ -375,7 +377,7 @@ export default function ForecastingConfigConsole({
           <Box sx={{ mb: 3 }}>
             <Typography variant="caption" sx={{ color: 'var(--muted)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5, display: 'flex', alignItems: 'center', gap: 0.8, mb: 1.2 }}>
               <AutoAwesome sx={{ fontSize: 16, color: 'var(--warn)' }} />
-              Quick Model Presets:
+              Model presets
             </Typography>
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
               <Chip
@@ -553,7 +555,7 @@ export default function ForecastingConfigConsole({
             {/* Common Horizon Slider */}
             <Grid item xs={12} sm={6} md={3}>
               <Typography variant="caption" sx={{ color: 'var(--muted)', fontWeight: 700, display: 'block', mb: 1 }}>
-                Forecast Horizon: <strong>{currentModelParams.horizon || 6} Steps</strong>
+                Forecast Horizon: <strong>{currentModelParams.horizon || 6} periods</strong>
               </Typography>
               <Slider
                 size="small"
@@ -709,7 +711,7 @@ export default function ForecastingConfigConsole({
                 </Box>
                 <Chip
                   size="small"
-                  label={`Optimal Horizon: ${sweepResult.optimal_horizon} Steps (WAPE: ${sweepResult.optimal_wape})`}
+                  label={`Optimal Horizon: ${sweepResult.optimal_horizon} periods (WAPE: ${sweepResult.optimal_wape})`}
                   sx={{ bgcolor: 'rgba(0, 230, 118, 0.15)', color: 'var(--ok)', border: '1px solid rgba(0, 230, 118, 0.35)', fontWeight: 800 }}
                 />
               </Box>

@@ -34,7 +34,7 @@ function KpiCard({ title, value, subtitle, changePct, color, icon, priorMissing,
           fontSize: '0.7rem',
           fontWeight: 700,
           bgcolor: isPositive ? 'rgba(255, 23, 68, 0.15)' : 'rgba(0, 230, 118, 0.15)',
-          color: isPositive ? '#FF1744' : (isLight ? '#059669' : '#00E676'),
+          color: 'var(--ink)',
           border: `1px solid ${isPositive ? 'rgba(255, 23, 68, 0.3)' : 'rgba(0, 230, 118, 0.3)'}`,
         }}
       />
@@ -57,7 +57,7 @@ function KpiCard({ title, value, subtitle, changePct, color, icon, priorMissing,
       <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
           <Tooltip title={tooltip || ''}>
-            <Typography variant="caption" sx={{ color: isLight ? '#64748B' : '#94A3B8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            <Typography variant="caption" sx={{ color: 'var(--muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               {title}
             </Typography>
           </Tooltip>
@@ -74,7 +74,7 @@ function KpiCard({ title, value, subtitle, changePct, color, icon, priorMissing,
         </Box>
 
         {subtitle && (
-          <Typography variant="caption" sx={{ color: isLight ? '#64748B' : '#94A3B8', fontSize: '0.72rem', display: 'block', mt: 0.5 }}>
+          <Typography variant="caption" sx={{ color: 'var(--muted)', fontSize: '0.8125rem', display: 'block', mt: 0.5 }}>
             {subtitle}
           </Typography>
         )}

@@ -85,29 +85,29 @@ export default function RunControlBar({
         {/* Main Controls Row */}
         <Grid container spacing={2} alignItems="center">
           {/* Date Basis */}
-          <Grid item xs={12} sm={6} md={3}>
+          <Grid item xs={12} sm={5} xl={3}>
             <FormControl fullWidth size="small">
-              <InputLabel id="date-basis-label">Observation Date Basis</InputLabel>
+              <InputLabel id="date-basis-label">Date basis</InputLabel>
               <Select
                 labelId="date-basis-label"
                 value={params.date_basis || 'effective'}
-                label="Observation Date Basis"
+                label="Date basis"
                 onChange={(e) => onChangeParams({ ...params, date_basis: e.target.value })}
                 disabled={isRunning}
                 MenuProps={selectMenuProps}
               >
                 <MenuItem value="effective">
-                  Audit Assessment Date (Recommended: 90% coverage)
+                  Audit assessment date
                 </MenuItem>
                 <MenuItem value="strict">
-                  Strict Finding Date (9% coverage)
+                  Finding date only
                 </MenuItem>
               </Select>
             </FormControl>
           </Grid>
 
           {/* Aggregation Frequency */}
-          <Grid item xs={6} sm={3} md={2}>
+          <Grid item xs={6} sm={3} xl={2}>
             <FormControl fullWidth size="small">
               <InputLabel id="frequency-label">Aggregation</InputLabel>
               <Select
@@ -118,20 +118,20 @@ export default function RunControlBar({
                 disabled={isRunning}
                 MenuProps={selectMenuProps}
               >
-                <MenuItem value="M">Monthly Buckets</MenuItem>
-                <MenuItem value="W">Weekly Buckets</MenuItem>
+                <MenuItem value="M">Monthly</MenuItem>
+                <MenuItem value="W">Weekly</MenuItem>
               </Select>
             </FormControl>
           </Grid>
 
-          {/* Forecast Horizon */}
-          <Grid item xs={6} sm={3} md={2}>
+          {/* Forecast horizon */}
+          <Grid item xs={6} sm={4} xl={2}>
             <FormControl fullWidth size="small">
-              <InputLabel id="horizon-label">Forecast Horizon</InputLabel>
+              <InputLabel id="horizon-label">Forecast horizon</InputLabel>
               <Select
                 labelId="horizon-label"
                 value={currentHorizon}
-                label="Forecast Horizon"
+                label="Forecast horizon"
                 onChange={(e) => onChangeParams({ ...params, horizon: Number(e.target.value) })}
                 disabled={isRunning}
                 MenuProps={selectMenuProps}
@@ -146,13 +146,13 @@ export default function RunControlBar({
           </Grid>
 
           {/* Action Buttons */}
-          <Grid item xs={12} md={5} sx={{ display: 'flex', gap: 1.5, justifyContent: { xs: 'flex-start', md: 'flex-end' } }}>
+          <Grid item xs={12} xl={5} sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, justifyContent: { xs: 'flex-start', md: 'flex-end' } }}>
             <Button
               variant="outlined"
               size="medium"
               startIcon={<Tune />}
-              onClick={() => setShowAdvanced(!showAdvanced)}
-              sx={{ borderColor: 'rgba(255,255,255,0.2)', color: '#94A3B8' }}
+              aria-expanded={showAdvanced} onClick={() => setShowAdvanced(!showAdvanced)}
+              sx={{ borderColor: 'var(--line)', color: 'var(--muted)' }}
             >
               Filters
             </Button>
@@ -162,9 +162,9 @@ export default function RunControlBar({
               size="medium"
               startIcon={<History />}
               onClick={onOpenHistory}
-              sx={{ borderColor: 'rgba(0, 212, 255, 0.3)', color: '#00D4FF' }}
+              sx={{ borderColor: 'rgba(0, 212, 255, 0.3)', color: 'var(--action)' }}
             >
-              Past Runs
+              Past runs
             </Button>
 
             <Button
@@ -173,15 +173,7 @@ export default function RunControlBar({
               startIcon={<PlayArrow />}
               onClick={onTriggerRun}
               disabled={isRunning}
-              sx={{
-                background: 'linear-gradient(135deg, #00D4FF 0%, #00E676 100%)',
-                color: '#0A0E17',
-                fontWeight: 700,
-                px: 2.5,
-                '&:hover': {
-                  background: 'linear-gradient(135deg, #00B8D4 0%, #00C853 100%)',
-                },
-              }}
+              sx={{ whiteSpace: 'normal' }}
             >
               {isRunning ? `Forecasting with ${activeModelName}...` : `Run ${activeModelName} Forecast`}
             </Button>
@@ -191,17 +183,17 @@ export default function RunControlBar({
         {/* Advanced Filters Drawer/Row */}
         {showAdvanced && (
           <Box sx={{ mt: 2.5, pt: 2, borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-            <Typography variant="caption" sx={{ color: '#94A3B8', fontWeight: 600, display: 'block', mb: 1.5 }}>
-              OPTIONAL DATA FILTERS & TIMEFRAME
+            <Typography variant="caption" sx={{ color: 'var(--muted)', fontWeight: 600, display: 'block', mb: 1.5 }}>
+              Additional filters and dates
             </Typography>
             <Grid container spacing={2}>
               <Grid item xs={12} sm={6} md={3}>
                 <FormControl fullWidth size="small">
-                  <InputLabel id="sev-label">Severity Level</InputLabel>
+                  <InputLabel id="sev-label">Severity</InputLabel>
                   <Select
                     labelId="sev-label"
                     value={params.severity || 'ALL'}
-                    label="Severity Level"
+                    label="Severity"
                     onChange={(e) => onChangeParams({ ...params, severity: e.target.value })}
                     MenuProps={selectMenuProps}
                   >
@@ -216,11 +208,11 @@ export default function RunControlBar({
 
               <Grid item xs={12} sm={6} md={3}>
                 <FormControl fullWidth size="small">
-                  <InputLabel id="stat-label">Remediation Status</InputLabel>
+                  <InputLabel id="stat-label">Remediation status</InputLabel>
                   <Select
                     labelId="stat-label"
                     value={params.status || 'ALL'}
-                    label="Remediation Status"
+                    label="Remediation status"
                     onChange={(e) => onChangeParams({ ...params, status: e.target.value })}
                     MenuProps={selectMenuProps}
                   >
@@ -261,10 +253,10 @@ export default function RunControlBar({
         {isRunning && activeRun && (
           <Box sx={{ mt: 2.5, p: 2, borderRadius: 2, background: 'rgba(0, 212, 255, 0.08)', border: '1px solid rgba(0, 212, 255, 0.3)' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-              <Typography variant="body2" sx={{ color: '#00D4FF', fontWeight: 700 }}>
-                Run in Progress (Run ID: {activeRun.run_id ? String(activeRun.run_id).substring(0, 8) : '...'})
+              <Typography variant="body2" sx={{ color: 'var(--action)', fontWeight: 700 }}>
+                Forecast in progress (run {activeRun.run_id ? String(activeRun.run_id).substring(0, 8) : '...'})
               </Typography>
-              <Typography variant="body2" sx={{ color: '#E2E8F0', fontWeight: 600 }}>
+              <Typography variant="body2" sx={{ color: 'var(--ink)', fontWeight: 600 }}>
                 {activeRun.progress_percent || 0}%
               </Typography>
             </Box>
@@ -273,8 +265,8 @@ export default function RunControlBar({
               value={activeRun.progress_percent || 0}
               sx={{ height: 6, borderRadius: 3, bgcolor: 'rgba(255,255,255,0.1)', '& .MuiLinearProgress-bar': { bgcolor: '#00D4FF' } }}
             />
-            <Typography variant="caption" sx={{ color: '#94A3B8', mt: 0.8, display: 'block' }}>
-              Current Stage: {activeRun.current_stage || 'Processing...'}
+            <Typography variant="caption" sx={{ color: 'var(--muted)', mt: 0.8, display: 'block' }}>
+              Current stage: {activeRun.current_stage || 'Processing...'}
             </Typography>
           </Box>
         )}

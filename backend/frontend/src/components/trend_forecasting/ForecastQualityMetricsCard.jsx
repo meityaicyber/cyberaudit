@@ -113,7 +113,7 @@ export default function ForecastQualityMetricsCard({
             <Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Typography variant="subtitle1" fontWeight={800} color={isLight ? '#0F172A' : '#F8FAFC'}>
-                  Forecast Quality & Backtesting Telemetry
+                  Forecast accuracy and backtesting
                 </Typography>
                 <Chip
                   size="small"
@@ -145,7 +145,7 @@ export default function ForecastQualityMetricsCard({
               variant="text"
               onClick={() => setGuideOpen(!guideOpen)}
               startIcon={<HelpOutline />}
-              sx={{ color: isLight ? '#0284C7' : '#00D4FF', fontSize: '0.75rem', fontWeight: 700, textTransform: 'none' }}
+              sx={{ color: 'var(--action)', fontSize: '0.75rem', fontWeight: 700, textTransform: 'none' }}
             >
               {guideOpen ? 'Hide Guide' : 'Metric Interpretations'}
             </Button>
@@ -174,7 +174,7 @@ export default function ForecastQualityMetricsCard({
                   <InfoOutlined sx={{ fontSize: 16, color: '#64748B' }} />
                 </Tooltip>
               </Box>
-              <Typography variant="h4" fontWeight={900} sx={{ color: wapeInfo.color, my: 0.5 }}>
+              <Typography variant="h4" fontWeight={900} sx={{ color: 'var(--ink)', my: 0.5 }}>
                 {wape !== null && wape !== undefined ? `${(wape * 100).toFixed(1)}%` : '—'}
               </Typography>
               <LinearProgress
@@ -188,7 +188,7 @@ export default function ForecastQualityMetricsCard({
                   '& .MuiLinearProgress-bar': { bgcolor: wapeInfo.color },
                 }}
               />
-              <Typography variant="caption" sx={{ color: wapeInfo.color, fontWeight: 700, display: 'block' }}>
+              <Typography variant="caption" sx={{ color: 'var(--ink)', fontWeight: 700, display: 'block' }}>
                 {wapeInfo.label}
               </Typography>
             </Paper>
@@ -220,7 +220,7 @@ export default function ForecastQualityMetricsCard({
               <Typography variant="caption" sx={{ color: isLight ? '#64748B' : 'text.secondary', display: 'block', mb: 0.5 }}>
                 RMSE: <strong>{rmse !== null && rmse !== undefined ? rmse : '—'}</strong> observations
               </Typography>
-              <Typography variant="caption" sx={{ color: isLight ? '#0284C7' : '#00D4FF', fontWeight: 600 }}>
+              <Typography variant="caption" sx={{ color: 'var(--action)', fontWeight: 600 }}>
                 Low deviation on {horizon}-step {frequency.toLowerCase()} horizon
               </Typography>
             </Paper>
@@ -246,13 +246,13 @@ export default function ForecastQualityMetricsCard({
                   <InfoOutlined sx={{ fontSize: 16, color: '#64748B' }} />
                 </Tooltip>
               </Box>
-              <Typography variant="h4" fontWeight={900} sx={{ color: maseInfo.color, my: 0.5 }}>
+              <Typography variant="h4" fontWeight={900} sx={{ color: 'var(--ink)', my: 0.5 }}>
                 {mase !== null && mase !== undefined ? mase : '—'}
               </Typography>
               <Typography variant="caption" sx={{ color: isLight ? '#64748B' : 'text.secondary', display: 'block', mb: 0.5 }}>
                 Baseline: <strong>{baseline.baseline_name || 'Rolling Average'}</strong>
               </Typography>
-              <Typography variant="caption" sx={{ color: maseInfo.color, fontWeight: 700 }}>
+              <Typography variant="caption" sx={{ color: 'var(--ink)', fontWeight: 700 }}>
                 {maseInfo.label}
               </Typography>
             </Paper>
@@ -315,7 +315,7 @@ export default function ForecastQualityMetricsCard({
                     <TableCell>Values below 25% indicate robust capacity planning reliability.</TableCell>
                   </TableRow>
                   <TableRow>
-                    <TableCell sx={{ color: isLight ? '#0284C7' : '#00D4FF', fontWeight: 700 }}>MAE / RMSE</TableCell>
+                    <TableCell sx={{ color: 'var(--action)', fontWeight: 700 }}>MAE / RMSE</TableCell>
                     <TableCell>0 to ∞ (Lower is better)</TableCell>
                     <TableCell>Average finding count deviation from actual recorded security findings.</TableCell>
                     <TableCell>Provides tangible buffer counts for security operations hiring and remediation triage.</TableCell>
