@@ -4,11 +4,11 @@ import CssBaseline from '@mui/material/CssBaseline';
 import { getTheme } from '../theme';
 
 const ThemeModeContext = createContext({
-  mode: 'dark',
+  mode: 'light',
   toggleColorMode: () => {},
   setMode: () => {},
-  isDark: true,
-  isLight: false,
+  isDark: false,
+  isLight: true,
 });
 
 export const useColorMode = () => useContext(ThemeModeContext);
@@ -23,7 +23,7 @@ export function ThemeModeProvider({ children }) {
     } catch (e) {
       // ignore localStorage errors
     }
-    return 'dark';
+    return 'light';
   });
 
   const setMode = (newMode) => {
