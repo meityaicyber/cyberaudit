@@ -25,7 +25,7 @@ function ChartCard({ title, icon, action, children, delay = 0, sx: sxProp = {}, 
   const isLight = theme.palette.mode === 'light';
   return (
     <Card className="fade-in-up" sx={{ animationDelay: `${delay}ms`, minHeight: 440, height: '100%', display: 'flex', flexDirection: 'column', ...sxProp }}>
-      <CardContent sx={{ p: 2, pb: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.05)' }}>
+      <CardContent sx={{ p: 2, pb: 1, display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'space-between', alignItems: 'center', borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.05)' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Box className="drag-handle" {...dragHandleProps} sx={{ cursor: 'grab', display: 'flex', alignItems: 'center', color: 'text.secondary', '&:active': { cursor: 'grabbing' } }}>
             <DragIndicator sx={{ fontSize: 20 }} />
@@ -35,10 +35,10 @@ function ChartCard({ title, icon, action, children, delay = 0, sx: sxProp = {}, 
             {title}
           </Typography>
         </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 'auto', flexWrap: 'wrap' }}>
           {action}
           {onExpand && (
-            <IconButton size="small" onClick={onExpand} sx={{ color: 'text.secondary', '&:hover': { color: 'var(--action)', bgcolor: 'rgba(0,212,255,0.1)' } }}>
+            <IconButton size="small" aria-label={'Expand ' + title} onClick={onExpand} sx={{ color: 'text.secondary', '&:hover': { color: 'var(--action)', bgcolor: 'rgba(0,212,255,0.1)' } }}>
               <OpenInFull sx={{ fontSize: 18 }} />
             </IconButton>
           )}
@@ -187,13 +187,13 @@ export default function MLAnalyticsDashboardPage() {
                     prioritize?.data?.slice(0, 10).map((task) => (
                       <TableRow key={task.finding_id} hover sx={{ '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' } }}>
                         <TableCell sx={{ maxWidth: 220 }}>
-                          <Typography noWrap variant="body2" fontWeight={700} color="#F1F5F9">{task.title}</Typography>
+                          <Typography noWrap variant="body2" fontWeight={700} color="text.primary">{task.title}</Typography>
                           {task.agency_name && (
                             <Typography noWrap variant="caption" color="text.secondary">{task.agency_name}</Typography>
                           )}
                         </TableCell>
                         <TableCell>
-                          <Typography variant="body2" fontWeight={800} sx={{ color: task.cvss >= 9 ? '#FF1744' : task.cvss >= 7 ? '#FF9100' : '#00E676' }}>
+                          <Typography variant="body2" fontWeight={800} sx={{ color: task.cvss >= 9 ? 'var(--danger)' : task.cvss >= 7 ? 'var(--warn)' : 'var(--ok)' }}>
                             {task.cvss}
                           </Typography>
                         </TableCell>
@@ -217,7 +217,7 @@ export default function MLAnalyticsDashboardPage() {
                                 }}
                               />
                             </Box>
-                            <Typography variant="caption" fontWeight={800} sx={{ color: task.priority_score > 70 ? '#FF1744' : task.priority_score > 40 ? '#FF9100' : '#00E676' }}>
+                            <Typography variant="caption" fontWeight={800} sx={{ color: task.priority_score > 70 ? 'var(--danger)' : task.priority_score > 40 ? 'var(--warn)' : 'var(--ok)' }}>
                               {task.priority_score}
                             </Typography>
                           </Box>
@@ -296,7 +296,7 @@ export default function MLAnalyticsDashboardPage() {
                         anomalies.data.slice(0, 10).map((report) => (
                         <TableRow key={report.report_id} hover sx={{ '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' } }}>
                           <TableCell sx={{ maxWidth: 200 }}>
-                            <Typography noWrap variant="body2" fontWeight={700} color="#F1F5F9" title={report.report_title}>
+                            <Typography noWrap variant="body2" fontWeight={700} color="text.primary" title={report.report_title}>
                               {report.report_title}
                             </Typography>
                             <Typography variant="caption" color="text.secondary">
@@ -304,7 +304,7 @@ export default function MLAnalyticsDashboardPage() {
                             </Typography>
                           </TableCell>
                           <TableCell sx={{ maxWidth: 150 }}>
-                            <Typography noWrap variant="body2" color="#E2E8F0">
+                            <Typography noWrap variant="body2" color="text.primary">
                               {report.agency_name}
                             </Typography>
                             {report.cert_in_empanelled && (
@@ -319,7 +319,7 @@ export default function MLAnalyticsDashboardPage() {
                             )}
                           </TableCell>
                           <TableCell>
-                            <Typography variant="body2" fontWeight={800} sx={{ color: report.is_anomaly ? '#FF1744' : '#00E676' }}>
+                            <Typography variant="body2" fontWeight={800} sx={{ color: report.is_anomaly ? 'var(--danger)' : 'var(--ok)' }}>
                               {report.anomaly_score.toFixed(2)}
                             </Typography>
                           </TableCell>
@@ -413,7 +413,7 @@ export default function MLAnalyticsDashboardPage() {
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Box>
                       <Typography variant="caption" color="text.secondary" fontWeight={700}>TOP ACTION SCORE</Typography>
-                      <Typography variant="h5" fontWeight={900} sx={{ color: topTask ? '#FF1744' : 'text.secondary', my: 0.3 }}>
+                      <Typography variant="h5" fontWeight={900} sx={{ color: topTask ? 'var(--danger)' : 'text.secondary', my: 0.3 }}>
                         {topTask?.priority_score !== undefined ? topTask.priority_score : '0.00'}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
@@ -424,7 +424,7 @@ export default function MLAnalyticsDashboardPage() {
                       size="small"
                       variant="outlined"
                       onClick={() => setCurrentTab(1)}
-                      sx={{ borderColor: topTask ? 'rgba(255,23,68,0.3)' : (isLight ? 'rgba(15, 23, 42, 0.15)' : 'rgba(255,255,255,0.1)'), color: topTask ? '#FF1744' : 'text.secondary', fontSize: '0.8125rem', fontWeight: 700 }}
+                      sx={{ borderColor: topTask ? 'rgba(255,23,68,0.3)' : (isLight ? 'rgba(15, 23, 42, 0.15)' : 'rgba(255,255,255,0.1)'), color: topTask ? 'var(--danger)' : 'text.secondary', fontSize: '0.8125rem', fontWeight: 700 }}
                     >
                       View Queue
                     </Button>
@@ -539,12 +539,14 @@ export default function MLAnalyticsDashboardPage() {
             }}
           >
             <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.05)', p: 2 }}>
-              <Typography variant="h6" fontWeight={700}>Expanded View</Typography>
-              <IconButton onClick={() => setExpandedWidget(null)} sx={{ color: 'text.secondary' }}>
+              <Typography variant="h6" fontWeight={700} component="span">
+                {expandedWidget === 'prioritize' ? 'Prioritized Action Queue (TOPSIS)' : 'Anomalous Reports (Isolation Forest)'}
+              </Typography>
+              <IconButton aria-label="Close expanded view" onClick={() => setExpandedWidget(null)} sx={{ color: 'text.secondary' }}>
                 <Close />
               </IconButton>
             </DialogTitle>
-            <DialogContent sx={{ p: 3, flex: 1, minHeight: 0 }}>
+            <DialogContent sx={{ p: { xs: 1, sm: 3 }, flex: 1, minHeight: 0, '& th': { whiteSpace: 'nowrap' }, '& td': { overflowWrap: 'anywhere' }, '& table': { minWidth: 750 } }}>
               {expandedWidget === 'prioritize' && (
                 <TableContainer sx={{ height: '100%' }}>
                   <Table>
