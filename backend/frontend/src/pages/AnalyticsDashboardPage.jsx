@@ -147,7 +147,7 @@ function GlassTooltip({ active, payload, label }) {
     <Box
       sx={{
         backgroundColor: isLight ? 'rgba(255, 255, 255, 0.96)' : 'rgba(17, 24, 39, 0.92)',
-        backdropFilter: 'blur(16px)',
+        backdropFilter: 'none',
         border: isLight ? '1px solid rgba(15, 23, 42, 0.1)' : '1px solid rgba(255,255,255,0.1)',
         borderRadius: 2,
         px: 2,
@@ -213,7 +213,7 @@ function KpiCard({ title, value, icon, color, delay = 0 }) {
           <Box>
             <Typography
               variant="caption"
-              sx={{ color: 'text.secondary', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.68rem' }}
+              sx={{ color: 'text.secondary', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.8125rem' }}
             >
               {title}
             </Typography>
@@ -258,13 +258,13 @@ function ChartCard({ title, icon, children, delay = 0, sx: sxProp = {}, onExpand
           <Box className="drag-handle" {...dragHandleProps} sx={{ cursor: 'grab', display: 'flex', alignItems: 'center', color: 'text.secondary', '&:active': { cursor: 'grabbing' } }}>
             <DragIndicator sx={{ fontSize: 20 }} />
           </Box>
-          {icon && React.cloneElement(icon, { sx: { color: isLight ? '#0284C7' : '#00D4FF', fontSize: 20 } })}
+          {icon && React.cloneElement(icon, { sx: { color: isLight ? '#174F84' : '#9ACBFF', fontSize: 20 } })}
           <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '0.9rem' }}>
             {title}
           </Typography>
         </Box>
         {onExpand && (
-          <IconButton size="small" onClick={onExpand} sx={{ color: 'text.secondary', '&:hover': { color: isLight ? '#0284C7' : '#00D4FF', bgcolor: isLight ? 'rgba(2,132,199,0.08)' : 'rgba(0,212,255,0.1)' } }}>
+          <IconButton size="small" onClick={onExpand} sx={{ color: 'text.secondary', '&:hover': { color: isLight ? '#174F84' : '#9ACBFF', bgcolor: isLight ? 'rgba(2,132,199,0.08)' : 'rgba(0,212,255,0.1)' } }}>
             <OpenInFull sx={{ fontSize: 18 }} />
           </IconButton>
         )}
@@ -302,7 +302,7 @@ function SeverityBadge({ severity }) {
       size="small"
       sx={{
         fontWeight: 600,
-        fontSize: '0.7rem',
+        fontSize: '0.8125rem',
         backgroundColor: alpha(color, 0.15),
         color,
         border: `1px solid ${alpha(color, 0.3)}`,
@@ -320,7 +320,7 @@ function StatusBadge({ status }) {
       size="small"
       sx={{
         fontWeight: 600,
-        fontSize: '0.7rem',
+        fontSize: '0.8125rem',
         backgroundColor: alpha(color, 0.12),
         color,
         border: `1px solid ${alpha(color, 0.25)}`,
@@ -594,7 +594,7 @@ const columns = [
   
   return (
     <Box>
-      <Backdrop open={isFetching} sx={{ color: '#00D4FF', zIndex: 9999, flexDirection: 'column', gap: 2, background: 'rgba(10,14,23,0.8)' }}>
+      <Backdrop open={isFetching} sx={{ color: 'var(--action)', zIndex: 9999, flexDirection: 'column', gap: 2, background: 'rgba(10,14,23,0.8)' }}>
         <CircularProgress color='inherit' />
         <Typography variant='h6' fontWeight={600}>Fetching Live Data...</Typography>
       </Backdrop>
@@ -667,7 +667,7 @@ const columns = [
                     verticalAlign="bottom"
                     iconType="circle"
                     iconSize={8}
-                    formatter={(val) => <span style={{ color: '#94A3B8', fontSize: 12 }}>{val}</span>}
+                    formatter={(val) => <span style={{ color: 'var(--muted)', fontSize: 12 }}>{val}</span>}
                   />
                 </PieChart>
               </ResponsiveContainer>
@@ -712,7 +712,7 @@ const columns = [
                     verticalAlign="bottom"
                     iconType="circle"
                     iconSize={8}
-                    formatter={(val) => <span style={{ color: '#94A3B8', fontSize: 12 }}>{val}</span>}
+                    formatter={(val) => <span style={{ color: 'var(--muted)', fontSize: 12 }}>{val}</span>}
                   />
                 </PieChart>
               </ResponsiveContainer>
@@ -939,7 +939,7 @@ const columns = [
                     verticalAlign="bottom"
                     iconType="circle"
                     iconSize={8}
-                    formatter={(val) => <span style={{ color: '#94A3B8', fontSize: 12 }}>{val}</span>}
+                    formatter={(val) => <span style={{ color: 'var(--muted)', fontSize: 12 }}>{val}</span>}
                   />
                 </PieChart>
               </ResponsiveContainer>
@@ -1009,11 +1009,11 @@ const columns = [
       {/* ── Header ── */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3.5 }}>
         <Box>
-          <Typography variant="h4" fontWeight={800} sx={{ mb: 0.5 , background: '-webkit-linear-gradient(45deg, #00D4FF, #00E676)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent'}}>
-            Security Analytics
+          <Typography variant="h4" fontWeight={800} sx={{ mb: 0.5 , color: 'text.primary'}}>
+            Report analytics
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Vulnerability intelligence across all audited reports
+            Filter audit findings by reporting period and compare vulnerability counts.
           </Typography>
         </Box>
         

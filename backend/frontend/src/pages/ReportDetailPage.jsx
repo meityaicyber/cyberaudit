@@ -152,7 +152,7 @@ function ReportDetailPage() {
         onClick={() => navigate('/reports')}
         sx={{ mb: 3, color: 'text.secondary' }}
       >
-        Back to Reports
+        Back to audit reports
       </Button>
 
       {/* Partial Duplicate Warning */}
@@ -174,7 +174,7 @@ function ReportDetailPage() {
           }
         >
           <Typography variant="body2" fontWeight={600}>
-            Partial Duplicate Detected
+            Possible duplicate
           </Typography>
           <Typography variant="body2">
             This file has been flagged as a partial duplicate of an existing report
@@ -186,7 +186,7 @@ function ReportDetailPage() {
       {/* Header Bar */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Description sx={{ fontSize: 40, color: '#00D4FF' }} />
+          <Description sx={{ fontSize: 40, color: 'var(--action)' }} />
           <Box>
             <Typography variant="h5" fontWeight={700}>
               {report.original_filename}
@@ -215,7 +215,7 @@ function ReportDetailPage() {
         </Button>
       </Box>
 
-      {/* ── Extracted Images & Layout Assets Card (Clean Minimal Summary) ── */}
+      {/* ── Images from the report Card (Clean Minimal Summary) ── */}
       {imagesData.total > 0 && (
         <Card
           className="fade-in-up"
@@ -223,8 +223,8 @@ function ReportDetailPage() {
             mb: 3,
             borderRadius: 3,
             border: '1px solid rgba(0, 212, 255, 0.2)',
-            background: 'linear-gradient(145deg, rgba(17, 25, 40, 0.95) 0%, rgba(12, 17, 29, 0.98) 100%)',
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
+            background: 'var(--paper)',
+            boxShadow: 'none',
           }}
         >
           <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
@@ -243,7 +243,7 @@ function ReportDetailPage() {
                     p: 1.2,
                     borderRadius: 2,
                     bgcolor: 'rgba(0, 212, 255, 0.12)',
-                    color: '#00D4FF',
+                    color: 'var(--action)',
                     display: 'flex',
                   }}
                 >
@@ -251,7 +251,7 @@ function ReportDetailPage() {
                 </Box>
                 <Box>
                   <Typography variant="h6" fontWeight={700}>
-                    Extracted Images & Layout Assets
+                    Images from the report
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
                     High-resolution visual assets stored in SeaweedFS Distributed Storage (<code>images/{id}/</code>)
@@ -266,7 +266,7 @@ function ReportDetailPage() {
                   onClick={figuresList.length > 0 ? () => setFiguresDialogOpen(true) : undefined}
                   sx={{
                     bgcolor: 'rgba(0, 212, 255, 0.15)',
-                    color: '#00D4FF',
+                    color: 'var(--action)',
                     fontWeight: 700,
                     fontSize: '0.8rem',
                     border: '1px solid rgba(0, 212, 255, 0.3)',
@@ -280,7 +280,7 @@ function ReportDetailPage() {
                   label={`${imagesData.layout_count || 0} Layout Elements`}
                   sx={{
                     bgcolor: 'rgba(171, 71, 188, 0.15)',
-                    color: '#CE93D8',
+                    color: 'var(--action)',
                     fontWeight: 700,
                     fontSize: '0.8rem',
                     border: '1px solid rgba(171, 71, 188, 0.3)',
@@ -292,7 +292,7 @@ function ReportDetailPage() {
                   label={`${imagesData.total || 0} Total in SeaweedFS`}
                   sx={{
                     bgcolor: 'rgba(0, 230, 118, 0.15)',
-                    color: '#00E676',
+                    color: 'var(--ok)',
                     fontWeight: 700,
                     fontSize: '0.8rem',
                     border: '1px solid rgba(0, 230, 118, 0.3)',
@@ -335,7 +335,7 @@ function ReportDetailPage() {
           <Card className="fade-in-up" sx={{ animationDelay: '100ms' }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="h6" fontWeight={700} sx={{ mb: 2 }}>
-                Document Metadata
+                Report details
               </Typography>
               {report.metadata ? (
                 <>
@@ -385,7 +385,7 @@ function ReportDetailPage() {
                     icon={<Info />}
                     label="Original File Link"
                     value={
-                      <Link to={`/reports/${report.partial_duplicate.original_report_id}`} style={{ color: '#00D4FF', textDecoration: 'none' }}>
+                      <Link to={`/reports/${report.partial_duplicate.original_report_id}`} style={{ color: 'var(--action)', textDecoration: 'none' }}>
                         {report.partial_duplicate.original_filename || 'View Original File'}
                       </Link>
                     }
@@ -421,7 +421,7 @@ function ReportDetailPage() {
         <Card className="fade-in-up" sx={{ mt: 3, animationDelay: '300ms' }}>
           <CardContent sx={{ p: 3 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
-              <CheckCircle sx={{ color: '#00E676' }} />
+              <CheckCircle sx={{ color: 'var(--ok)' }} />
               <Typography variant="h6" fontWeight={700}>
                 AI Severity Assessment (Expert System)
               </Typography>
@@ -487,14 +487,14 @@ function ReportDetailPage() {
             borderRadius: 3,
             bgcolor: 'rgba(15, 23, 42, 0.98)',
             border: '1px solid rgba(0, 212, 255, 0.2)',
-            backdropFilter: 'blur(20px)',
+            backdropFilter: 'none',
             p: 1,
           },
         }}
       >
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <ImageIcon sx={{ color: '#00D4FF' }} />
+            <ImageIcon sx={{ color: 'var(--action)' }} />
             <Typography variant="h6" fontWeight={700}>
               Extracted Figures ({figuresList.length})
             </Typography>
@@ -516,8 +516,8 @@ function ReportDetailPage() {
                     height={img.height}
                   />
                   <Box sx={{ mt: 1.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Chip label={img.tag || `Fig #${img.figure}`} size="small" sx={{ bgcolor: 'rgba(0, 212, 255, 0.1)', color: '#00D4FF', fontWeight: 700, fontSize: '0.72rem' }} />
-                    <Chip label={`Page ${img.page}`} size="small" variant="outlined" sx={{ fontSize: '0.7rem' }} />
+                    <Chip label={img.tag || `Fig #${img.figure}`} size="small" sx={{ bgcolor: 'rgba(0, 212, 255, 0.1)', color: 'var(--action)', fontWeight: 700, fontSize: '0.8125rem' }} />
+                    <Chip label={`Page ${img.page}`} size="small" variant="outlined" sx={{ fontSize: '0.8125rem' }} />
                   </Box>
                   <Box sx={{ mt: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Typography variant="caption" color="text.secondary">
@@ -527,7 +527,7 @@ function ReportDetailPage() {
                       size="small"
                       startIcon={<Download sx={{ fontSize: 14 }} />}
                       onClick={() => handleDownloadImage(img)}
-                      sx={{ color: '#00D4FF', fontSize: '0.72rem', textTransform: 'none' }}
+                      sx={{ color: 'var(--action)', fontSize: '0.8125rem', textTransform: 'none' }}
                     >
                       Download
                     </Button>

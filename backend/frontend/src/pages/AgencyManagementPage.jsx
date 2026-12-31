@@ -190,11 +190,11 @@ export default function AgencyManagementPage() {
   return (
     <Box sx={{ p: 4, maxWidth: 1200, mx: 'auto' }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 4 }}>
-        <Typography variant="h4" fontWeight="bold" sx={{ background: '-webkit-linear-gradient(45deg, #00D4FF, #00E676)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-          Agency Management
+        <Typography variant="h4" fontWeight="bold" sx={{ color: 'text.primary' }}>
+          Audit agencies
         </Typography>
         <Button variant="contained" startIcon={<Add />} onClick={() => handleOpenDialog()}>
-          Add Agency
+          Add agency
         </Button>
       </Box>
 
@@ -234,7 +234,7 @@ export default function AgencyManagementPage() {
             {agencies.length === 0 && (
               <TableRow>
                 <TableCell colSpan={6} align="center" sx={{ py: 3 }}>
-                  No agencies found. Click "Add Agency" to create one.
+                  No agencies found. Click "Add agency" to create one.
                 </TableCell>
               </TableRow>
             )}

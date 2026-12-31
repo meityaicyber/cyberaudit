@@ -48,11 +48,11 @@ function ProfilePage() {
 
   return (
     <Box>
-      <Typography variant="h4" fontWeight={800} sx={{ mb: 1 , background: '-webkit-linear-gradient(45deg, #00D4FF, #00E676)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent'}}>
+      <Typography variant="h4" fontWeight={800} sx={{ mb: 1 , color: 'text.primary'}}>
         Profile
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
-        View and manage your account information
+        Review your account details. Select Edit profile to update your information.
       </Typography>
 
       <Grid container spacing={3}>
@@ -131,7 +131,7 @@ function ProfilePage() {
           <Card className="fade-in-up" sx={{ animationDelay: '100ms' }}>
             <CardContent sx={{ p: 4 }}>
               <Typography variant="h6" fontWeight={700} sx={{ mb: 3 }}>
-                Edit Profile
+                Edit profile
               </Typography>
 
               <form onSubmit={handleSubmit(onSubmit)}>

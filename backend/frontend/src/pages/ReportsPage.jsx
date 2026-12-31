@@ -131,7 +131,7 @@ const SerialBadge = ({ number, severity }) => {
         sx={{
           fontFamily: 'monospace',
           fontWeight: 900,
-          fontSize: '0.78rem',
+          fontSize: '0.8125rem',
           color,
           letterSpacing: '0.8px',
         }}
@@ -204,7 +204,7 @@ const JsonNode = ({ label, value, defaultExpanded = false, depth = 0 }) => {
           '&:hover': { bgcolor: 'rgba(0, 240, 255, 0.05)' },
         }}
       >
-        <Typography variant="body2" sx={{ color: '#00F0FF', fontSize: '0.65rem', width: 18, textAlign: 'center' }}>
+        <Typography variant="body2" sx={{ color: '#00F0FF', fontSize: '0.8125rem', width: 18, textAlign: 'center' }}>
           {expanded ? '▼' : '▶'}
         </Typography>
         <Typography variant="body2" sx={{ color: '#38BDF8', fontWeight: 600, fontFamily: 'monospace', fontSize: '0.82rem' }}>
@@ -277,7 +277,7 @@ const JsonSectionCard = ({ title, data, icon: IconComponent, onCopy }) => {
             size="small"
             sx={{
               height: 20,
-              fontSize: '0.65rem',
+              fontSize: '0.8125rem',
               fontWeight: 700,
               bgcolor: 'rgba(0, 240, 255, 0.1)',
               color: '#00F0FF',
@@ -490,8 +490,8 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
           borderRadius: 3.5,
           background: 'linear-gradient(145deg, rgba(13, 21, 39, 0.98) 0%, rgba(7, 11, 18, 0.99) 100%)',
           border: '1px solid rgba(0, 240, 255, 0.25)',
-          boxShadow: '0 24px 64px rgba(0, 0, 0, 0.85), 0 0 35px rgba(0, 240, 255, 0.15)',
-          backdropFilter: 'blur(25px)',
+          boxShadow: 'none',
+          backdropFilter: 'none',
           overflow: 'hidden',
           maxHeight: '92vh',
         },
@@ -514,13 +514,13 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
             sx={{
               width: 44,
               height: 44,
-              borderRadius: '10px',
+              borderRadius: '5px',
               bgcolor: 'rgba(0, 240, 255, 0.12)',
               border: '1px solid rgba(0, 240, 255, 0.35)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 0 15px rgba(0, 240, 255, 0.25)',
+              boxShadow: 'none',
             }}
           >
             <Security sx={{ color: '#00F0FF', fontSize: 26 }} />
@@ -538,7 +538,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                   color: '#00E676',
                   border: '1px solid rgba(0, 230, 118, 0.3)',
                   fontWeight: 700,
-                  fontSize: '0.65rem',
+                  fontSize: '0.8125rem',
                   height: 20,
                 }}
               />
@@ -561,7 +561,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                 color: '#00F0FF',
                 textTransform: 'none',
                 fontWeight: 700,
-                fontSize: '0.75rem',
+                fontSize: '0.8125rem',
                 bgcolor: 'rgba(0, 240, 255, 0.08)',
                 '&:hover': {
                   borderColor: '#00F0FF',
@@ -610,7 +610,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
             bgcolor: '#00F0FF',
             height: 3,
             borderRadius: '3px 3px 0 0',
-            boxShadow: '0 0 12px #00F0FF',
+            boxShadow: 'none',
           },
         }}
       >
@@ -638,7 +638,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                 size="small"
                 sx={{
                   height: 18,
-                  fontSize: '0.65rem',
+                  fontSize: '0.8125rem',
                   fontWeight: 900,
                   bgcolor: crit > 0 ? 'rgba(255, 23, 68, 0.2)' : 'rgba(0, 240, 255, 0.2)',
                   color: crit > 0 ? '#FF1744' : '#00F0FF',
@@ -724,7 +724,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                   <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
                     <Typography
                       variant="overline"
-                      sx={{ color: 'rgba(255,255,255,0.9)', fontWeight: 800, letterSpacing: 1.5, fontSize: '0.75rem' }}
+                      sx={{ color: 'rgba(255,255,255,0.9)', fontWeight: 800, letterSpacing: 1.5, fontSize: '0.8125rem' }}
                     >
                       OVERALL RISK POSTURE
                     </Typography>
@@ -735,8 +735,8 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                         bgcolor: 'rgba(0, 0, 0, 0.25)',
                         color: '#FFF',
                         fontWeight: 800,
-                        fontSize: '0.62rem',
-                        backdropFilter: 'blur(5px)',
+                        fontSize: '0.8125rem',
+                        backdropFilter: 'none',
                       }}
                     />
                   </Box>
@@ -757,7 +757,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                       bgcolor: 'rgba(255,255,255,0.22)',
                       color: '#FFF',
                       fontWeight: 700,
-                      fontSize: '0.72rem',
+                      fontSize: '0.8125rem',
                     }}
                   />
                 </Box>
@@ -778,7 +778,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
               >
                 <Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <Typography variant="overline" sx={{ color: '#94A3B8', fontWeight: 800, letterSpacing: 1.5, fontSize: '0.75rem' }}>
+                    <Typography variant="overline" sx={{ color: '#94A3B8', fontWeight: 800, letterSpacing: 1.5, fontSize: '0.8125rem' }}>
                       TOTAL VULNERABILITIES IDENTIFIED
                     </Typography>
                     <Tooltip title="Switch to Vulnerabilities tab" arrow>
@@ -786,7 +786,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                         size="small"
                         endIcon={<ArrowForward sx={{ fontSize: 14 }} />}
                         onClick={() => setTabValue(1)}
-                        sx={{ color: '#00F0FF', textTransform: 'none', fontSize: '0.75rem', p: 0 }}
+                        sx={{ color: '#00F0FF', textTransform: 'none', fontSize: '0.8125rem', p: 0 }}
                       >
                         View All
                       </Button>
@@ -810,7 +810,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                       size="small"
                       clickable
                       sx={{
-                        fontSize: '0.7rem',
+                        fontSize: '0.8125rem',
                         fontWeight: 800,
                         bgcolor: 'rgba(255, 23, 68, 0.15)',
                         color: '#FF1744',
@@ -824,7 +824,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                       size="small"
                       clickable
                       sx={{
-                        fontSize: '0.7rem',
+                        fontSize: '0.8125rem',
                         fontWeight: 800,
                         bgcolor: 'rgba(255, 145, 0, 0.15)',
                         color: '#FF9100',
@@ -838,7 +838,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                       size="small"
                       clickable
                       sx={{
-                        fontSize: '0.7rem',
+                        fontSize: '0.8125rem',
                         fontWeight: 800,
                         bgcolor: 'rgba(255, 214, 0, 0.15)',
                         color: '#FFD600',
@@ -852,7 +852,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                       size="small"
                       clickable
                       sx={{
-                        fontSize: '0.7rem',
+                        fontSize: '0.8125rem',
                         fontWeight: 800,
                         bgcolor: 'rgba(0, 230, 118, 0.15)',
                         color: '#00E676',
@@ -866,7 +866,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                 {/* Visual Severity Distribution Bar */}
                 {totalVulns > 0 && (
                   <Box sx={{ mt: 2 }}>
-                    <Typography variant="caption" sx={{ color: '#64748B', display: 'block', mb: 0.5, fontSize: '0.7rem' }}>
+                    <Typography variant="caption" sx={{ color: '#64748B', display: 'block', mb: 0.5, fontSize: '0.8125rem' }}>
                       Severity Ratio Distribution
                     </Typography>
                     <Box sx={{ display: 'flex', height: 8, borderRadius: 4, overflow: 'hidden', bgcolor: 'rgba(255,255,255,0.06)' }}>
@@ -950,7 +950,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                 sx={{
                   bgcolor: 'rgba(0, 240, 255, 0.1)',
                   color: '#00F0FF',
-                  fontSize: '0.65rem',
+                  fontSize: '0.8125rem',
                   fontWeight: 700,
                 }}
               />
@@ -993,7 +993,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                             size="small"
                             sx={{
                               fontWeight: 800,
-                              fontSize: '0.62rem',
+                              fontSize: '0.8125rem',
                               bgcolor: `${color}25`,
                               color,
                               height: 20,
@@ -1050,7 +1050,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                     borderColor: 'rgba(0, 240, 255, 0.3)',
                     color: '#00F0FF',
                     textTransform: 'none',
-                    fontSize: '0.75rem',
+                    fontSize: '0.8125rem',
                     fontWeight: 700,
                     '&:hover': { borderColor: '#00F0FF', bgcolor: 'rgba(0, 240, 255, 0.1)' },
                   }}
@@ -1101,7 +1101,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                           size="small"
                           sx={{
                             fontWeight: 800,
-                            fontSize: '0.65rem',
+                            fontSize: '0.8125rem',
                             bgcolor: `${color}25`,
                             color,
                             border: `1px solid ${color}40`,
@@ -1113,7 +1113,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                             size="small"
                             sx={{
                               fontWeight: 700,
-                              fontSize: '0.65rem',
+                              fontSize: '0.8125rem',
                               bgcolor: 'rgba(0, 240, 255, 0.12)',
                               color: '#00F0FF',
                             }}
@@ -1158,11 +1158,11 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          fontSize: '0.72rem',
+                          fontSize: '0.8125rem',
                           fontWeight: 900,
                           color: '#000',
                           mt: 0.2,
-                          boxShadow: '0 2px 8px rgba(255,214,0,0.3)',
+                          boxShadow: 'none',
                         }}
                       >
                         {i + 1}
@@ -1240,7 +1240,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                     variant={vulnSort === 'SEVERITY' ? 'contained' : 'outlined'}
                     onClick={() => setVulnSort('SEVERITY')}
                     sx={{
-                      fontSize: '0.72rem',
+                      fontSize: '0.8125rem',
                       fontWeight: 700,
                       textTransform: 'none',
                       borderRadius: 1.5,
@@ -1256,7 +1256,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                     variant={vulnSort === 'CVSS' ? 'contained' : 'outlined'}
                     onClick={() => setVulnSort('CVSS')}
                     sx={{
-                      fontSize: '0.72rem',
+                      fontSize: '0.8125rem',
                       fontWeight: 700,
                       textTransform: 'none',
                       borderRadius: 1.5,
@@ -1272,7 +1272,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                     variant={vulnSort === 'SERIAL' ? 'contained' : 'outlined'}
                     onClick={() => setVulnSort('SERIAL')}
                     sx={{
-                      fontSize: '0.72rem',
+                      fontSize: '0.8125rem',
                       fontWeight: 700,
                       textTransform: 'none',
                       borderRadius: 1.5,
@@ -1297,7 +1297,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                   clickable
                   onClick={() => setVulnSeverityFilter('ALL')}
                   sx={{
-                    fontSize: '0.72rem',
+                    fontSize: '0.8125rem',
                     fontWeight: 700,
                     bgcolor: vulnSeverityFilter === 'ALL' ? 'rgba(0, 240, 255, 0.25)' : 'rgba(255,255,255,0.05)',
                     color: vulnSeverityFilter === 'ALL' ? '#00F0FF' : '#94A3B8',
@@ -1310,7 +1310,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                   clickable
                   onClick={() => setVulnSeverityFilter('CRITICAL')}
                   sx={{
-                    fontSize: '0.72rem',
+                    fontSize: '0.8125rem',
                     fontWeight: 700,
                     bgcolor: vulnSeverityFilter === 'CRITICAL' ? 'rgba(255, 23, 68, 0.3)' : 'rgba(255, 23, 68, 0.1)',
                     color: '#FF1744',
@@ -1323,7 +1323,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                   clickable
                   onClick={() => setVulnSeverityFilter('HIGH')}
                   sx={{
-                    fontSize: '0.72rem',
+                    fontSize: '0.8125rem',
                     fontWeight: 700,
                     bgcolor: vulnSeverityFilter === 'HIGH' ? 'rgba(255, 145, 0, 0.3)' : 'rgba(255, 145, 0, 0.1)',
                     color: '#FF9100',
@@ -1336,7 +1336,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                   clickable
                   onClick={() => setVulnSeverityFilter('MEDIUM')}
                   sx={{
-                    fontSize: '0.72rem',
+                    fontSize: '0.8125rem',
                     fontWeight: 700,
                     bgcolor: vulnSeverityFilter === 'MEDIUM' ? 'rgba(255, 214, 0, 0.3)' : 'rgba(255, 214, 0, 0.1)',
                     color: '#FFD600',
@@ -1349,7 +1349,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                   clickable
                   onClick={() => setVulnSeverityFilter('LOW')}
                   sx={{
-                    fontSize: '0.72rem',
+                    fontSize: '0.8125rem',
                     fontWeight: 700,
                     bgcolor: vulnSeverityFilter === 'LOW' ? 'rgba(0, 230, 118, 0.3)' : 'rgba(0, 230, 118, 0.1)',
                     color: '#00E676',
@@ -1364,7 +1364,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                       setVulnSeverityFilter('ALL');
                       setVulnSearch('');
                     }}
-                    sx={{ color: '#00F0FF', textTransform: 'none', fontSize: '0.7rem', ml: 'auto' }}
+                    sx={{ color: '#00F0FF', textTransform: 'none', fontSize: '0.8125rem', ml: 'auto' }}
                   >
                     Reset Filters
                   </Button>
@@ -1461,7 +1461,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                             size="small"
                             sx={{
                               fontWeight: 900,
-                              fontSize: '0.68rem',
+                              fontSize: '0.8125rem',
                               bgcolor: `${color}25`,
                               color,
                               border: `1px solid ${color}60`,
@@ -1476,7 +1476,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                               size="small"
                               sx={{
                                 fontWeight: 700,
-                                fontSize: '0.65rem',
+                                fontSize: '0.8125rem',
                                 bgcolor: 'rgba(255,255,255,0.08)',
                                 color: '#E2E8F0',
                                 border: '1px solid rgba(255,255,255,0.15)',
@@ -1491,7 +1491,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                               size="small"
                               sx={{
                                 fontWeight: 700,
-                                fontSize: '0.65rem',
+                                fontSize: '0.8125rem',
                                 bgcolor: v.new_or_repeat === 'Repeat' ? 'rgba(255, 145, 0, 0.15)' : 'rgba(0, 230, 118, 0.15)',
                                 color: v.new_or_repeat === 'Repeat' ? '#FF9100' : '#00E676',
                                 border: `1px solid ${v.new_or_repeat === 'Repeat' ? 'rgba(255, 145, 0, 0.3)' : 'rgba(0, 230, 118, 0.3)'}`,
@@ -1510,7 +1510,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                                 size="small"
                                 sx={{
                                   fontWeight: 900,
-                                  fontSize: '0.72rem',
+                                  fontSize: '0.8125rem',
                                   bgcolor: 'rgba(0, 240, 255, 0.15)',
                                   color: '#00F0FF',
                                   border: '1px solid rgba(0, 240, 255, 0.4)',
@@ -1526,7 +1526,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                                 size="small"
                                 sx={{
                                   fontWeight: 800,
-                                  fontSize: '0.7rem',
+                                  fontSize: '0.8125rem',
                                   bgcolor: 'rgba(192, 132, 252, 0.15)',
                                   color: '#C084FC',
                                   border: '1px solid rgba(192, 132, 252, 0.35)',
@@ -1617,7 +1617,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                                   sx={{
                                     fontFamily: 'monospace',
                                     fontWeight: 700,
-                                    fontSize: '0.68rem',
+                                    fontSize: '0.8125rem',
                                     bgcolor: 'rgba(0, 240, 255, 0.1)',
                                     color: '#00F0FF',
                                     border: '1px solid rgba(0, 240, 255, 0.25)',
@@ -1645,7 +1645,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                                   sx={{
                                     fontFamily: 'monospace',
                                     fontWeight: 700,
-                                    fontSize: '0.68rem',
+                                    fontSize: '0.8125rem',
                                     bgcolor: 'rgba(255, 23, 68, 0.12)',
                                     color: '#FF1744',
                                     border: '1px solid rgba(255, 23, 68, 0.3)',
@@ -1675,7 +1675,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                                     bgcolor: 'rgba(255, 255, 255, 0.05)',
                                     color: '#E2E8F0',
                                     border: '1px solid rgba(255, 255, 255, 0.12)',
-                                    fontSize: '0.72rem',
+                                    fontSize: '0.8125rem',
                                   }}
                                 />
                               ))}
@@ -1686,10 +1686,10 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                         {v.cvss_vector && (
                           <Box sx={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', justifyContent: 'space-between', bgcolor: 'rgba(0,0,0,0.3)', p: 1.2, borderRadius: 1.5 }}>
                             <Box>
-                              <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 800, display: 'block', fontSize: '0.65rem' }}>
+                              <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 800, display: 'block', fontSize: '0.8125rem' }}>
                                 CVSS v3.1 VECTOR STRING
                               </Typography>
-                              <Typography variant="body2" sx={{ fontFamily: 'monospace', color: '#00F0FF', fontSize: '0.78rem' }}>
+                              <Typography variant="body2" sx={{ fontFamily: 'monospace', color: '#00F0FF', fontSize: '0.8125rem' }}>
                                 {v.cvss_vector}
                               </Typography>
                             </Box>
@@ -1711,7 +1711,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                           sx={{
                             color: '#94A3B8',
                             textTransform: 'none',
-                            fontSize: '0.75rem',
+                            fontSize: '0.8125rem',
                             fontWeight: 700,
                             p: 0,
                             mb: 1,
@@ -1833,7 +1833,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                     borderColor: copied ? '#00E676' : 'rgba(0, 240, 255, 0.3)',
                     color: copied ? '#00E676' : '#00F0FF',
                     textTransform: 'none',
-                    fontSize: '0.75rem',
+                    fontSize: '0.8125rem',
                     fontWeight: 700,
                   }}
                 >
@@ -1904,7 +1904,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
               borderRadius: 3,
               border: '1px solid rgba(0, 240, 255, 0.2)',
               overflow: 'hidden',
-              boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
+              boxShadow: 'none',
             }}
           >
             {/* Terminal Header */}
@@ -1940,7 +1940,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                     borderColor: 'rgba(0, 240, 255, 0.3)',
                     color: '#00F0FF',
                     textTransform: 'none',
-                    fontSize: '0.72rem',
+                    fontSize: '0.8125rem',
                     fontWeight: 700,
                     '&:hover': { borderColor: '#00F0FF', bgcolor: 'rgba(0, 240, 255, 0.1)' },
                   }}
@@ -1957,7 +1957,7 @@ function PipelineResultsDialog({ open, onClose, results, reportName }) {
                     borderColor: copied ? '#00E676' : 'rgba(0, 240, 255, 0.3)',
                     color: copied ? '#00E676' : '#00F0FF',
                     textTransform: 'none',
-                    fontSize: '0.72rem',
+                    fontSize: '0.8125rem',
                     fontWeight: 700,
                     bgcolor: copied ? 'rgba(0, 230, 118, 0.1)' : 'transparent',
                     '&:hover': {
@@ -2064,6 +2064,7 @@ function ReportsPage() {
   useEffect(() => {
     const q = searchParams.get('q') || searchParams.get('search');
     if (q !== null && q !== search) {
+      if (!searchParams.has('page')) setPaginationModel(prev => ({ ...prev, page: 0 }));
       setSearch(q);
       setSearchDebounce(q);
     }
@@ -2113,20 +2114,14 @@ function ReportsPage() {
   }, [reports, statusFilter, formatFilter]);
 
   // KPI counts
-  const stats = useMemo(() => {
-    const totalCount = rowCount || reports.length;
-    const validatedCount = reports.filter((r) => r.upload_status === 'VALIDATED').length;
-    const uploadedCount = reports.filter((r) => r.upload_status === 'UPLOADED').length;
-    const flaggedCount = reports.filter(
-      (r) => r.upload_status === 'QUARANTINED' || r.upload_status === 'REJECTED' || r.partial_duplicate
-    ).length;
-    return {
-      total: totalCount,
-      validated: validatedCount,
-      uploaded: uploadedCount,
-      flagged: flaggedCount,
-    };
-  }, [rowCount, reports]);
+  // Status filters operate on this page of server-paginated results.
+  const pageCounts = useMemo(() => [
+    ['ALL', 'All on this page', reports.length],
+    ...['VALIDATED', 'UPLOADED', 'QUARANTINED', 'REJECTED'].map(status => [
+      status, status[0] + status.slice(1).toLowerCase(),
+      reports.filter(report => report.upload_status === status).length,
+    ]),
+  ], [reports]);
 
   const handlePaginationModelChange = (newModel) => {
     if (newModel.page === 0 && paginationModel.page > 0 && (isLoading || rowCountRef.current === 0)) {
@@ -2344,9 +2339,9 @@ function ReportsPage() {
           size="small"
           sx={{
             fontWeight: 700,
-            fontSize: '0.68rem',
+            fontSize: '0.8125rem',
             bgcolor: 'rgba(0, 240, 255, 0.12)',
-            color: '#00F0FF',
+            color: 'var(--action)',
             border: '1px solid rgba(0, 240, 255, 0.3)',
           }}
         />
@@ -2357,14 +2352,14 @@ function ReportsPage() {
       return (
         <Chip
           icon={<CheckCircle sx={{ fontSize: '13px !important', color: '#10B981 !important' }} />}
-          label="AI Verified"
+          label="Analysis complete"
           size="small"
           onClick={(e) => handleViewResults(report, e)}
           sx={{
             fontWeight: 700,
-            fontSize: '0.68rem',
+            fontSize: '0.8125rem',
             bgcolor: 'rgba(16, 185, 129, 0.12)',
-            color: '#34D399',
+            color: 'var(--ok)',
             border: '1px solid rgba(16, 185, 129, 0.3)',
             cursor: 'pointer',
             transition: 'all 0.2s',
@@ -2385,9 +2380,9 @@ function ReportsPage() {
           size="small"
           sx={{
             fontWeight: 700,
-            fontSize: '0.68rem',
+            fontSize: '0.8125rem',
             bgcolor: 'rgba(239, 68, 68, 0.12)',
-            color: '#F87171',
+            color: 'var(--danger)',
             border: '1px solid rgba(239, 68, 68, 0.3)',
           }}
         />
@@ -2402,7 +2397,7 @@ function ReportsPage() {
         onClick={(e) => openConfirmDialog(report, e)}
         sx={{
           color: '#38BDF8',
-          fontSize: '0.7rem',
+          fontSize: '0.8125rem',
           fontWeight: 600,
           textTransform: 'none',
           py: 0.2,
@@ -2444,7 +2439,7 @@ function ReportsPage() {
           color: text,
           border: `1px solid ${border}`,
           fontFamily: 'monospace',
-          fontSize: '0.62rem',
+          fontSize: '0.8125rem',
           fontWeight: 800,
           letterSpacing: '0.05em',
         }}
@@ -2485,10 +2480,10 @@ function ReportsPage() {
           gap: 0.8,
           px: 1.2,
           py: 0.35,
-          borderRadius: '16px',
+          borderRadius: '5px',
           backgroundColor: bg,
           border: `1px solid ${border}`,
-          fontSize: '0.7rem',
+          fontSize: '0.8125rem',
           fontWeight: 700,
           letterSpacing: '0.03em',
           color,
@@ -2540,7 +2535,7 @@ function ReportsPage() {
                 justifyContent: 'center',
                 height: '100%',
                 fontWeight: 700,
-                color: '#64748B',
+                color: 'var(--muted)',
                 fontFamily: 'monospace',
                 fontSize: '0.8rem',
               }}
@@ -2552,7 +2547,7 @@ function ReportsPage() {
       },
       {
         field: 'original_filename',
-        headerName: 'File Details & Cryptographic Hash',
+        headerName: 'File and SHA-256 hash',
         minWidth: 340,
         flex: 2.4,
         renderCell: (params) => {
@@ -2651,19 +2646,19 @@ function ReportsPage() {
                           borderRadius: '4px',
                           backgroundColor: isLight ? 'rgba(15, 23, 42, 0.04)' : 'rgba(255, 255, 255, 0.04)',
                           border: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255, 255, 255, 0.08)',
-                          fontSize: '0.67rem',
+                          fontSize: '0.8125rem',
                           fontFamily: 'monospace',
                           lineHeight: 1.2,
                           color: copiedHash === report.sha256_hash ? '#34D399' : (isLight ? '#475569' : '#94A3B8'),
                           '&:hover': {
                             backgroundColor: 'rgba(0, 240, 255, 0.08)',
                             borderColor: 'rgba(0, 240, 255, 0.3)',
-                            color: '#00F0FF',
+                            color: 'var(--action)',
                           },
                         }}
                       >
                         {copiedHash === report.sha256_hash ? (
-                          <Check sx={{ fontSize: 11, color: '#34D399' }} />
+                          <Check sx={{ fontSize: 11, color: 'var(--ok)' }} />
                         ) : (
                           <ContentCopy sx={{ fontSize: 11 }} />
                         )}
@@ -2671,7 +2666,7 @@ function ReportsPage() {
                       </Box>
                     </Tooltip>
                   ) : (
-                    <Typography variant="caption" sx={{ color: '#475569', fontSize: '0.68rem' }}>
+                    <Typography variant="caption" sx={{ color: '#475569', fontSize: '0.8125rem' }}>
                       SHA: —
                     </Typography>
                   )}
@@ -2680,9 +2675,9 @@ function ReportsPage() {
                     <Typography
                       variant="caption"
                       sx={{
-                        color: '#64748B',
+                        color: 'var(--muted)',
                         fontFamily: 'monospace',
-                        fontSize: '0.66rem',
+                        fontSize: '0.8125rem',
                         lineHeight: 1.2,
                         px: 0.7,
                         py: 0.15,
@@ -2706,8 +2701,8 @@ function ReportsPage() {
         width: 140,
         renderCell: (params) => (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, height: '100%' }}>
-            <Business sx={{ fontSize: 15, color: '#64748B' }} />
-            <Typography variant="body2" sx={{ fontSize: '0.78rem', color: isLight ? '#334155' : '#CBD5E1', fontWeight: 600 }} noWrap>
+            <Business sx={{ fontSize: 15, color: 'var(--muted)' }} />
+            <Typography variant="body2" sx={{ fontSize: '0.8125rem', color: isLight ? '#334155' : '#CBD5E1', fontWeight: 600 }} noWrap>
               {params.row.agency?.agency_name || '—'}
             </Typography>
           </Box>
@@ -2732,10 +2727,10 @@ function ReportsPage() {
                     sx={{
                       cursor: 'pointer',
                       fontWeight: 700,
-                      fontSize: '0.65rem',
+                      fontSize: '0.8125rem',
                       height: 22,
                       backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                      color: '#FBBF24',
+                      color: 'var(--warn)',
                       border: '1px solid rgba(245, 158, 11, 0.3)',
                     }}
                   />
@@ -2746,10 +2741,10 @@ function ReportsPage() {
                   size="small"
                   sx={{
                     fontWeight: 700,
-                    fontSize: '0.65rem',
+                    fontSize: '0.8125rem',
                     height: 22,
                     backgroundColor: 'rgba(16, 185, 129, 0.08)',
-                    color: '#34D399',
+                    color: 'var(--ok)',
                     border: '1px solid rgba(16, 185, 129, 0.25)',
                   }}
                 />
@@ -2764,8 +2759,8 @@ function ReportsPage() {
         width: 110,
         renderCell: (params) => (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, height: '100%' }}>
-            <Person sx={{ fontSize: 15, color: '#64748B' }} />
-            <Typography variant="body2" sx={{ fontSize: '0.78rem', color: '#94A3B8' }} noWrap>
+            <Person sx={{ fontSize: 15, color: 'var(--muted)' }} />
+            <Typography variant="body2" sx={{ fontSize: '0.8125rem', color: 'var(--muted)' }} noWrap>
               {params.value || '—'}
             </Typography>
           </Box>
@@ -2794,7 +2789,7 @@ function ReportsPage() {
       },
       {
         field: 'upload_status',
-        headerName: 'Integrity State',
+        headerName: 'Status',
         width: 135,
         renderCell: (params) => (
           <Box sx={{ display: 'flex', alignItems: 'center', height: '100%' }}>
@@ -2818,12 +2813,12 @@ function ReportsPage() {
         width: 110,
         renderCell: (params) => (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, height: '100%' }}>
-            <CalendarToday sx={{ fontSize: 13, color: '#64748B' }} />
+            <CalendarToday sx={{ fontSize: 13, color: 'var(--muted)' }} />
             <Typography
               variant="body2"
               sx={{
-                fontSize: '0.76rem',
-                color: '#94A3B8',
+                fontSize: '0.8125rem',
+                color: 'var(--muted)',
                 fontVariantNumeric: 'tabular-nums',
               }}
             >
@@ -2858,13 +2853,13 @@ function ReportsPage() {
                 startIcon={<Security sx={{ fontSize: 14 }} />}
                 onClick={(e) => handleViewResults(report, e)}
                 sx={{
-                  color: '#FBBF24',
+                  color: 'var(--warn)',
                   borderColor: 'rgba(245, 158, 11, 0.4)',
                   bgcolor: 'rgba(245, 158, 11, 0.06)',
                   '&:hover': { borderColor: '#FBBF24', bgcolor: 'rgba(245, 158, 11, 0.15)' },
                   textTransform: 'none',
                   fontWeight: 700,
-                  fontSize: '0.72rem',
+                  fontSize: '0.8125rem',
                   px: 1.2,
                   py: 0.35,
                   borderRadius: '6px',
@@ -2878,13 +2873,13 @@ function ReportsPage() {
                 startIcon={<Visibility sx={{ fontSize: 14 }} />}
                 onClick={() => navigate(`/reports/${report.report_id}`)}
                 sx={{
-                  color: '#00F0FF',
+                  color: 'var(--action)',
                   borderColor: 'rgba(0, 240, 255, 0.4)',
                   bgcolor: 'rgba(0, 240, 255, 0.06)',
                   '&:hover': { borderColor: '#00F0FF', bgcolor: 'rgba(0, 240, 255, 0.15)' },
                   textTransform: 'none',
                   fontWeight: 700,
-                  fontSize: '0.72rem',
+                  fontSize: '0.8125rem',
                   px: 1.2,
                   py: 0.35,
                   borderRadius: '6px',
@@ -2897,7 +2892,7 @@ function ReportsPage() {
                   size="small"
                   onClick={(e) => handleDownload(report.report_id, report.original_filename, e)}
                   sx={{
-                    color: '#34D399',
+                    color: 'var(--ok)',
                     bgcolor: 'rgba(16, 185, 129, 0.08)',
                     p: 0.7,
                     borderRadius: '6px',
@@ -2914,7 +2909,7 @@ function ReportsPage() {
                     size="small"
                     onClick={(e) => handleDelete(report.report_id, e)}
                     sx={{
-                      color: '#F87171',
+                      color: 'var(--danger)',
                       bgcolor: 'rgba(239, 68, 68, 0.08)',
                       p: 0.7,
                       borderRadius: '6px',
@@ -2947,57 +2942,9 @@ function ReportsPage() {
         }}
       >
         <Box>
-          <Breadcrumbs
-            separator="›"
-            sx={{
-              color: '#64748B',
-              fontSize: '0.75rem',
-              mb: 0.6,
-              '& .MuiBreadcrumbs-li a': { color: '#64748B', textDecoration: 'none' },
-              '& .MuiBreadcrumbs-li a:hover': { color: '#00F0FF' },
-            }}
-          >
-            <Link to="/dashboard">CyberAudit</Link>
-            <Typography sx={{ color: '#00F0FF', fontSize: '0.75rem', fontWeight: 600 }}>
-              Reports Repository
-            </Typography>
-          </Breadcrumbs>
-
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-            <Box
-              sx={{
-                width: 36,
-                height: 36,
-                borderRadius: '10px',
-                background: 'linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(13, 21, 39, 0.9))',
-                border: '1px solid rgba(0, 240, 255, 0.35)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 0 16px rgba(0, 240, 255, 0.15)',
-              }}
-            >
-              <FolderCopy sx={{ color: '#00F0FF', fontSize: 20 }} />
-            </Box>
-            <Typography variant="h4" fontWeight={800} sx={{ letterSpacing: '-0.02em', color: '#F8FAFC' }}>
-              Audit Reports Repository
-            </Typography>
-            <Chip
-              label="MeitY Document Standardization"
-              size="small"
-              sx={{
-                height: 22,
-                fontSize: '0.68rem',
-                fontWeight: 700,
-                backgroundColor: 'rgba(0, 240, 255, 0.08)',
-                color: '#00F0FF',
-                border: '1px solid rgba(0, 240, 255, 0.25)',
-              }}
-            />
-          </Box>
-          <Typography variant="body2" sx={{ color: '#64748B', mt: 0.5, fontSize: '0.82rem' }}>
-            National audit repository for standardized security assessments, cryptographic integrity
-            validation, and anomaly tracking.
+          <Typography component="h1" variant="h4">Audit reports</Typography>
+          <Typography variant="body2" sx={{ color: 'var(--muted)', mt: 0.5, fontSize: '0.82rem' }}>
+            Search by filename or SHA-256 hash. Open a report to review its validation results and findings.
           </Typography>
         </Box>
 
@@ -3009,9 +2956,9 @@ function ReportsPage() {
               sx={{
                 backgroundColor: 'rgba(255, 255, 255, 0.04)',
                 border: '1px solid rgba(255, 255, 255, 0.1)',
-                color: '#94A3B8',
+                color: 'var(--muted)',
                 '&:hover': {
-                  color: '#00F0FF',
+                  color: 'var(--action)',
                   borderColor: 'rgba(0, 240, 255, 0.3)',
                   backgroundColor: 'rgba(0, 240, 255, 0.06)',
                 },
@@ -3032,172 +2979,46 @@ function ReportsPage() {
             startIcon={<CloudUpload />}
             onClick={() => navigate('/upload')}
             sx={{
-              background: 'linear-gradient(135deg, #00F0FF 0%, #0284C7 100%)',
-              color: '#070B12',
+              background: 'var(--action)',
+              color: 'var(--paper)',
               fontWeight: 800,
               fontSize: '0.82rem',
               px: 2.2,
               py: 0.9,
               borderRadius: '8px',
-              boxShadow: '0 4px 18px rgba(0, 240, 255, 0.25)',
+              boxShadow: 'none',
               textTransform: 'none',
               '&:hover': {
-                background: 'linear-gradient(135deg, #38BDF8 0%, #0369A1 100%)',
-                boxShadow: '0 6px 24px rgba(0, 240, 255, 0.35)',
+                background: 'var(--action)',
+                boxShadow: 'none',
               },
             }}
           >
-            Upload Audit Report
+            Upload reports
           </Button>
         </Stack>
       </Box>
 
-      {/* ── KPI Summary Cards Strip ── */}
-      <Grid container spacing={2}>
-        {/* Card 1: Total Reports */}
-        <Grid item xs={12} sm={6} md={3}>
-          <Box
-            onClick={() => setStatusFilter('ALL')}
-            sx={{
-              p: 2,
-              borderRadius: '12px',
-              backgroundColor: statusFilter === 'ALL' ? (isLight ? 'rgba(2, 132, 199, 0.1)' : 'rgba(0, 240, 255, 0.08)') : (isLight ? '#FFFFFF' : '#0D1527'),
-              border: '1px solid',
-              borderColor: statusFilter === 'ALL' ? (isLight ? '#0284C7' : '#00F0FF') : (isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.07)'),
-              boxShadow: isLight ? '0 4px 16px -2px rgba(15, 23, 42, 0.05)' : 'none',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-              position: 'relative',
-              overflow: 'hidden',
-              '&:hover': {
-                transform: 'translateY(-2px)',
-                borderColor: isLight ? '#0284C7' : '#00F0FF',
-              },
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-              <Typography variant="caption" sx={{ color: isLight ? '#475569' : '#94A3B8', fontWeight: 600, textTransform: 'uppercase', fontSize: '0.7rem' }}>
-                Total Documents
-              </Typography>
-              <FolderCopy sx={{ fontSize: 18, color: isLight ? '#0284C7' : '#00F0FF' }} />
-            </Box>
-            <Typography variant="h4" sx={{ fontWeight: 800, color: isLight ? '#0F172A' : '#F8FAFC', fontVariantNumeric: 'tabular-nums' }}>
-              {stats.total}
-            </Typography>
-            <Typography variant="caption" sx={{ color: '#64748B', fontSize: '0.72rem', display: 'block', mt: 0.3 }}>
-              Indexed in sovereign storage
-            </Typography>
-          </Box>
-        </Grid>
-
-        {/* Card 2: Validated Reports */}
-        <Grid item xs={12} sm={6} md={3}>
-          <Box
-            onClick={() => setStatusFilter('VALIDATED')}
-            sx={{
-              p: 2,
-              borderRadius: '12px',
-              backgroundColor: statusFilter === 'VALIDATED' ? (isLight ? 'rgba(5, 150, 105, 0.1)' : 'rgba(16, 185, 129, 0.08)') : (isLight ? '#FFFFFF' : '#0D1527'),
-              border: '1px solid',
-              borderColor: statusFilter === 'VALIDATED' ? '#10B981' : (isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.07)'),
-              boxShadow: isLight ? '0 4px 16px -2px rgba(15, 23, 42, 0.05)' : 'none',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-              '&:hover': {
-                transform: 'translateY(-2px)',
-                borderColor: '#10B981',
-              },
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-              <Typography variant="caption" sx={{ color: isLight ? '#475569' : '#94A3B8', fontWeight: 600, textTransform: 'uppercase', fontSize: '0.7rem' }}>
-                Integrity Validated
-              </Typography>
-              <CheckCircle sx={{ fontSize: 18, color: '#10B981' }} />
-            </Box>
-            <Typography variant="h4" sx={{ fontWeight: 800, color: isLight ? '#059669' : '#34D399', fontVariantNumeric: 'tabular-nums' }}>
-              {stats.validated}
-            </Typography>
-            <Typography variant="caption" sx={{ color: '#64748B', fontSize: '0.72rem', display: 'block', mt: 0.3 }}>
-              Passed ClamAV & Schema Gate
-            </Typography>
-          </Box>
-        </Grid>
-
-        {/* Card 3: Ingestion Queue */}
-        <Grid item xs={12} sm={6} md={3}>
-          <Box
-            onClick={() => setStatusFilter('UPLOADED')}
-            sx={{
-              p: 2,
-              borderRadius: '12px',
-              backgroundColor: statusFilter === 'UPLOADED' ? (isLight ? 'rgba(2, 132, 199, 0.1)' : 'rgba(56, 189, 248, 0.08)') : (isLight ? '#FFFFFF' : '#0D1527'),
-              border: '1px solid',
-              borderColor: statusFilter === 'UPLOADED' ? (isLight ? '#0284C7' : '#38BDF8') : (isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.07)'),
-              boxShadow: isLight ? '0 4px 16px -2px rgba(15, 23, 42, 0.05)' : 'none',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-              '&:hover': {
-                transform: 'translateY(-2px)',
-                borderColor: isLight ? '#0284C7' : '#38BDF8',
-              },
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-              <Typography variant="caption" sx={{ color: isLight ? '#475569' : '#94A3B8', fontWeight: 600, textTransform: 'uppercase', fontSize: '0.7rem' }}>
-                Ingested / Pending
-              </Typography>
-              <HourglassTop sx={{ fontSize: 18, color: isLight ? '#0284C7' : '#38BDF8' }} />
-            </Box>
-            <Typography variant="h4" sx={{ fontWeight: 800, color: isLight ? '#0284C7' : '#38BDF8', fontVariantNumeric: 'tabular-nums' }}>
-              {stats.uploaded}
-            </Typography>
-            <Typography variant="caption" sx={{ color: '#64748B', fontSize: '0.72rem', display: 'block', mt: 0.3 }}>
-              Ready for AI pipeline run
-            </Typography>
-          </Box>
-        </Grid>
-
-        {/* Card 4: Flagged & Duplicates */}
-        <Grid item xs={12} sm={6} md={3}>
-          <Box
-            onClick={() => setStatusFilter('QUARANTINED')}
-            sx={{
-              p: 2,
-              borderRadius: '12px',
-              backgroundColor: statusFilter === 'QUARANTINED' ? (isLight ? 'rgba(217, 119, 6, 0.1)' : 'rgba(245, 158, 11, 0.08)') : (isLight ? '#FFFFFF' : '#0D1527'),
-              border: '1px solid',
-              borderColor: statusFilter === 'QUARANTINED' ? '#F59E0B' : (isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.07)'),
-              boxShadow: isLight ? '0 4px 16px -2px rgba(15, 23, 42, 0.05)' : 'none',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-              '&:hover': {
-                transform: 'translateY(-2px)',
-                borderColor: '#F59E0B',
-              },
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-              <Typography variant="caption" sx={{ color: isLight ? '#475569' : '#94A3B8', fontWeight: 600, textTransform: 'uppercase', fontSize: '0.7rem' }}>
-                Flagged & Lineage
-              </Typography>
-              <Shield sx={{ fontSize: 18, color: '#F59E0B' }} />
-            </Box>
-            <Typography variant="h4" sx={{ fontWeight: 800, color: isLight ? '#D97706' : '#FBBF24', fontVariantNumeric: 'tabular-nums' }}>
-              {stats.flagged}
-            </Typography>
-            <Typography variant="caption" sx={{ color: '#64748B', fontSize: '0.72rem', display: 'block', mt: 0.3 }}>
-              Duplicates & Quarantined items
-            </Typography>
-          </Box>
-        </Grid>
-      </Grid>
+      <Box component="section" aria-label="Report status filters" sx={{ mb: 2 }}>
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          {isLoading ? 'Loading reports…' : (rowCount + ' matching reports. Status and format filters apply to this page only.')}
+        </Typography>
+        <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
+          {pageCounts.map(([status, name, count]) => (
+            <button key={status} type="button" className="metric"
+              aria-pressed={statusFilter === status}
+              onClick={() => setStatusFilter(statusFilter === status ? 'ALL' : status)}>
+              <span>{name}</span><strong>{isLoading ? '…' : count}</strong>
+            </button>
+          ))}
+        </Box>
+      </Box>
 
       {/* ── Toolbar: Search, Filters, and View Switcher ── */}
       <Box
         sx={{
           p: 2,
-          borderRadius: '12px',
+          borderRadius: '5px',
           backgroundColor: isLight ? '#FFFFFF' : '#0D1527',
           border: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255, 255, 255, 0.07)',
           boxShadow: isLight ? '0 4px 16px -2px rgba(15, 23, 42, 0.05)' : 'none',
@@ -3211,7 +3032,8 @@ function ReportsPage() {
         {/* Left: Search input */}
         <TextField
           id="reports-search"
-          placeholder="Search reports by filename or SHA-256 hash..."
+          label="Search reports"
+          placeholder="Filename or SHA-256 hash"
           size="small"
           value={search}
           onChange={handleSearchChange}
@@ -3230,12 +3052,12 @@ function ReportsPage() {
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <Search sx={{ color: '#64748B', fontSize: 18 }} />
+                <Search sx={{ color: 'var(--muted)', fontSize: 18 }} />
               </InputAdornment>
             ),
             endAdornment: search ? (
               <InputAdornment position="end">
-                <IconButton size="small" onClick={handleClearSearch} sx={{ color: '#64748B' }}>
+                <IconButton size="small" onClick={handleClearSearch} sx={{ color: 'var(--muted)' }}>
                   <Clear sx={{ fontSize: 16 }} />
                 </IconButton>
               </InputAdornment>
@@ -3253,7 +3075,7 @@ function ReportsPage() {
               size="small"
               onClick={() => setStatusFilter(st)}
               sx={{
-                fontSize: '0.68rem',
+                fontSize: '0.8125rem',
                 fontWeight: 700,
                 cursor: 'pointer',
                 backgroundColor: statusFilter === st ? (isLight ? 'rgba(2, 132, 199, 0.12)' : 'rgba(0, 240, 255, 0.15)') : (isLight ? 'rgba(15, 23, 42, 0.05)' : 'rgba(255, 255, 255, 0.04)'),
@@ -3278,7 +3100,7 @@ function ReportsPage() {
               size="small"
               onClick={() => setFormatFilter(fmt)}
               sx={{
-                fontSize: '0.68rem',
+                fontSize: '0.8125rem',
                 fontWeight: 700,
                 cursor: 'pointer',
                 backgroundColor: formatFilter === fmt ? (isLight ? 'rgba(2, 132, 199, 0.12)' : 'rgba(56, 189, 248, 0.15)') : (isLight ? 'rgba(15, 23, 42, 0.05)' : 'rgba(255, 255, 255, 0.04)'),
@@ -3301,11 +3123,11 @@ function ReportsPage() {
               size="small"
               onClick={handleResetFilters}
               sx={{
-                fontSize: '0.7rem',
-                color: '#94A3B8',
+                fontSize: '0.8125rem',
+                color: 'var(--muted)',
                 textTransform: 'none',
                 mr: 1,
-                '&:hover': { color: '#00F0FF' },
+                '&:hover': { color: 'var(--action)' },
               }}
             >
               Reset Filters
@@ -3353,7 +3175,7 @@ function ReportsPage() {
             backgroundColor: isLight ? '#FFFFFF' : '#0D1527',
             border: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255, 255, 255, 0.07)',
             boxShadow: isLight ? '0 4px 20px -2px rgba(15, 23, 42, 0.05)' : 'none',
-            borderRadius: '14px',
+            borderRadius: '5px',
             overflow: 'hidden',
           }}
         >
@@ -3382,7 +3204,7 @@ function ReportsPage() {
                   backgroundColor: isLight ? '#F1F5F9' : '#0A101D',
                   borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255, 255, 255, 0.08)',
                   color: isLight ? '#475569' : '#94A3B8',
-                  fontSize: '0.75rem',
+                  fontSize: '0.8125rem',
                   fontWeight: 700,
                   textTransform: 'uppercase',
                   letterSpacing: '0.04em',
@@ -3425,12 +3247,12 @@ function ReportsPage() {
                         mb: 2,
                       }}
                     >
-                      <Description sx={{ fontSize: 28, color: '#00F0FF' }} />
+                      <Description sx={{ fontSize: 28, color: 'var(--action)' }} />
                     </Box>
-                    <Typography variant="h6" sx={{ color: '#F8FAFC', fontWeight: 700, fontSize: '0.95rem' }}>
-                      No Audit Reports Found
+                    <Typography variant="h6" sx={{ color: 'var(--ink)', fontWeight: 700, fontSize: '0.95rem' }}>
+                      No matching reports on this page
                     </Typography>
-                    <Typography variant="body2" sx={{ color: '#64748B', maxWidth: 360, mt: 0.5, fontSize: '0.8rem' }}>
+                    <Typography variant="body2" sx={{ color: 'var(--muted)', maxWidth: 360, mt: 0.5, fontSize: '0.8rem' }}>
                       {search || statusFilter !== 'ALL' || formatFilter !== 'ALL'
                         ? 'No documents match your filter query. Try clearing the filters.'
                         : 'No reports have been ingested yet. Upload an audit document to begin standardized analysis.'}
@@ -3442,7 +3264,7 @@ function ReportsPage() {
                       onClick={() => navigate('/upload')}
                       sx={{
                         mt: 2,
-                        color: '#00F0FF',
+                        color: 'var(--action)',
                         borderColor: 'rgba(0, 240, 255, 0.3)',
                         textTransform: 'none',
                         '&:hover': { borderColor: '#00F0FF', backgroundColor: 'rgba(0, 240, 255, 0.08)' },
@@ -3467,7 +3289,7 @@ function ReportsPage() {
                 backgroundColor: isLight ? '#FFFFFF' : '#0D1527',
                 border: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255, 255, 255, 0.07)',
                 boxShadow: isLight ? '0 4px 16px -2px rgba(15, 23, 42, 0.05)' : 'none',
-                borderRadius: '14px',
+                borderRadius: '5px',
               }}
             >
               <Box
@@ -3484,12 +3306,12 @@ function ReportsPage() {
                   mb: 2,
                 }}
               >
-                <Description sx={{ fontSize: 28, color: '#00F0FF' }} />
+                <Description sx={{ fontSize: 28, color: 'var(--action)' }} />
               </Box>
-              <Typography variant="h6" sx={{ color: '#F8FAFC', fontWeight: 700 }}>
-                No Reports in Grid View
+              <Typography variant="h6" sx={{ color: 'var(--ink)', fontWeight: 700 }}>
+                No matching reports on this page
               </Typography>
-              <Typography variant="body2" sx={{ color: '#64748B', mt: 0.5, maxWidth: 380, mx: 'auto' }}>
+              <Typography variant="body2" sx={{ color: 'var(--muted)', mt: 0.5, maxWidth: 380, mx: 'auto' }}>
                 No audit documents match the selected filters.
               </Typography>
             </Card>
@@ -3507,14 +3329,14 @@ function ReportsPage() {
                         backgroundColor: isLight ? '#FFFFFF' : '#0D1527',
                         border: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255, 255, 255, 0.07)',
                         boxShadow: isLight ? '0 4px 16px -2px rgba(15, 23, 42, 0.05)' : 'none',
-                        borderRadius: '14px',
+                        borderRadius: '5px',
                         overflow: 'hidden',
                         transition: 'all 0.2s ease',
                         display: 'flex',
                         flexDirection: 'column',
                         height: '100%',
                         '&:hover': {
-                          transform: 'translateY(-3px)',
+                          transform: 'none',
                           borderColor: isLight ? 'rgba(2, 132, 199, 0.4)' : 'rgba(0, 240, 255, 0.35)',
                           boxShadow: isLight ? '0 8px 24px rgba(15, 23, 42, 0.1)' : '0 8px 24px rgba(0, 0, 0, 0.4)',
                         },
@@ -3569,17 +3391,17 @@ function ReportsPage() {
                               fontWeight={700}
                               noWrap
                               sx={{
-                                color: '#F8FAFC',
+                                color: 'var(--ink)',
                                 cursor: 'pointer',
                                 fontSize: '0.85rem',
-                                '&:hover': { color: '#00F0FF', textDecoration: 'underline' },
+                                '&:hover': { color: 'var(--action)', textDecoration: 'underline' },
                               }}
                             >
                               {report.original_filename}
                             </Typography>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.3 }}>
                               {renderFormatBadge(report.file_extension)}
-                              <Typography variant="caption" sx={{ color: '#64748B', fontVariantNumeric: 'tabular-nums' }}>
+                              <Typography variant="caption" sx={{ color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
                                 {formatFileSize(report.file_size)}
                               </Typography>
                             </Box>
@@ -3592,13 +3414,13 @@ function ReportsPage() {
                       {/* Card Body */}
                       <CardContent sx={{ p: 2, flex: 1, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
                         {/* Agency & Uploader */}
-                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, color: '#94A3B8' }}>
-                            <Business sx={{ fontSize: 15, color: '#64748B' }} />
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.8125rem' }}>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, color: 'var(--muted)' }}>
+                            <Business sx={{ fontSize: 15, color: 'var(--muted)' }} />
                             <span>{report.agency?.agency_name || 'Independent Auditor'}</span>
                           </Box>
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, color: '#94A3B8' }}>
-                            <Person sx={{ fontSize: 15, color: '#64748B' }} />
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, color: 'var(--muted)' }}>
+                            <Person sx={{ fontSize: 15, color: 'var(--muted)' }} />
                             <span>{report.uploader_username || 'Admin'}</span>
                           </Box>
                         </Box>
@@ -3627,15 +3449,15 @@ function ReportsPage() {
                               sx={{
                                 color: copiedHash === report.sha256_hash ? '#34D399' : '#64748B',
                                 fontFamily: 'monospace',
-                                fontSize: '0.68rem',
+                                fontSize: '0.8125rem',
                               }}
                             >
                               SHA: {report.sha256_hash.substring(0, 20)}...
                             </Typography>
                             {copiedHash === report.sha256_hash ? (
-                              <Check sx={{ fontSize: 13, color: '#34D399' }} />
+                              <Check sx={{ fontSize: 13, color: 'var(--ok)' }} />
                             ) : (
-                              <ContentCopy sx={{ fontSize: 13, color: '#64748B' }} />
+                              <ContentCopy sx={{ fontSize: 13, color: 'var(--muted)' }} />
                             )}
                           </Box>
                         )}
@@ -3648,10 +3470,10 @@ function ReportsPage() {
                                 label="Partial Duplicate"
                                 size="small"
                                 sx={{
-                                  fontSize: '0.65rem',
+                                  fontSize: '0.8125rem',
                                   fontWeight: 700,
                                   backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                                  color: '#FBBF24',
+                                  color: 'var(--warn)',
                                   border: '1px solid rgba(245, 158, 11, 0.3)',
                                   height: 20,
                                 }}
@@ -3661,10 +3483,10 @@ function ReportsPage() {
                                 label="Original Report"
                                 size="small"
                                 sx={{
-                                  fontSize: '0.65rem',
+                                  fontSize: '0.8125rem',
                                   fontWeight: 700,
                                   backgroundColor: 'rgba(16, 185, 129, 0.08)',
-                                  color: '#34D399',
+                                  color: 'var(--ok)',
                                   border: '1px solid rgba(16, 185, 129, 0.2)',
                                   height: 20,
                                 }}
@@ -3672,7 +3494,7 @@ function ReportsPage() {
                             )}
                           </Box>
 
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, color: '#64748B', fontSize: '0.72rem' }}>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6, color: 'var(--muted)', fontSize: '0.8125rem' }}>
                             <CalendarToday sx={{ fontSize: 13 }} />
                             <span>{new Date(report.created_at).toLocaleDateString()}</span>
                           </Box>
@@ -3700,9 +3522,9 @@ function ReportsPage() {
                             startIcon={<Security sx={{ fontSize: 13 }} />}
                             onClick={(e) => handleViewResults(report, e)}
                             sx={{
-                              color: '#FBBF24',
+                              color: 'var(--warn)',
                               borderColor: 'rgba(245, 158, 11, 0.3)',
-                              fontSize: '0.7rem',
+                              fontSize: '0.8125rem',
                               textTransform: 'none',
                               py: 0.3,
                               px: 1,
@@ -3718,9 +3540,9 @@ function ReportsPage() {
                             startIcon={<Visibility sx={{ fontSize: 13 }} />}
                             onClick={() => navigate(`/reports/${report.report_id}`)}
                             sx={{
-                              color: '#00F0FF',
+                              color: 'var(--action)',
                               borderColor: 'rgba(0, 240, 255, 0.3)',
-                              fontSize: '0.7rem',
+                              fontSize: '0.8125rem',
                               textTransform: 'none',
                               py: 0.3,
                               px: 1,
@@ -3735,7 +3557,7 @@ function ReportsPage() {
                               size="small"
                               onClick={(e) => handleDownload(report.report_id, report.original_filename, e)}
                               sx={{
-                                color: '#34D399',
+                                color: 'var(--ok)',
                                 bgcolor: 'rgba(16, 185, 129, 0.08)',
                                 p: 0.6,
                                 borderRadius: '6px',
@@ -3750,7 +3572,7 @@ function ReportsPage() {
                                 size="small"
                                 onClick={(e) => handleDelete(report.report_id, e)}
                                 sx={{
-                                  color: '#F87171',
+                                  color: 'var(--danger)',
                                   bgcolor: 'rgba(239, 68, 68, 0.08)',
                                   p: 0.6,
                                   borderRadius: '6px',
@@ -3779,11 +3601,11 @@ function ReportsPage() {
                 color="primary"
                 sx={{
                   '& .MuiPaginationItem-root': {
-                    color: '#94A3B8',
+                    color: 'var(--muted)',
                     borderColor: 'rgba(255, 255, 255, 0.1)',
                     '&.Mui-selected': {
                       backgroundColor: 'rgba(0, 240, 255, 0.15)',
-                      color: '#00F0FF',
+                      color: 'var(--action)',
                       borderColor: '#00F0FF',
                     },
                   },
@@ -3801,21 +3623,21 @@ function ReportsPage() {
         PaperProps={{
           sx: {
             borderRadius: 3,
-            background: 'linear-gradient(145deg, rgba(13, 21, 39, 0.98) 0%, rgba(7, 11, 18, 0.99) 100%)',
+            background: 'var(--paper)',
             border: '1px solid rgba(0, 240, 255, 0.2)',
-            backdropFilter: 'blur(20px)',
+            backdropFilter: 'none',
             minWidth: 420,
           },
         }}
       >
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1.5, pb: 1 }}>
-          <RocketLaunch sx={{ color: '#00F0FF' }} />
-          <Typography variant="h6" fontWeight={800} sx={{ color: '#F8FAFC' }}>
-            Run AI Security Pipeline
+          <RocketLaunch sx={{ color: 'var(--action)' }} />
+          <Typography variant="h6" fontWeight={800} sx={{ color: 'var(--ink)' }}>
+            Analyse report
           </Typography>
         </DialogTitle>
         <DialogContent>
-          <DialogContentText sx={{ color: '#94A3B8', mb: 2, fontSize: '0.85rem' }}>
+          <DialogContentText sx={{ color: 'var(--muted)', mb: 2, fontSize: '0.85rem' }}>
             Initiate multi-model extraction, CVSS vulnerability tagging, and ML risk clustering for this
             report?
           </DialogContentText>
@@ -3829,22 +3651,22 @@ function ReportsPage() {
               }}
             >
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-                <Description sx={{ color: '#00F0FF', fontSize: 20 }} />
-                <Typography variant="body2" fontWeight={700} sx={{ color: '#F8FAFC' }}>
+                <Description sx={{ color: 'var(--action)', fontSize: 20 }} />
+                <Typography variant="body2" fontWeight={700} sx={{ color: 'var(--ink)' }}>
                   {confirmDialog.report.original_filename}
                 </Typography>
               </Box>
-              <Typography variant="caption" sx={{ color: '#64748B', display: 'block', fontFamily: 'monospace' }}>
+              <Typography variant="caption" sx={{ color: 'var(--muted)', display: 'block', fontFamily: 'monospace' }}>
                 ID: {confirmDialog.report.report_id}
               </Typography>
-              <Typography variant="caption" sx={{ color: '#94A3B8', display: 'block', mt: 0.5 }}>
+              <Typography variant="caption" sx={{ color: 'var(--muted)', display: 'block', mt: 0.5 }}>
                 Size: {formatFileSize(confirmDialog.report.file_size)} • {confirmDialog.report.file_extension?.toUpperCase()}
               </Typography>
             </Box>
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
-          <Button onClick={closeConfirmDialog} sx={{ color: '#94A3B8', fontWeight: 600, textTransform: 'none' }}>
+          <Button onClick={closeConfirmDialog} sx={{ color: 'var(--muted)', fontWeight: 600, textTransform: 'none' }}>
             Cancel
           </Button>
           <Button
@@ -3852,17 +3674,17 @@ function ReportsPage() {
             variant="contained"
             startIcon={<RocketLaunch />}
             sx={{
-              background: 'linear-gradient(135deg, #00F0FF 0%, #0284C7 100%)',
-              color: '#070B12',
+              background: 'var(--action)',
+              color: 'var(--paper)',
               fontWeight: 800,
               px: 2.5,
               textTransform: 'none',
               '&:hover': {
-                background: 'linear-gradient(135deg, #38BDF8 0%, #0369A1 100%)',
+                background: 'var(--action)',
               },
             }}
           >
-            Launch Pipeline
+            Start analysis
           </Button>
         </DialogActions>
       </Dialog>
@@ -3879,4 +3701,3 @@ function ReportsPage() {
 }
 
 export default ReportsPage;
-

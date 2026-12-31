@@ -154,7 +154,7 @@ function UserManagementPage() {
               label={r}
               size="small"
               color={r === 'ADMIN' ? 'error' : r === 'AUDITOR' ? 'primary' : 'default'}
-              sx={{ fontWeight: 600, fontSize: '0.65rem' }}
+              sx={{ fontWeight: 600, fontSize: '0.8125rem' }}
             />
           ))}
         </Box>
@@ -193,12 +193,12 @@ function UserManagementPage() {
       renderCell: (params) => (
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', height: '100%', width: '100%' }}>
           <Tooltip title="Edit">
-            <IconButton size="small" onClick={() => handleOpenEdit(params.row)} sx={{ color: '#00D4FF' }}>
+            <IconButton size="small" onClick={() => handleOpenEdit(params.row)} sx={{ color: 'var(--action)' }}>
               <Edit fontSize="small" />
             </IconButton>
           </Tooltip>
           <Tooltip title="Deactivate">
-            <IconButton size="small" onClick={() => handleDelete(params.row.user_id)} sx={{ color: '#FF1744' }}>
+            <IconButton size="small" onClick={() => handleDelete(params.row.user_id)} sx={{ color: 'var(--danger)' }}>
               <Delete fontSize="small" />
             </IconButton>
           </Tooltip>
@@ -211,11 +211,11 @@ function UserManagementPage() {
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
         <Box>
-          <Typography variant="h4" fontWeight={800} sx={{ mb: 0.5 , background: '-webkit-linear-gradient(45deg, #00D4FF, #00E676)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent'}}>
-            User Management
+          <Typography variant="h4" fontWeight={800} sx={{ mb: 0.5 , color: 'text.primary'}}>
+            Users and roles
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Manage system users and their roles
+            Review user accounts and assigned roles before granting or changing access.
           </Typography>
         </Box>
         <Button
@@ -224,7 +224,7 @@ function UserManagementPage() {
           startIcon={<Add />}
           onClick={handleOpenCreate}
         >
-          Add User
+          Add user
         </Button>
       </Box>
 
@@ -271,7 +271,7 @@ function UserManagementPage() {
           sx: {
             background: isLight ? '#FFFFFF' : 'rgba(17, 24, 39, 0.95)',
             border: isLight ? '1px solid rgba(15, 23, 42, 0.1)' : '1px solid rgba(255, 255, 255, 0.1)',
-            backdropFilter: 'blur(20px)',
+            backdropFilter: 'none',
             borderRadius: 3,
           },
         }}

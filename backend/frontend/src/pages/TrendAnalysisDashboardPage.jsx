@@ -248,8 +248,8 @@ export default function TrendAnalysisDashboardPage() {
   if (loadingInitial) {
     return (
       <Box sx={{ p: 1 }}>
-        <Typography variant="h4" sx={{ fontWeight: 800, mb: 3, background: 'linear-gradient(135deg, #00D4FF, #00E676)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-          Cybersecurity Audit Trend Analysis & Time-Series Forecasting
+        <Typography variant="h4" sx={{ fontWeight: 800, mb: 3, color: 'text.primary' }}>
+          Trends and forecasts
         </Typography>
         <Skeleton variant="rounded" height={160} sx={{ mb: 3, borderRadius: 3 }} />
         <Skeleton variant="rounded" height={80} sx={{ mb: 3, borderRadius: 2 }} />
@@ -270,11 +270,11 @@ export default function TrendAnalysisDashboardPage() {
       {/* Header */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
         <Box>
-          <Typography variant="h4" sx={{ fontWeight: 800, letterSpacing: '-0.02em', background: 'linear-gradient(135deg, #00D4FF 0%, #00E676 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-            Trend Analysis & Time-Series Forecasting
+          <Typography variant="h4" sx={{ fontWeight: 800, letterSpacing: '-0.02em', color: 'text.primary' }}>
+            Trends and forecasts
           </Typography>
-          <Typography variant="body2" sx={{ color: '#94A3B8', mt: 0.5 }}>
-            Powered by <strong>Tri-Model Foundation AI</strong> (Google TimeFM 3.0, Amazon Chronos-2, Salesforce Moirai 2.0) and CERT-In / MeitY retest closure analytics across normalized audit evidence.
+          <Typography variant="body2" sx={{ color: 'var(--muted)', mt: 0.5 }}>
+            Compare past findings with forecast estimates. Check the reporting period and sample size before drawing conclusions.
           </Typography>
         </Box>
 
@@ -283,12 +283,12 @@ export default function TrendAnalysisDashboardPage() {
             <Chip
               label={currentRunData.forecast_results?.engine_name || 'TimesFM-3 Foundation Engine'}
               size="medium"
-              sx={{ bgcolor: 'rgba(0, 230, 118, 0.15)', color: '#00E676', border: '1px solid rgba(0, 230, 118, 0.35)', fontWeight: 700 }}
+              sx={{ bgcolor: 'rgba(0, 230, 118, 0.15)', color: 'var(--ok)', border: '1px solid rgba(0, 230, 118, 0.35)', fontWeight: 700 }}
             />
             <Chip
               label={`Run: ${String(currentRunData.run_id || '').substring(0, 8)} (${currentRunData.parameters?.frequency === 'W' ? 'Weekly' : 'Monthly'})`}
               size="medium"
-              sx={{ bgcolor: 'rgba(0, 212, 255, 0.1)', color: '#00D4FF', border: '1px solid rgba(0, 212, 255, 0.3)', fontWeight: 600 }}
+              sx={{ bgcolor: 'rgba(0, 212, 255, 0.1)', color: 'var(--action)', border: '1px solid rgba(0, 212, 255, 0.3)', fontWeight: 600 }}
             />
           </Box>
         )}
@@ -296,14 +296,14 @@ export default function TrendAnalysisDashboardPage() {
 
       {/* Error Alert */}
       {error && (
-        <Alert severity="error" sx={{ mb: 3, background: 'rgba(255, 23, 68, 0.1)', color: '#FF1744', border: '1px solid rgba(255, 23, 68, 0.3)' }} onClose={() => setError(null)}>
+        <Alert severity="error" sx={{ mb: 3, background: 'rgba(255, 23, 68, 0.1)', color: 'var(--danger)', border: '1px solid rgba(255, 23, 68, 0.3)' }} onClose={() => setError(null)}>
           {error}
         </Alert>
       )}
 
       {/* Global Warnings / Model Notices */}
       {warnings.length > 0 && (
-        <Alert severity="warning" icon={<WarningAmber />} sx={{ mb: 3, background: 'rgba(255, 145, 0, 0.08)', color: '#E2E8F0', border: '1px solid rgba(255, 145, 0, 0.25)' }}>
+        <Alert severity="warning" icon={<WarningAmber />} sx={{ mb: 3, background: 'rgba(255, 145, 0, 0.08)', color: 'var(--ink)', border: '1px solid rgba(255, 145, 0, 0.25)' }}>
           <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>Forecasting Model & Data Quality Notices:</Typography>
           <ul style={{ margin: 0, paddingLeft: 20 }}>
             {warnings.map((w, i) => (
@@ -340,7 +340,7 @@ export default function TrendAnalysisDashboardPage() {
 
       {/* No Run Executed Prompt */}
       {!currentRunData && !isRunning && (
-        <Alert severity="info" sx={{ mb: 3, background: 'rgba(0, 212, 255, 0.08)', color: '#E2E8F0', border: '1px solid rgba(0, 212, 255, 0.25)' }}>
+        <Alert severity="info" sx={{ mb: 3, background: 'rgba(0, 212, 255, 0.08)', color: 'var(--ink)', border: '1px solid rgba(0, 212, 255, 0.25)' }}>
           No trend analysis has been executed yet for this scope. Select your desired timeframe and parameters above, then click <strong>"Run TimesFM-3 Multivariate Forecast"</strong> to execute your first model run.
         </Alert>
       )}
@@ -358,7 +358,7 @@ export default function TrendAnalysisDashboardPage() {
         }}>
           <CardContent sx={{ p: 2 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.2 }}>
-              <Lightbulb sx={{ color: isLight ? '#0284C7' : '#00D4FF', fontSize: 20 }} />
+              <Lightbulb sx={{ color: isLight ? '#174F84' : '#9ACBFF', fontSize: 20 }} />
               <Typography variant="subtitle2" sx={{ fontWeight: 800, color: isLight ? '#0F172A' : '#E2E8F0' }}>
                 Executive Plain-Language Summary: What This Data Means
               </Typography>
@@ -366,7 +366,7 @@ export default function TrendAnalysisDashboardPage() {
             <Grid container spacing={2}>
               <Grid item xs={12} md={4}>
                 <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: isLight ? '#F8FAFC' : 'rgba(255,255,255,0.03)', border: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.06)', height: '100%' }}>
-                  <Typography variant="caption" sx={{ color: isLight ? '#0284C7' : '#00D4FF', fontWeight: 700, display: 'block', mb: 0.5 }}>
+                  <Typography variant="caption" sx={{ color: isLight ? '#174F84' : '#9ACBFF', fontWeight: 700, display: 'block', mb: 0.5 }}>
                     📈 VULNERABILITY WORKLOAD OUTLOOK
                   </Typography>
                   <Typography variant="body2" sx={{ color: isLight ? '#334155' : '#CBD5E1', fontSize: '0.8rem', lineHeight: 1.5 }}>
@@ -381,7 +381,7 @@ export default function TrendAnalysisDashboardPage() {
 
               <Grid item xs={12} md={4}>
                 <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: isLight ? '#F8FAFC' : 'rgba(255,255,255,0.03)', border: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.06)', height: '100%' }}>
-                  <Typography variant="caption" sx={{ color: '#FF1744', fontWeight: 700, display: 'block', mb: 0.5 }}>
+                  <Typography variant="caption" sx={{ color: 'var(--danger)', fontWeight: 700, display: 'block', mb: 0.5 }}>
                     🚨 HIGH-SEVERITY RISK EXPOSURE
                   </Typography>
                   <Typography variant="body2" sx={{ color: isLight ? '#334155' : '#CBD5E1', fontSize: '0.8rem', lineHeight: 1.5 }}>
@@ -392,7 +392,7 @@ export default function TrendAnalysisDashboardPage() {
 
               <Grid item xs={12} md={4}>
                 <Box sx={{ p: 1.5, borderRadius: 1.5, bgcolor: isLight ? '#F8FAFC' : 'rgba(255,255,255,0.03)', border: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.06)', height: '100%' }}>
-                  <Typography variant="caption" sx={{ color: '#00E676', fontWeight: 700, display: 'block', mb: 0.5 }}>
+                  <Typography variant="caption" sx={{ color: 'var(--ok)', fontWeight: 700, display: 'block', mb: 0.5 }}>
                     🛡️ FORMAL REMEDIATION VELOCITY
                   </Typography>
                   <Typography variant="body2" sx={{ color: isLight ? '#334155' : '#CBD5E1', fontSize: '0.8rem', lineHeight: 1.5 }}>
@@ -464,4 +464,3 @@ export default function TrendAnalysisDashboardPage() {
     </Box>
   );
 }
-

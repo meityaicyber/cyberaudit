@@ -30,7 +30,7 @@ function ChartCard({ title, icon, action, children, delay = 0, sx: sxProp = {}, 
           <Box className="drag-handle" {...dragHandleProps} sx={{ cursor: 'grab', display: 'flex', alignItems: 'center', color: 'text.secondary', '&:active': { cursor: 'grabbing' } }}>
             <DragIndicator sx={{ fontSize: 20 }} />
           </Box>
-          {icon && React.cloneElement(icon, { sx: { color: isLight ? '#0284C7' : '#00D4FF', fontSize: 20 } })}
+          {icon && React.cloneElement(icon, { sx: { color: isLight ? '#174F84' : '#9ACBFF', fontSize: 20 } })}
           <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '0.9rem' }}>
             {title}
           </Typography>
@@ -38,7 +38,7 @@ function ChartCard({ title, icon, action, children, delay = 0, sx: sxProp = {}, 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           {action}
           {onExpand && (
-            <IconButton size="small" onClick={onExpand} sx={{ color: 'text.secondary', '&:hover': { color: '#00D4FF', bgcolor: 'rgba(0,212,255,0.1)' } }}>
+            <IconButton size="small" onClick={onExpand} sx={{ color: 'text.secondary', '&:hover': { color: 'var(--action)', bgcolor: 'rgba(0,212,255,0.1)' } }}>
               <OpenInFull sx={{ fontSize: 18 }} />
             </IconButton>
           )}
@@ -123,8 +123,8 @@ export default function MLAnalyticsDashboardPage() {
   if (loading) {
     return (
       <Box>
-        <Typography variant="h4" fontWeight={800} sx={{ mb: 4, background: '-webkit-linear-gradient(45deg, #00D4FF, #00E676)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent'}}>
-          AI Risk Analytics
+        <Typography variant="h4" fontWeight={800} sx={{ mb: 4, color: 'text.primary'}}>
+          Risk analysis
         </Typography>
         <Grid container spacing={3}>
           <Grid item xs={12} md={6}><Skeleton variant="rounded" height={420} sx={{ borderRadius: 3 }} /></Grid>
@@ -155,9 +155,9 @@ export default function MLAnalyticsDashboardPage() {
               sx={{
                 borderColor: 'rgba(0, 212, 255, 0.3)',
                 bgcolor: 'rgba(0, 212, 255, 0.08)',
-                color: '#00D4FF',
+                color: 'var(--action)',
                 fontWeight: 600,
-                fontSize: '0.72rem',
+                fontSize: '0.8125rem',
                 py: 0.3,
                 px: 1.2,
                 borderRadius: 1.5,
@@ -201,7 +201,7 @@ export default function MLAnalyticsDashboardPage() {
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                             <Typography variant="body2">{task.days_open}d</Typography>
                             {task.sla_status === 'BREACHED' && (
-                              <Chip size="small" label="SLA" sx={{ height: 16, fontSize: '0.6rem', bgcolor: 'rgba(255,23,68,0.2)', color: '#FF1744', fontWeight: 800 }} />
+                              <Chip size="small" label="SLA" sx={{ height: 16, fontSize: '0.8125rem', bgcolor: 'rgba(255,23,68,0.2)', color: 'var(--danger)', fontWeight: 800 }} />
                             )}
                           </Box>
                         </TableCell>
@@ -236,7 +236,7 @@ export default function MLAnalyticsDashboardPage() {
             <Button
               size="small"
               onClick={() => setCurrentTab(1)}
-              sx={{ color: '#00D4FF', fontSize: '0.75rem', fontWeight: 700, textTransform: 'none' }}
+              sx={{ color: 'var(--action)', fontSize: '0.8125rem', fontWeight: 700, textTransform: 'none' }}
             >
               Configure Weights &gt;
             </Button>
@@ -259,9 +259,9 @@ export default function MLAnalyticsDashboardPage() {
               sx={{
                 borderColor: 'rgba(255, 23, 68, 0.35)',
                 bgcolor: 'rgba(255, 23, 68, 0.08)',
-                color: '#FF1744',
+                color: 'var(--danger)',
                 fontWeight: 600,
-                fontSize: '0.72rem',
+                fontSize: '0.8125rem',
                 py: 0.3,
                 px: 1.2,
                 borderRadius: 1.5,
@@ -308,14 +308,14 @@ export default function MLAnalyticsDashboardPage() {
                               {report.agency_name}
                             </Typography>
                             {report.cert_in_empanelled && (
-                              <Chip size="small" label="CERT-In" sx={{ height: 16, fontSize: '0.6rem', bgcolor: 'rgba(0,212,255,0.15)', color: '#00D4FF', mt: 0.3 }} />
+                              <Chip size="small" label="CERT-In" sx={{ height: 16, fontSize: '0.8125rem', bgcolor: 'rgba(0,212,255,0.15)', color: 'var(--action)', mt: 0.3 }} />
                             )}
                           </TableCell>
                           <TableCell>
                             {report.is_anomaly ? (
-                              <Chip size="small" label="Outlier" color="error" sx={{ height: 20, fontSize: '0.7rem', fontWeight: 800 }} />
+                              <Chip size="small" label="Outlier" color="error" sx={{ height: 20, fontSize: '0.8125rem', fontWeight: 800 }} />
                             ) : (
-                              <Chip size="small" label="Normal" color="success" sx={{ height: 20, fontSize: '0.7rem', fontWeight: 800 }} />
+                              <Chip size="small" label="Normal" color="success" sx={{ height: 20, fontSize: '0.8125rem', fontWeight: 800 }} />
                             )}
                           </TableCell>
                           <TableCell>
@@ -342,9 +342,9 @@ export default function MLAnalyticsDashboardPage() {
                 <Button
                   size="small"
                   onClick={() => setCurrentTab(2)}
-                  sx={{ color: '#FF1744', fontSize: '0.75rem', fontWeight: 700, textTransform: 'none' }}
+                  sx={{ color: 'var(--danger)', fontSize: '0.8125rem', fontWeight: 700, textTransform: 'none' }}
                 >
-                  Deep Telemetry &gt;
+                  View details
                 </Button>
               </Box>
             </Box>
@@ -361,11 +361,11 @@ export default function MLAnalyticsDashboardPage() {
       {/* ═══════ PAGE TITLE ═══════ */}
       <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Assessment sx={{ fontSize: 40, color: '#00D4FF' }} />
+          <Assessment sx={{ fontSize: 40, color: 'var(--action)' }} />
           <Box>
-            <Typography variant="h4" fontWeight={800}>AI Risk Analytics & Intelligence</Typography>
+            <Typography variant="h4" fontWeight={800}>Risk analysis</Typography>
             <Typography variant="body2" color="text.secondary">
-              Production-Grade MCDA Prioritization, Unsupervised Anomaly Detection, and Neural HDBSCAN Clustering
+              Review priority findings, unusual patterns and related reports. Verify flagged items against the original audit evidence.
             </Typography>
           </Box>
         </Box>
@@ -381,14 +381,14 @@ export default function MLAnalyticsDashboardPage() {
           variant="scrollable"
           scrollButtons="auto"
           sx={{
-            '& .MuiTabs-indicator': { backgroundColor: isLight ? '#0284C7' : '#00D4FF', height: 3 },
+            '& .MuiTabs-indicator': { backgroundColor: isLight ? '#174F84' : '#9ACBFF', height: 3 },
             '& .MuiTab-root': {
               color: 'text.secondary',
               fontWeight: 700,
               fontSize: '0.88rem',
               textTransform: 'none',
               minHeight: 48,
-              '&.Mui-selected': { color: isLight ? '#0284C7' : '#00D4FF' },
+              '&.Mui-selected': { color: isLight ? '#174F84' : '#9ACBFF' },
               '&:hover': { color: isLight ? '#0F172A' : '#E2E8F0' },
             },
           }}
@@ -424,7 +424,7 @@ export default function MLAnalyticsDashboardPage() {
                       size="small"
                       variant="outlined"
                       onClick={() => setCurrentTab(1)}
-                      sx={{ borderColor: topTask ? 'rgba(255,23,68,0.3)' : (isLight ? 'rgba(15, 23, 42, 0.15)' : 'rgba(255,255,255,0.1)'), color: topTask ? '#FF1744' : 'text.secondary', fontSize: '0.7rem', fontWeight: 700 }}
+                      sx={{ borderColor: topTask ? 'rgba(255,23,68,0.3)' : (isLight ? 'rgba(15, 23, 42, 0.15)' : 'rgba(255,255,255,0.1)'), color: topTask ? '#FF1744' : 'text.secondary', fontSize: '0.8125rem', fontWeight: 700 }}
                     >
                       View Queue
                     </Button>
@@ -439,7 +439,7 @@ export default function MLAnalyticsDashboardPage() {
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Box>
                       <Typography variant="caption" color="text.secondary" fontWeight={700}>CRITICAL QUEUE</Typography>
-                      <Typography variant="h5" fontWeight={900} sx={{ color: (prioritize?.summary?.p1_count ?? 0) > 0 ? (isLight ? '#D97706' : '#FF9100') : 'text.secondary', my: 0.3 }}>
+                      <Typography variant="h5" fontWeight={900} sx={{ color: (prioritize?.summary?.p1_count ?? 0) > 0 ? (isLight ? '#884500' : '#FFCA7D') : 'text.secondary', my: 0.3 }}>
                         {prioritize?.summary?.p1_count ?? 0} Urgent
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
@@ -450,7 +450,7 @@ export default function MLAnalyticsDashboardPage() {
                       size="small"
                       variant="outlined"
                       onClick={() => setCurrentTab(1)}
-                      sx={{ borderColor: (prioritize?.summary?.p1_count ?? 0) > 0 ? (isLight ? 'rgba(217, 119, 6, 0.4)' : 'rgba(255,145,0,0.3)') : (isLight ? 'rgba(15, 23, 42, 0.15)' : 'rgba(255,255,255,0.1)'), color: (prioritize?.summary?.p1_count ?? 0) > 0 ? (isLight ? '#D97706' : '#FF9100') : 'text.secondary', fontSize: '0.7rem', fontWeight: 700 }}
+                      sx={{ borderColor: (prioritize?.summary?.p1_count ?? 0) > 0 ? (isLight ? 'rgba(217, 119, 6, 0.4)' : 'rgba(255,145,0,0.3)') : (isLight ? 'rgba(15, 23, 42, 0.15)' : 'rgba(255,255,255,0.1)'), color: (prioritize?.summary?.p1_count ?? 0) > 0 ? (isLight ? '#884500' : '#FFCA7D') : 'text.secondary', fontSize: '0.8125rem', fontWeight: 700 }}
                     >
                       Configure
                     </Button>
@@ -465,7 +465,7 @@ export default function MLAnalyticsDashboardPage() {
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Box>
                       <Typography variant="caption" color="text.secondary" fontWeight={700}>FLAGGED OUTLIERS</Typography>
-                      <Typography variant="h5" fontWeight={900} sx={{ color: isLight ? '#0284C7' : '#00D4FF', my: 0.3 }}>
+                      <Typography variant="h5" fontWeight={900} sx={{ color: isLight ? '#174F84' : '#9ACBFF', my: 0.3 }}>
                         {anomalies?.anomalies_detected ?? 0} Reports
                       </Typography>
                       <Typography variant="caption" color="text.secondary">Isolation Forest flags</Typography>
@@ -474,7 +474,7 @@ export default function MLAnalyticsDashboardPage() {
                       size="small"
                       variant="outlined"
                       onClick={() => setCurrentTab(2)}
-                      sx={{ borderColor: isLight ? 'rgba(2, 132, 199, 0.35)' : 'rgba(0,212,255,0.3)', color: isLight ? '#0284C7' : '#00D4FF', fontSize: '0.7rem', fontWeight: 700 }}
+                      sx={{ borderColor: isLight ? 'rgba(2, 132, 199, 0.35)' : 'rgba(0,212,255,0.3)', color: isLight ? '#174F84' : '#9ACBFF', fontSize: '0.8125rem', fontWeight: 700 }}
                     >
                       Inspect
                     </Button>
@@ -489,7 +489,7 @@ export default function MLAnalyticsDashboardPage() {
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Box>
                       <Typography variant="caption" color="text.secondary" fontWeight={700}>NEURAL CLUSTERING</Typography>
-                      <Typography variant="h6" fontWeight={800} sx={{ color: isLight ? '#059669' : '#00E676', my: 0.3 }}>
+                      <Typography variant="h6" fontWeight={800} sx={{ color: isLight ? '#196642' : '#89D8AB', my: 0.3 }}>
                         HDBSCAN SBERT
                       </Typography>
                       <Typography variant="caption" color="text.secondary">Semantic grouping</Typography>
@@ -498,7 +498,7 @@ export default function MLAnalyticsDashboardPage() {
                       size="small"
                       variant="outlined"
                       onClick={() => setCurrentTab(3)}
-                      sx={{ borderColor: isLight ? 'rgba(5, 150, 105, 0.35)' : 'rgba(0,230,118,0.3)', color: isLight ? '#059669' : '#00E676', fontSize: '0.7rem', fontWeight: 700 }}
+                      sx={{ borderColor: isLight ? 'rgba(5, 150, 105, 0.35)' : 'rgba(0,230,118,0.3)', color: isLight ? '#196642' : '#89D8AB', fontSize: '0.8125rem', fontWeight: 700 }}
                     >
                       Clusters
                     </Button>
