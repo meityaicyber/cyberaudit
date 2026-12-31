@@ -263,7 +263,7 @@ export default function ForecastingConfigConsole({
               p: 1.2,
               borderRadius: 2,
               bgcolor: `${activeModelMeta.color}15`,
-              color: activeModelMeta.color,
+              color: 'var(--ink)',
               display: 'flex',
             }}
           >
@@ -279,7 +279,7 @@ export default function ForecastingConfigConsole({
                 label={activeModelMeta.name}
                 sx={{
                   bgcolor: `${activeModelMeta.color}20`,
-                  color: activeModelMeta.color,
+                  color: 'var(--ink)',
                   border: `1px solid ${activeModelMeta.color}40`,
                   fontWeight: 800,
                   fontSize: '0.72rem',
@@ -319,7 +319,7 @@ export default function ForecastingConfigConsole({
               startIcon={<CompareArrows />}
               onClick={onOpenCompare}
               sx={{
-                color: '#00D4FF',
+                color: 'var(--action)',
                 borderColor: 'rgba(0, 212, 255, 0.3)',
                 fontWeight: 700,
                 textTransform: 'none',
@@ -336,7 +336,7 @@ export default function ForecastingConfigConsole({
             onClick={() => setExpanded(!expanded)}
             endIcon={expanded ? <ExpandLess /> : <ExpandMore />}
             sx={{
-              color: '#94A3B8',
+              color: 'var(--muted)',
               borderColor: 'rgba(255,255,255,0.15)',
               fontWeight: 700,
               textTransform: 'none',
@@ -373,8 +373,8 @@ export default function ForecastingConfigConsole({
         <CardContent sx={{ p: { xs: 2.5, md: 3 } }}>
           {/* Quick Presets Bar */}
           <Box sx={{ mb: 3 }}>
-            <Typography variant="caption" sx={{ color: '#94A3B8', fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5, display: 'flex', alignItems: 'center', gap: 0.8, mb: 1.2 }}>
-              <AutoAwesome sx={{ fontSize: 16, color: '#FFD600' }} />
+            <Typography variant="caption" sx={{ color: 'var(--muted)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5, display: 'flex', alignItems: 'center', gap: 0.8, mb: 1.2 }}>
+              <AutoAwesome sx={{ fontSize: 16, color: 'var(--warn)' }} />
               Quick Model Presets:
             </Typography>
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -430,14 +430,14 @@ export default function ForecastingConfigConsole({
                   fontSize: '0.75rem',
                 }}
               />
-              <IconButton size="small" onClick={resetDefaults} sx={{ color: '#64748B', '&:hover': { color: '#E2E8F0' } }} title="Reset to Defaults">
+              <IconButton size="small" onClick={resetDefaults} sx={{ color: '#64748B', '&:hover': { color: 'var(--ink)' } }} title="Reset to Defaults">
                 <RestartAlt sx={{ fontSize: 18 }} />
               </IconButton>
             </Box>
           </Box>
 
           {/* ════════ SECTION 1: MODEL SELECTION CARDS ════════ */}
-          <Typography variant="caption" sx={{ color: '#94A3B8', fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', mb: 1.5 }}>
+          <Typography variant="caption" sx={{ color: 'var(--muted)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', mb: 1.5 }}>
             1. Select Forecasting Engine:
           </Typography>
 
@@ -467,12 +467,12 @@ export default function ForecastingConfigConsole({
                   >
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Box sx={{ color: m.color, display: 'flex' }}>{m.icon}</Box>
+                        <Box sx={{ color: 'var(--ink)', display: 'flex' }}>{m.icon}</Box>
                         <Typography variant="subtitle2" fontWeight={800} sx={{ color: isSelected ? (isLight ? '#0F172A' : '#FFFFFF') : (isLight ? '#334155' : '#CBD5E1') }}>
                           {m.name}
                         </Typography>
                       </Box>
-                      {isSelected && <CheckCircle sx={{ color: m.color, fontSize: 18 }} />}
+                      {isSelected && <CheckCircle sx={{ color: 'var(--ink)', fontSize: 18 }} />}
                     </Box>
 
                     <Chip
@@ -483,7 +483,7 @@ export default function ForecastingConfigConsole({
                         fontSize: '0.62rem',
                         fontWeight: 800,
                         bgcolor: `${m.color}15`,
-                        color: m.color,
+                        color: 'var(--ink)',
                         border: `1px solid ${m.color}35`,
                         mb: 1,
                       }}
@@ -501,7 +501,7 @@ export default function ForecastingConfigConsole({
           <Divider sx={{ borderColor: 'rgba(255,255,255,0.08)', my: 2.5 }} />
 
           {/* ════════ SECTION 2: DYNAMIC TARGET CHANNEL SELECTION ════════ */}
-          <Typography variant="caption" sx={{ color: '#94A3B8', fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', mb: 1.5 }}>
+          <Typography variant="caption" sx={{ color: 'var(--muted)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5, display: 'block', mb: 1.5 }}>
             2. Target Risk Channels (Multivariate Channels to Forecast):
           </Typography>
 
@@ -533,7 +533,7 @@ export default function ForecastingConfigConsole({
 
           {/* ════════ SECTION 3: MODEL-SPECIFIC HYPERPARAMETERS ════════ */}
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-            <Typography variant="caption" sx={{ color: '#94A3B8', fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+            <Typography variant="caption" sx={{ color: 'var(--muted)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.5 }}>
               3. {activeModelMeta.name} Hyperparameters & Horizon:
             </Typography>
 
@@ -543,7 +543,7 @@ export default function ForecastingConfigConsole({
               startIcon={<Science />}
               onClick={handleRunSensitivitySweep}
               disabled={optimizing}
-              sx={{ color: '#00D4FF', fontSize: '0.75rem', fontWeight: 700, textTransform: 'none' }}
+              sx={{ color: 'var(--action)', fontSize: '0.75rem', fontWeight: 700, textTransform: 'none' }}
             >
               {optimizing ? 'Evaluating Horizons...' : 'Evaluate Horizon Stability (Sweep)'}
             </Button>
@@ -552,7 +552,7 @@ export default function ForecastingConfigConsole({
           <Grid container spacing={3} sx={{ mb: 2 }}>
             {/* Common Horizon Slider */}
             <Grid item xs={12} sm={6} md={3}>
-              <Typography variant="caption" sx={{ color: '#94A3B8', fontWeight: 700, display: 'block', mb: 1 }}>
+              <Typography variant="caption" sx={{ color: 'var(--muted)', fontWeight: 700, display: 'block', mb: 1 }}>
                 Forecast Horizon: <strong>{currentModelParams.horizon || 6} Steps</strong>
               </Typography>
               <Slider
@@ -572,7 +572,7 @@ export default function ForecastingConfigConsole({
             {/* TimeFM Specific: Context Length */}
             {selectedModel === 'TIMEFM_3' && (
               <Grid item xs={12} sm={6} md={3}>
-                <Typography variant="caption" sx={{ color: '#94A3B8', fontWeight: 700, display: 'block', mb: 1 }}>
+                <Typography variant="caption" sx={{ color: 'var(--muted)', fontWeight: 700, display: 'block', mb: 1 }}>
                   Context Length: <strong>{currentModelParams.context_length || 18} Periods</strong>
                 </Typography>
                 <Slider
@@ -594,7 +594,7 @@ export default function ForecastingConfigConsole({
             {selectedModel === 'CHRONOS_2' && (
               <>
                 <Grid item xs={12} sm={6} md={3}>
-                  <Typography variant="caption" sx={{ color: '#94A3B8', fontWeight: 700, display: 'block', mb: 1 }}>
+                  <Typography variant="caption" sx={{ color: 'var(--muted)', fontWeight: 700, display: 'block', mb: 1 }}>
                     Sample Trajectories: <strong>{currentModelParams.num_samples || 50} Paths</strong>
                   </Typography>
                   <Slider
@@ -612,7 +612,7 @@ export default function ForecastingConfigConsole({
                 </Grid>
 
                 <Grid item xs={12} sm={6} md={3}>
-                  <Typography variant="caption" sx={{ color: '#94A3B8', fontWeight: 700, display: 'block', mb: 1 }}>
+                  <Typography variant="caption" sx={{ color: 'var(--muted)', fontWeight: 700, display: 'block', mb: 1 }}>
                     Sampling Temperature: <strong>{currentModelParams.temperature || 0.8}</strong>
                   </Typography>
                   <Slider
@@ -636,13 +636,13 @@ export default function ForecastingConfigConsole({
               <>
                 <Grid item xs={12} sm={6} md={3}>
                   <FormControl fullWidth size="small">
-                    <InputLabel id="patch-label" sx={{ color: '#94A3B8' }}>Temporal Patch Size</InputLabel>
+                    <InputLabel id="patch-label" sx={{ color: 'var(--muted)' }}>Temporal Patch Size</InputLabel>
                     <Select
                       labelId="patch-label"
                       value={currentModelParams.patch_size || 16}
                       label="Temporal Patch Size"
                       onChange={(e) => handleParamChange('patch_size', e.target.value)}
-                      sx={{ color: '#F1F5F9' }}
+                      sx={{ color: 'var(--ink)' }}
                     >
                       <MenuItem value={8}>8 Steps (High Granularity)</MenuItem>
                       <MenuItem value={16}>16 Steps (Balanced Default)</MenuItem>
@@ -655,7 +655,7 @@ export default function ForecastingConfigConsole({
                 </Grid>
 
                 <Grid item xs={12} sm={6} md={3}>
-                  <Typography variant="caption" sx={{ color: '#94A3B8', fontWeight: 700, display: 'block', mb: 1 }}>
+                  <Typography variant="caption" sx={{ color: 'var(--muted)', fontWeight: 700, display: 'block', mb: 1 }}>
                     Quantile Samples: <strong>{currentModelParams.num_samples || 100} Samples</strong>
                   </Typography>
                   <Slider
@@ -678,13 +678,13 @@ export default function ForecastingConfigConsole({
             {selectedModel === 'ENSEMBLE' && (
               <Grid item xs={12} sm={6} md={3}>
                 <FormControl fullWidth size="small">
-                  <InputLabel id="strat-label" sx={{ color: '#94A3B8' }}>Consensus Strategy</InputLabel>
+                  <InputLabel id="strat-label" sx={{ color: 'var(--muted)' }}>Consensus Strategy</InputLabel>
                   <Select
                     labelId="strat-label"
                     value={currentModelParams.selection_strategy || 'best_backtest'}
                     label="Consensus Strategy"
                     onChange={(e) => handleParamChange('selection_strategy', e.target.value)}
-                    sx={{ color: '#F1F5F9' }}
+                    sx={{ color: 'var(--ink)' }}
                   >
                     <MenuItem value="best_backtest">Best Backtested Model (Winner takes all)</MenuItem>
                     <MenuItem value="inverse_wape_weighted">Inverse-WAPE Weighted Blend</MenuItem>
@@ -702,7 +702,7 @@ export default function ForecastingConfigConsole({
             <Box sx={{ mt: 2, p: 2, bgcolor: 'rgba(0, 212, 255, 0.04)', border: '1px solid rgba(0, 212, 255, 0.2)', borderRadius: 2 }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5, flexWrap: 'wrap', gap: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <ShowChart sx={{ color: '#00D4FF' }} />
+                  <ShowChart sx={{ color: 'var(--action)' }} />
                   <Typography variant="subtitle2" fontWeight={800} color="#00D4FF">
                     Horizon Reliability Analysis (Sweep Results)
                   </Typography>
@@ -710,7 +710,7 @@ export default function ForecastingConfigConsole({
                 <Chip
                   size="small"
                   label={`Optimal Horizon: ${sweepResult.optimal_horizon} Steps (WAPE: ${sweepResult.optimal_wape})`}
-                  sx={{ bgcolor: 'rgba(0, 230, 118, 0.15)', color: '#00E676', border: '1px solid rgba(0, 230, 118, 0.35)', fontWeight: 800 }}
+                  sx={{ bgcolor: 'rgba(0, 230, 118, 0.15)', color: 'var(--ok)', border: '1px solid rgba(0, 230, 118, 0.35)', fontWeight: 800 }}
                 />
               </Box>
 
@@ -718,8 +718,8 @@ export default function ForecastingConfigConsole({
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={sweepResult.sweep_curve} margin={{ top: 5, right: 20, left: -20, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                    <XAxis dataKey="horizon_label" stroke="#64748B" tick={{ fontSize: 11 }} />
-                    <YAxis stroke="#64748B" tick={{ fontSize: 11 }} domain={['auto', 'auto']} />
+                    <XAxis minTickGap={18} tickMargin={6} dataKey="horizon_label" stroke="var(--muted)" tick={{ fontSize: 11 }} />
+                    <YAxis tickMargin={6} stroke="var(--muted)" tick={{ fontSize: 11 }} domain={['auto', 'auto']} />
                     <RechartsTooltip
                       contentStyle={{ bgcolor: '#0B1120', border: '1px solid rgba(0,212,255,0.3)', borderRadius: 8, fontSize: '0.75rem' }}
                     />

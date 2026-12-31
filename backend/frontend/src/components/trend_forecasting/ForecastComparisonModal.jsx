@@ -150,13 +150,13 @@ export default function ForecastComparisonModal({ open, onClose, runId1, runId2 
           p: 2.5,
           borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.08)',
           display: 'flex',
-          justifyContent: 'space-between',
+          justifyContent: 'space-between', gap: 1, overflowWrap: 'anywhere',
           alignItems: 'center',
           background: isLight ? '#F8FAFC' : 'linear-gradient(90deg, rgba(13,21,39,0.95) 0%, rgba(15,23,42,0.95) 100%)',
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Box sx={{ p: 1, borderRadius: 2, bgcolor: 'rgba(0, 212, 255, 0.1)', color: '#00D4FF', display: 'flex' }}>
+          <Box sx={{ p: 1, borderRadius: 2, bgcolor: 'rgba(0, 212, 255, 0.1)', color: 'var(--action)', display: 'flex' }}>
             <CompareArrows />
           </Box>
           <Box>
@@ -176,7 +176,7 @@ export default function ForecastComparisonModal({ open, onClose, runId1, runId2 
       <DialogContent sx={{ p: { xs: 2, md: 3 } }}>
         {loading && (
           <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 8 }}>
-            <CircularProgress sx={{ color: '#00D4FF' }} />
+            <CircularProgress sx={{ color: 'var(--action)' }} />
           </Box>
         )}
 
@@ -201,7 +201,7 @@ export default function ForecastComparisonModal({ open, onClose, runId1, runId2 
                 >
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Chip label="RUN A" size="small" sx={{ bgcolor: 'rgba(0, 230, 118, 0.2)', color: '#00E676', fontWeight: 800 }} />
+                      <Chip label="RUN A" size="small" sx={{ bgcolor: 'rgba(0, 230, 118, 0.2)', color: 'var(--ok)', fontWeight: 800 }} />
                       <Typography variant="subtitle2" fontWeight={800} color="#F1F5F9">
                         {run1.engine_name}
                       </Typography>
@@ -232,7 +232,7 @@ export default function ForecastComparisonModal({ open, onClose, runId1, runId2 
                 >
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Chip label="RUN B" size="small" sx={{ bgcolor: 'rgba(0, 212, 255, 0.2)', color: '#00D4FF', fontWeight: 800 }} />
+                      <Chip label="RUN B" size="small" sx={{ bgcolor: 'rgba(0, 212, 255, 0.2)', color: 'var(--action)', fontWeight: 800 }} />
                       <Typography variant="subtitle2" fontWeight={800} color="#F1F5F9">
                         {run2.engine_name}
                       </Typography>
@@ -334,8 +334,8 @@ export default function ForecastComparisonModal({ open, onClose, runId1, runId2 
                       Trajectory Comparison: {currentChannel.target_label}
                     </Typography>
                     <Box sx={{ display: 'flex', gap: 1 }}>
-                      <Chip size="small" label={`Run A WAPE: ${(currentChannel.run1_wape * 100).toFixed(1)}%`} sx={{ bgcolor: 'rgba(0, 230, 118, 0.15)', color: '#00E676', fontWeight: 700 }} />
-                      <Chip size="small" label={`Run B WAPE: ${(currentChannel.run2_wape * 100).toFixed(1)}%`} sx={{ bgcolor: 'rgba(0, 212, 255, 0.15)', color: '#00D4FF', fontWeight: 700 }} />
+                      <Chip size="small" label={`Run A WAPE: ${(currentChannel.run1_wape * 100).toFixed(1)}%`} sx={{ bgcolor: 'rgba(0, 230, 118, 0.15)', color: 'var(--ok)', fontWeight: 700 }} />
+                      <Chip size="small" label={`Run B WAPE: ${(currentChannel.run2_wape * 100).toFixed(1)}%`} sx={{ bgcolor: 'rgba(0, 212, 255, 0.15)', color: 'var(--action)', fontWeight: 700 }} />
                     </Box>
                   </Box>
 
@@ -343,10 +343,10 @@ export default function ForecastComparisonModal({ open, onClose, runId1, runId2 
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={currentChannel.trajectory} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke={isLight ? 'rgba(15, 23, 42, 0.06)' : 'rgba(255,255,255,0.05)'} />
-                        <XAxis dataKey="period" stroke={isLight ? '#64748B' : '#64748B'} tick={{ fontSize: 11 }} />
-                        <YAxis stroke={isLight ? '#64748B' : '#64748B'} tick={{ fontSize: 11 }} domain={['auto', 'auto']} />
+                        <XAxis minTickGap={18} tickMargin={6} dataKey="period" stroke="var(--muted)" tick={{ fontSize: 11 }} />
+                        <YAxis tickMargin={6} stroke="var(--muted)" tick={{ fontSize: 11 }} domain={['auto', 'auto']} />
                         <RechartsTooltip contentStyle={{ backgroundColor: isLight ? '#FFFFFF' : '#0B1120', border: isLight ? '1px solid rgba(15, 23, 42, 0.1)' : '1px solid rgba(255,255,255,0.2)', borderRadius: 8, color: isLight ? '#0F172A' : '#F1F5F9' }} />
-                        <Legend wrapperStyle={{ fontSize: '0.75rem', paddingTop: 8 }} />
+                        <Legend formatter={value => <span style={{ color: 'var(--ink)', overflowWrap: 'anywhere' }}>{value}</span>} wrapperStyle={{ fontSize: '0.75rem', paddingTop: 8 }} />
                         <Line type="monotone" dataKey="run1_pred" name={`Run A: ${run1.engine_name}`} stroke="#00E676" strokeWidth={2.5} dot={{ r: 4, fill: '#00E676' }} />
                         <Line type="monotone" dataKey="run2_pred" name={`Run B: ${run2.engine_name}`} stroke="#00D4FF" strokeWidth={2.5} strokeDasharray="5 5" dot={{ r: 4, fill: '#00D4FF' }} />
                       </LineChart>
@@ -379,8 +379,8 @@ export default function ForecastComparisonModal({ open, onClose, runId1, runId2 
                   {channels.map((ch) => (
                     <TableRow key={ch.target_key} hover sx={{ '&:hover': { bgcolor: isLight ? 'rgba(15, 23, 42, 0.02)' : 'rgba(255,255,255,0.02)' } }}>
                       <TableCell sx={{ fontWeight: 700, color: isLight ? '#0F172A' : '#F1F5F9' }}>{ch.target_label}</TableCell>
-                      <TableCell sx={{ color: '#00E676', fontWeight: 700 }}>{(ch.run1_wape * 100).toFixed(1)}%</TableCell>
-                      <TableCell sx={{ color: '#00D4FF', fontWeight: 700 }}>{(ch.run2_wape * 100).toFixed(1)}%</TableCell>
+                      <TableCell sx={{ color: 'var(--ok)', fontWeight: 700 }}>{(ch.run1_wape * 100).toFixed(1)}%</TableCell>
+                      <TableCell sx={{ color: 'var(--action)', fontWeight: 700 }}>{(ch.run2_wape * 100).toFixed(1)}%</TableCell>
                       <TableCell>{renderDeltaChip(ch.delta_wape, false, 3)}</TableCell>
                       <TableCell>±{ch.run1_mae}</TableCell>
                       <TableCell>±{ch.run2_mae}</TableCell>
