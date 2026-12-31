@@ -87,10 +87,10 @@ export default function Layout() {
 
   const rail = compact && !mobile;
   const navigation = (
-    <nav aria-label="Main navigation" className={rail ? 'side compact' : 'side'}>
+    <nav aria-label="Main navigation" id="portal-navigation" className={rail ? 'side compact' : 'side'}>
       <div className="nav-head">
         {!rail && <strong>Menu</strong>}
-        <IconButton aria-label={mobile ? 'Close menu' : rail ? 'Expand menu' : 'Collapse menu'}
+        <IconButton aria-expanded={!rail} aria-label={mobile ? 'Close menu' : rail ? 'Expand menu' : 'Collapse menu'}
           onClick={() => mobile ? setOpen(false) : setCompact(!compact)}>
           {mobile ? <Close /> : rail ? <ChevronRight /> : <ChevronLeft />}
         </IconButton>
@@ -123,12 +123,12 @@ export default function Layout() {
         </div>
       </Masthead>
       <div className="command">
-        {mobile && <Button color="inherit" startIcon={<Menu />} aria-expanded={open} onClick={() => setOpen(true)}>Menu</Button>}
-        <div className="trail">
+        {mobile && <Button color="inherit" startIcon={<Menu />} aria-controls={open ? "portal-navigation" : undefined} aria-expanded={open} onClick={() => setOpen(true)}>Menu</Button>}
+        <nav className="trail" aria-label="Breadcrumb">
           {pathname !== '/dashboard' && <><Link to="/dashboard">Overview</Link> / </>}
           {detail && <><Link to="/reports">Audit reports</Link> / </>}
-          {title}
-        </div>
+          <span aria-current="page">{title}</span>
+        </nav>
         <form role="search" onSubmit={event => {
           event.preventDefault();
           if (query.trim()) navigate('/reports?q=' + encodeURIComponent(query.trim()));
@@ -139,9 +139,13 @@ export default function Layout() {
         </form>
       </div>
       <div className="workspace">
-        {mobile ? <Drawer open={open} onClose={() => setOpen(false)}>{navigation}</Drawer> : navigation}
+        {mobile ? <Drawer key={pathname} open={open} onClose={() => setOpen(false)}>{navigation}</Drawer> : navigation}
         <div className="sheet">
-          <Box component="main" id="content" tabIndex={-1} aria-label={title}><Outlet /></Box>
+          <Box component="main" id="content" tabIndex={-1} aria-label={title}>
+            <React.Suspense fallback={<div className="section-loading" role="status">Loading {title}…</div>}>
+              <Outlet />
+            </React.Suspense>
+          </Box>
           <Footer />
         </div>
       </div>
