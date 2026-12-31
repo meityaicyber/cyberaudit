@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Box, Backdrop, CircularProgress,
@@ -197,85 +198,6 @@ function GlassTooltip({ active, payload, label }) {
   );
 }
 
-/* ─────────────────── Animated Counter ─────────────────── */
-function AnimatedNumber({ value, duration = 1200 }) {
-  const [display, setDisplay] = useState(0);
-
-  useEffect(() => {
-    if (value == null) return;
-    const target = typeof value === 'string' ? parseFloat(value) : value;
-    if (isNaN(target)) {
-      setDisplay(value);
-      return;
-    }
-    let start = 0;
-    const startTime = performance.now();
-    function step(currentTime) {
-      const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      const current = Math.round(eased * target * 10) / 10;
-      setDisplay(Number.isInteger(target) ? Math.round(eased * target) : current);
-      if (progress < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }, [value, duration]);
-
-  return <>{display}</>;
-}
-
-/* ─────────────────── KPI Stat Card ─────────────────── */
-function KpiCard({ title, value, icon, color, delay = 0 }) {
-  return (
-    <Card
-      className="fade-in-up"
-      sx={{
-        animationDelay: `${delay}ms`,
-        position: 'relative',
-        overflow: 'hidden',
-        minHeight: 130,
-      }}
-    >
-      <CardContent sx={{ p: 2.5 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <Box>
-            <Typography
-              variant="caption"
-              sx={{ color: 'text.secondary', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.8125rem' }}
-            >
-              {title}
-            </Typography>
-            <Typography variant="h3" sx={{ fontWeight: 800, color: 'var(--ink)', mt: 0.5 }}>
-              <AnimatedNumber value={value} />
-            </Typography>
-          </Box>
-          <Box
-            sx={{
-              p: 1.2,
-              borderRadius: 2,
-              background: alpha(color, 0.12),
-              display: 'flex',
-            }}
-          >
-            {React.cloneElement(icon, { sx: { fontSize: 26, color: 'var(--action)' } })}
-          </Box>
-        </Box>
-      </CardContent>
-      <Box
-        sx={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          height: 3,
-          background: `linear-gradient(90deg, ${color}, transparent)`,
-        }}
-      />
-    </Card>
-  );
-}
-
-/* ─────────────────── Chart Card Wrapper ─────────────────── */
 function ChartCard({ title, icon, children, delay = 0, sx: sxProp = {}, onExpand, dragHandleProps = {} }) {
   const theme = useTheme();
   const isLight = theme.palette.mode === 'light';
@@ -375,6 +297,7 @@ function renderDonutLabel({ cx, cy, midAngle, innerRadius, outerRadius, percent 
    MAIN PAGE COMPONENT
    ═══════════════════════════════════════════════════════════════ */
 export default function AnalyticsDashboardPage() {
+  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const theme = useTheme();
   const isLight = theme.palette.mode === 'light';
   const [viewMode, setViewMode] = useState('GLOBAL');
@@ -687,7 +610,7 @@ const columns = [
             {severityDist && severityDist.some((d) => d.count > 0) ? (
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie
+                  <Pie isAnimationActive={!reduceMotion} animationDuration={320}
                     data={severityDist}
                     dataKey="count"
                     nameKey="severity"
@@ -699,7 +622,6 @@ const columns = [
                     labelLine={false}
                     label={renderDonutLabel}
                     animationBegin={0}
-                    animationDuration={1000}
                     animationEasing="ease-out"
                   >
                     {severityDist.map((entry) => (
@@ -727,7 +649,7 @@ const columns = [
             {statusDist && statusDist.some((d) => d.count > 0) ? (
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie
+                  <Pie isAnimationActive={!reduceMotion} animationDuration={320}
                     data={statusDist}
                     dataKey="count"
                     nameKey="status"
@@ -739,7 +661,6 @@ const columns = [
                     labelLine={false}
                     label={renderDonutLabel}
                     animationBegin={0}
-                    animationDuration={1000}
                     animationEasing="ease-out"
                   >
                     {statusDist.map((entry) => (
@@ -771,7 +692,7 @@ const columns = [
                   <XAxis minTickGap={16} tickMargin={6} dataKey="range" tick={{ fill: 'var(--muted)', fontSize: 12 }} axisLine={{ stroke: 'var(--line)' }} />
                   <YAxis width={55} tickMargin={6} tick={{ fill: 'var(--muted)', fontSize: 12 }} axisLine={{ stroke: 'var(--line)' }} allowDecimals={false} />
                   <Tooltip content={<GlassTooltip />} />
-                  <Bar dataKey="count" name="Vulnerabilities" radius={[4, 4, 0, 0]} animationDuration={1000}>
+                  <Bar isAnimationActive={!reduceMotion} animationDuration={320} dataKey="count" name="Vulnerabilities" radius={[4, 4, 0, 0]}>
                     {cvssDist.map((entry, idx) => {
                       const colors = ['#00E676', '#00E676', '#69F0AE', '#FFD600', '#FFD600', '#FF9100', '#FF9100', '#FF1744', '#FF1744', '#D50000'];
                       return <Cell 
@@ -805,7 +726,7 @@ const columns = [
                   <XAxis minTickGap={16} tickMargin={6} dataKey="month" tick={{ fill: 'var(--muted)', fontSize: 12 }} axisLine={{ stroke: 'var(--line)' }} />
                   <YAxis width={55} tickMargin={6} tick={{ fill: 'var(--muted)', fontSize: 12 }} axisLine={{ stroke: 'var(--line)' }} allowDecimals={false} />
                   <Tooltip content={<GlassTooltip />} />
-                  <Area
+                  <Area isAnimationActive={!reduceMotion} animationDuration={320}
                     type="monotone"
                     dataKey="count"
                     name="Vulnerabilities"
@@ -814,7 +735,6 @@ const columns = [
                     fill="url(#trendGrad)"
                     dot={{ fill: '#00D4FF', r: 4, strokeWidth: 0 }}
                     activeDot={{ r: 6, fill: '#00D4FF', stroke: '#0A0E17', strokeWidth: 2 }}
-                    animationDuration={1200}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -839,7 +759,7 @@ const columns = [
             {newRepeat && newRepeat.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie
+                  <Pie isAnimationActive={!reduceMotion} animationDuration={320}
                     data={newRepeat}
                     dataKey="count"
                     nameKey="type"
@@ -850,7 +770,6 @@ const columns = [
                     paddingAngle={4}
                     labelLine={false}
                     label={renderDonutLabel}
-                    animationDuration={1000}
                   >
                     {newRepeat.map((entry, idx) => (
                       <Cell 
@@ -930,16 +849,11 @@ const columns = [
   return (
     <Box>
       {/* ── Header ── */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2, mb: 3 }}>
-        <Box sx={{ flex: '1 1 280px', minWidth: 0 }}>
-          <Typography variant="h4" fontWeight={800} sx={{ mb: 0.5 , color: 'text.primary'}}>
-            Report analytics
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Filter audit findings by reporting period and compare vulnerability counts.
-          </Typography>
-        </Box>
-        
+      <Box className="page-head">
+        <div>
+          <h1>Report analytics</h1>
+          <p>Compare findings by period, severity and status.</p>
+        </div>
         <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', minWidth: 0, maxWidth: '100%' }}>
           <Button 
             variant="contained" 
@@ -971,9 +885,9 @@ const columns = [
               '& .MuiTab-root': { minHeight: 40, textTransform: 'none', fontWeight: 600, fontSize: '0.85rem' }
             }}
           >
-            <Tab label="Global View" value="GLOBAL" />
-            <Tab label="Agency View" value="AGENCY" />
-            <Tab label="File / Report View" value="FILE" />
+            <Tab label="All reports" value="GLOBAL" />
+            <Tab label="By agency" value="AGENCY" />
+            <Tab label="By report" value="FILE" />
           </Tabs>
         </Box>
       </Box>
@@ -985,8 +899,8 @@ const columns = [
           
           {/* Global Advanced Filters */}
           <FormControl size="small" sx={{ minWidth: 160 }}>
-            <InputLabel>Time Range</InputLabel>
-            <Select value={timeRange} label="Time Range" onChange={(e) => setTimeRange(e.target.value)}>
+            <InputLabel>Time range</InputLabel>
+            <Select value={timeRange} label="Time range" onChange={(e) => setTimeRange(e.target.value)}>
               <MenuItem value="ALL">All Time</MenuItem>
               <MenuItem value="30_DAYS">Last 30 Days</MenuItem>
               <MenuItem value="6_MONTHS">Last 6 Months</MenuItem>
@@ -995,12 +909,12 @@ const columns = [
           </FormControl>
 
           <FormControl size="small" sx={{ minWidth: 200 }}>
-            <InputLabel>Severity Filter</InputLabel>
+            <InputLabel>Severity</InputLabel>
             <Select
               multiple
               value={selectedSeverities}
               onChange={(e) => setSelectedSeverities(e.target.value)}
-              input={<OutlinedInput label="Severity Filter" />}
+              input={<OutlinedInput label="Severity" />}
               renderValue={(selected) => selected.join(', ')}
             >
               {['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFORMATIONAL'].map((sev) => (
@@ -1013,12 +927,12 @@ const columns = [
           </FormControl>
 
           <FormControl size="small" sx={{ minWidth: 200 }}>
-            <InputLabel>Status Filter</InputLabel>
+            <InputLabel>Status</InputLabel>
             <Select
               multiple
               value={selectedStatuses}
               onChange={(e) => setSelectedStatuses(e.target.value)}
-              input={<OutlinedInput label="Status Filter" />}
+              input={<OutlinedInput label="Status" />}
               renderValue={(selected) => selected.join(', ')}
             >
               {['OPEN', 'CLOSED', 'ACCEPTED', 'RISK_ACCEPTED', 'IN_PROGRESS'].map((stat) => (
@@ -1071,66 +985,21 @@ const columns = [
       </Card>
 
       {/* ═══════ KPI SUMMARY CARDS ═══════ */}
-      <Grid container spacing={2.5} sx={{ mb: 3.5 }}>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
-          <KpiCard
-            title="Total Vulns"
-            value={summary?.total_detailed_observations ?? 0}
-            icon={<BugReport />}
-            color="#00D4FF"
-            delay={0}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
-          <KpiCard
-            title="Open"
-            value={summary?.open_detailed_observations ?? 0}
-            icon={<ErrorOutline />}
-            color="#FF1744"
-            delay={60}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
-          <KpiCard
-            title="Closed"
-            value={summary?.closed_detailed_observations ?? 0}
-            icon={<CheckCircleOutline />}
-            color="#00E676"
-            delay={120}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
-          <KpiCard
-            title="Avg CVSS"
-            value={summary?.avg_cvss_score ?? '—'}
-            icon={<Speed />}
-            color="#FF9100"
-            delay={180}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
-          <KpiCard
-            title="Critical"
-            value={summary?.critical_count ?? 0}
-            icon={<GppBad />}
-            color="#FF1744"
-            delay={240}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6} md={4} lg={2}>
-          <KpiCard
-            title="Reports Analyzed"
-            value={summary?.reports_with_detailed_observations ?? 0}
-            icon={<Assessment />}
-            color="#7C4DFF"
-            delay={300}
-          />
-        </Grid>
-      </Grid>
+      <section className="analysis-summary" aria-label="Findings summary">
+        {[
+          ['All findings', summary?.total_detailed_observations],
+          ['Open', summary?.open_detailed_observations],
+          ['Closed', summary?.closed_detailed_observations],
+          ['Critical', summary?.critical_count],
+          ['Average CVSS', summary?.avg_cvss_score],
+          ['Reports analysed', summary?.reports_with_detailed_observations],
+        ].map(([label, value]) => (
+          <div className="analysis-stat" key={label}>
+            <span>{label}</span><strong>{value ?? '—'}</strong>
+          </div>
+        ))}
+      </section>
 
-      {/* ═══════ DRAGGABLE WIDGETS ═══════ */}
-      
-      {/* ═══════ DRAGGABLE WIDGETS ═══════ */}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={widgets} strategy={rectSortingStrategy}>
           <Grid container spacing={2.5}>
@@ -1172,7 +1041,7 @@ const columns = [
           {expandedWidget === 'severity' && (
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={severityDist} dataKey="count" nameKey="severity" cx="50%" cy="50%" innerRadius="40%" outerRadius="70%" paddingAngle={3} labelLine={false} label={renderDonutLabel}>
+                <Pie isAnimationActive={!reduceMotion} animationDuration={320} data={severityDist} dataKey="count" nameKey="severity" cx="50%" cy="50%" innerRadius="40%" outerRadius="70%" paddingAngle={3} labelLine={false} label={renderDonutLabel}>
                   {severityDist?.map((entry) => (
                     <Cell 
                       key={entry.severity} 
@@ -1191,7 +1060,7 @@ const columns = [
           {expandedWidget === 'status' && (
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={statusDist} dataKey="count" nameKey="status" cx="50%" cy="50%" innerRadius="40%" outerRadius="70%" paddingAngle={3} labelLine={false} label={renderDonutLabel}>
+                <Pie isAnimationActive={!reduceMotion} animationDuration={320} data={statusDist} dataKey="count" nameKey="status" cx="50%" cy="50%" innerRadius="40%" outerRadius="70%" paddingAngle={3} labelLine={false} label={renderDonutLabel}>
                   {statusDist?.map((entry) => (
                     <Cell 
                       key={entry.status} 
@@ -1214,7 +1083,7 @@ const columns = [
                 <XAxis minTickGap={16} tickMargin={6} dataKey="range" tick={{ fill: 'var(--muted)' }} />
                 <YAxis width={55} tickMargin={6} tick={{ fill: 'var(--muted)' }} />
                 <Tooltip content={<GlassTooltip />} />
-                <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+                <Bar isAnimationActive={!reduceMotion} animationDuration={320} dataKey="count" radius={[4, 4, 0, 0]}>
                   {cvssDist?.map((entry, idx) => {
                     const colors = ['#00E676', '#00E676', '#69F0AE', '#FFD600', '#FFD600', '#FF9100', '#FF9100', '#FF1744', '#FF1744', '#D50000'];
                     return <Cell 
@@ -1235,7 +1104,7 @@ const columns = [
                 <XAxis minTickGap={16} tickMargin={6} dataKey="month" tick={{ fill: 'var(--muted)' }} />
                 <YAxis width={55} tickMargin={6} tick={{ fill: 'var(--muted)' }} />
                 <Tooltip content={<GlassTooltip />} />
-                <Area type="monotone" dataKey="count" stroke="#00D4FF" fill="#00D4FF" fillOpacity={0.3} />
+                <Area isAnimationActive={!reduceMotion} animationDuration={320} type="monotone" dataKey="count" stroke="#00D4FF" fill="#00D4FF" fillOpacity={0.3} />
               </AreaChart>
             </ResponsiveContainer>
           )}
@@ -1243,7 +1112,7 @@ const columns = [
           {expandedWidget === 'newrepeat' && (
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={newRepeat} dataKey="count" nameKey="type" cx="50%" cy="50%" innerRadius="40%" outerRadius="70%">
+                <Pie isAnimationActive={!reduceMotion} animationDuration={320} data={newRepeat} dataKey="count" nameKey="type" cx="50%" cy="50%" innerRadius="40%" outerRadius="70%">
                   {newRepeat?.map((entry, idx) => (
                     <Cell 
                       key={idx} 

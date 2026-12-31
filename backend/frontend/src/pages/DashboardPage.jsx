@@ -408,25 +408,11 @@ function DashboardPage() {
   return (
     <Box>
       {/* ── Hero Welcome Bar ── */}
-      <Box
-        sx={{
-          mb: 2.5,
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 2,
-        }}
-      >
-        <Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.5 }}>
-            <Typography component="h1" variant="h4">Audit overview</Typography>
-          </Box>
-          <Typography variant="body2" sx={{ color: textSecondary, maxWidth: 700 }}>
-            Select a status to filter recent uploads.
-          </Typography>
-        </Box>
-
+      <Box className="page-head">
+        <div>
+          <h1>Audit overview</h1>
+          <p>Select a report status to filter recent uploads.</p>
+        </div>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, alignItems: 'center' }}>
           <Tooltip title="Refresh overview" arrow>
             <IconButton
@@ -728,7 +714,7 @@ function DashboardPage() {
                           mt: 0.25,
                         }}
                       >
-                        {highlightedData ? highlightedData.name : 'Total Audits'}
+                        {highlightedData ? highlightedData.name : 'All reports'}
                       </Typography>
                     </Box>
                   </Box>
@@ -881,7 +867,7 @@ function DashboardPage() {
                 },
               }}
             >
-              Recent Reports ({filteredUploads.length})
+              Recent reports ({filteredUploads.length})
             </Button>
 
             <Button
@@ -1089,16 +1075,16 @@ function DashboardPage() {
             </Box>
 
             {/* Table Content */}
-            <TableContainer>
+            <TableContainer className="recent-table">
               <Table>
                 <TableHead>
                   <TableRow sx={{ backgroundColor: isLight ? '#F8FAFC' : 'rgba(7, 11, 18, 0.65)' }}>
                     <TableCell sx={{ width: 48 }}></TableCell>
-                    <TableCell sx={{ color: textSecondary, fontWeight: 700 }}>Report File & Agency</TableCell>
+                    <TableCell sx={{ color: textSecondary, fontWeight: 700 }}>Report and agency</TableCell>
                     <TableCell sx={{ color: textSecondary, fontWeight: 700 }}>Size</TableCell>
-                    <TableCell sx={{ color: textSecondary, fontWeight: 700 }}>Validation State</TableCell>
-                    <TableCell sx={{ color: textSecondary, fontWeight: 700 }}>Uploaded on</TableCell>
-                    <TableCell align="right" sx={{ color: textSecondary, fontWeight: 700 }}>Quick Actions</TableCell>
+                    <TableCell sx={{ color: textSecondary, fontWeight: 700 }}>Status</TableCell>
+                    <TableCell sx={{ color: textSecondary, fontWeight: 700 }}>Uploaded</TableCell>
+                    <TableCell align="right" sx={{ color: textSecondary, fontWeight: 700 }}>Actions</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -1174,10 +1160,11 @@ function DashboardPage() {
                                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                     <Typography
                                       variant="body2"
-                                      fontWeight={650}
+                                      title={report.original_filename}
+                                      fontWeight={600}
                                       sx={{
                                         color: textPrimary,
-                                        maxWidth: { xs: 200, sm: 320, md: 400 },
+                                        maxWidth: 'clamp(140px, 100cqi - 730px, 400px)',
                                         overflow: 'hidden',
                                         textOverflow: 'ellipsis',
                                         whiteSpace: 'nowrap',
@@ -1197,8 +1184,8 @@ function DashboardPage() {
                                       }}
                                     />
                                   </Box>
-                                  <Typography variant="caption" sx={{ color: textSecondary, display: 'block' }}>
-                                    Agency: {report.agency_name || 'Standard Client (CERT-In Audit)'}
+                                  <Typography variant="caption" title={report.agency_name} sx={{ color: textSecondary, display: 'block', maxWidth: 'clamp(180px, 100cqi - 680px, 460px)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                    {report.agency_name || 'Agency not recorded'}
                                   </Typography>
                                 </Box>
                               </Box>
@@ -1245,10 +1232,10 @@ function DashboardPage() {
                               </Typography>
                             </TableCell>
 
-                            {/* Quick Actions */}
+                            {/* Actions */}
                             <TableCell align="right">
                               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 1 }}>
-                                <Tooltip title="View Standardized Report Findings" arrow>
+                                <Tooltip title="View findings" arrow>
                                   <Button
                                     size="small"
                                     variant="outlined"
@@ -1277,7 +1264,7 @@ function DashboardPage() {
                                   </Button>
                                 </Tooltip>
 
-                                <Tooltip title="Download original report file" arrow>
+                                <Tooltip title="Download original report" arrow>
                                   <IconButton
                                     size="small"
                                     onClick={(e) => handleDownload(report.report_id, report.original_filename, e)}
@@ -1500,7 +1487,7 @@ function DashboardPage() {
                   { key: 'FILES', label: 'Uploads & Files' },
                   { key: 'AUTH', label: 'Auth & Access' },
                   { key: 'PIPELINE', label: 'AI Pipeline' },
-                  { key: 'SECURITY', label: 'Security Alerts' },
+                  { key: 'SECURITY', label: 'Security alerts' },
                 ].map((cat) => {
                   const isActive = activityCategory === cat.key;
                   return (

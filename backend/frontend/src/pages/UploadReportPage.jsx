@@ -613,7 +613,7 @@ function UploadReportPage() {
           name: `ZIP Batch (${zipFile.name})`,
         });
         setZipFile(null);
-        setTabValue(2); // Auto switch to Batch history and controls tab
+        setTabValue(2); // Auto switch to Batch history tab
         return;
       }
 
@@ -675,7 +675,7 @@ function UploadReportPage() {
         });
       }
       setPdfFiles([]); // Free memory!
-      setTabValue(2); // Auto switch to Batch history and controls tab
+      setTabValue(2); // Auto switch to Batch history tab
     } catch (err) {
       // Error notification handled in startServerBatch
     }
@@ -728,28 +728,28 @@ function UploadReportPage() {
 
   return (
     <Box>
-      <Typography variant="h4" fontWeight={800} sx={{ mb: 1 }}>
-        Upload reports
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
-        Choose a single report or a batch. Check the selected files and agency before uploading.
-      </Typography>
+      <Box className="page-head">
+        <div>
+          <h1>Upload reports</h1>
+          <p>Choose a single report or a batch, then confirm the files and audit agency.</p>
+        </div>
+      </Box>
 
       <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2.5 }}>
-        <Tabs value={tabValue} onChange={(e, v) => setTabValue(v)}>
+        <Tabs aria-label="Upload options" value={tabValue} onChange={(e, v) => setTabValue(v)}>
           <Tab label="Single report" />
           <Tab label="Bulk upload" />
           <Tab
             label={
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <span>Batch history and controls</span>
+                <span>Batch history</span>
                 {bulkRunning && (
                   <Box
                     sx={{
                       width: 8,
                       height: 8,
                       borderRadius: '50%',
-                      backgroundColor: '#00E676',
+                      backgroundColor: 'var(--ok)',
                       boxShadow: 'none',
                     }}
                   />

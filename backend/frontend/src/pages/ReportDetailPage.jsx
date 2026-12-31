@@ -184,13 +184,9 @@ function ReportDetailPage() {
       )}
 
       {/* Header Bar */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Description sx={{ fontSize: 40, color: 'var(--action)' }} />
-          <Box>
-            <Typography variant="h5" fontWeight={700}>
-              {report.original_filename}
-            </Typography>
+      <Box className="page-head">
+        <div>
+          <h1>{report.original_filename}</h1>
             <Box sx={{ display: 'flex', gap: 1, mt: 0.5, flexWrap: 'wrap' }}>
               <Chip
                 label={report.upload_status}
@@ -204,8 +200,7 @@ function ReportDetailPage() {
                 size="small"
               />
             </Box>
-          </Box>
-        </Box>
+        </div>
         <Button
           variant="contained"
           startIcon={<Download />}

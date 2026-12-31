@@ -2875,25 +2875,13 @@ function ReportsPage() {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       {/* ── Breadcrumb & Top Page Header ── */}
-      <Box
-        sx={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 2,
-        }}
-      >
-        <Box>
-          <Typography component="h1" variant="h4">Audit reports</Typography>
-          <Typography variant="body2" sx={{ color: 'var(--muted)', mt: 0.5, fontSize: '0.9375rem' }}>
-            Search by filename or SHA-256 hash.
-          </Typography>
-        </Box>
-
-        {/* Action Controls in Header */}
+      <Box className="page-head reports-head">
+        <div>
+          <h1>Audit reports</h1>
+          <p>Search by filename or SHA-256 hash, or filter by status and file type.</p>
+        </div>
         <Stack direction="row" spacing={1.5} alignItems="center">
-          <Tooltip title="Refresh reports list" arrow>
+          <Tooltip title="Refresh report list" arrow>
             <IconButton
               onClick={() => refetch()}
               sx={{

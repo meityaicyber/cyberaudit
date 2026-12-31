@@ -48,25 +48,25 @@ function ProfilePage() {
 
   return (
     <Box>
-      <Typography variant="h4" fontWeight={800} sx={{ mb: 1 , color: 'text.primary'}}>
-        Profile
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
-        Review your account details. Select Edit profile to update your information.
-      </Typography>
+      <Box className="page-head">
+        <div>
+          <h1>My profile</h1>
+          <p>Review your account details and update your contact information.</p>
+        </div>
+      </Box>
 
       <Grid container spacing={3}>
         {/* Profile Card */}
         <Grid item xs={12} md={4}>
-          <Card className="fade-in-up">
+          <Card className="account-card">
             <CardContent sx={{ p: 4, textAlign: 'center' }}>
               <Avatar
                 sx={{
-                  width: 96,
-                  height: 96,
+                  width: 72,
+                  height: 72,
                   mx: 'auto',
                   mb: 2,
-                  background: 'linear-gradient(135deg, #00D4FF, #7C4DFF)',
+                  background: 'var(--tint)', color: 'var(--action)',
                   fontSize: '2.5rem',
                   fontWeight: 800,
                 }}
@@ -85,7 +85,7 @@ function ProfilePage() {
                   <Chip
                     key={role}
                     label={role}
-                    color={role === 'ADMIN' ? 'error' : role === 'AUDITOR' ? 'primary' : 'default'}
+                    variant="outlined" color="primary"
                     sx={{ fontWeight: 600 }}
                   />
                 ))}

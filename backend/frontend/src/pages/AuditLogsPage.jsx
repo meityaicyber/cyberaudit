@@ -84,7 +84,7 @@ const ACTION_CONFIG = {
   PARTIAL_DUPLICATE_DETECTED: { color: 'var(--warn)', bg: 'rgba(255, 145, 0, 0.12)', border: 'rgba(255, 145, 0, 0.3)', icon: <Warning sx={{ fontSize: 14 }} />, label: 'Duplicate Flag' },
 
   // AI Pipeline
-  PIPELINE_START: { color: '#7C4DFF', bg: 'rgba(124, 77, 255, 0.12)', border: 'rgba(124, 77, 255, 0.3)', icon: <Memory sx={{ fontSize: 14 }} />, label: 'Pipeline Start' },
+  PIPELINE_START: { color: 'var(--action)', bg: 'rgba(124, 77, 255, 0.12)', border: 'rgba(124, 77, 255, 0.3)', icon: <Memory sx={{ fontSize: 14 }} />, label: 'Pipeline Start' },
   PIPELINE_SUCCESS: { color: 'var(--ok)', bg: 'rgba(0, 230, 118, 0.12)', border: 'rgba(0, 230, 118, 0.3)', icon: <CheckCircle sx={{ fontSize: 14 }} />, label: 'Pipeline Success' },
   PIPELINE_FAILED: { color: 'var(--danger)', bg: 'rgba(255, 23, 68, 0.15)', border: 'rgba(255, 23, 68, 0.4)', icon: <ErrorIcon sx={{ fontSize: 14 }} />, label: 'Pipeline Failed' },
 
@@ -92,7 +92,7 @@ const ACTION_CONFIG = {
   USER_CREATE: { color: 'var(--action)', bg: 'rgba(0, 212, 255, 0.12)', border: 'rgba(0, 212, 255, 0.3)', icon: <PersonAdd sx={{ fontSize: 14 }} />, label: 'User Created' },
   USER_UPDATE: { color: 'var(--warn)', bg: 'rgba(255, 145, 0, 0.12)', border: 'rgba(255, 145, 0, 0.3)', icon: <ManageAccounts sx={{ fontSize: 14 }} />, label: 'User Updated' },
   USER_DELETE: { color: 'var(--danger)', bg: 'rgba(255, 23, 68, 0.12)', border: 'rgba(255, 23, 68, 0.3)', icon: <PersonRemove sx={{ fontSize: 14 }} />, label: 'User Deactivated' },
-  PROFILE_UPDATE: { color: '#7C4DFF', bg: 'rgba(124, 77, 255, 0.12)', border: 'rgba(124, 77, 255, 0.3)', icon: <ManageAccounts sx={{ fontSize: 14 }} />, label: 'Profile Update' },
+  PROFILE_UPDATE: { color: 'var(--action)', bg: 'rgba(124, 77, 255, 0.12)', border: 'rgba(124, 77, 255, 0.3)', icon: <ManageAccounts sx={{ fontSize: 14 }} />, label: 'Profile Update' },
 
   // Batches
   BATCH_CREATE: { color: 'var(--action)', bg: 'rgba(0, 212, 255, 0.12)', border: 'rgba(0, 212, 255, 0.3)', icon: <Layers sx={{ fontSize: 14 }} />, label: 'Batch Created' },
@@ -101,7 +101,7 @@ const ACTION_CONFIG = {
 
   // ML Analysis
   ANOMALY_RUN: { color: 'var(--warn)', bg: 'rgba(255, 145, 0, 0.12)', border: 'rgba(255, 145, 0, 0.3)', icon: <BugReport sx={{ fontSize: 14 }} />, label: 'Anomaly Run' },
-  CLUSTERING_RUN: { color: '#7C4DFF', bg: 'rgba(124, 77, 255, 0.12)', border: 'rgba(124, 77, 255, 0.3)', icon: <AutoAwesome sx={{ fontSize: 14 }} />, label: 'Clustering Run' },
+  CLUSTERING_RUN: { color: 'var(--action)', bg: 'rgba(124, 77, 255, 0.12)', border: 'rgba(124, 77, 255, 0.3)', icon: <AutoAwesome sx={{ fontSize: 14 }} />, label: 'Clustering Run' },
 };
 
 const getActionConfig = (action) => {
@@ -349,34 +349,11 @@ function AuditLogsPage() {
   return (
     <Box sx={{ pb: 6 }}>
       {/* ── 1. Hero Header & Live Bar ── */}
-      <Box
-        sx={{
-          mb: 3.5,
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: { xs: 'flex-start', md: 'flex-end' },
-          flexWrap: 'wrap',
-          gap: 2,
-        }}
-      >
-        <Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.75 }}>
-            <Typography
-              variant="h4"
-              sx={{
-                fontWeight: 800,
-                color: 'text.primary',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              Activity log
-            </Typography>
-          </Box>
-          <Typography variant="body2" sx={{ color: 'var(--muted)', maxWidth: 750 }}>
-            Review sign-ins, report actions and account changes. Filter the records before exporting.
-          </Typography>
-        </Box>
-
+      <Box className="page-head">
+        <div>
+          <h1>Activity log</h1>
+          <p>Review sign-ins, report actions and account changes. Apply filters before exporting.</p>
+        </div>
         {/* Header Action Controls */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
           {/* Live Polling Switch */}
@@ -467,7 +444,7 @@ function AuditLogsPage() {
             onClick={handleExportJson}
             disabled={!logs.length}
             sx={{
-              color: '#7C4DFF',
+              color: 'var(--action)',
               borderColor: 'rgba(124, 77, 255, 0.35)',
               backgroundColor: 'rgba(124, 77, 255, 0.06)',
               fontSize: '0.8125rem',
@@ -476,7 +453,7 @@ function AuditLogsPage() {
               px: 1.5,
               py: 0.75,
               '&:hover': {
-                borderColor: '#7C4DFF',
+                borderColor: 'var(--action)',
                 backgroundColor: 'rgba(124, 77, 255, 0.15)',
               },
             }}
@@ -534,7 +511,7 @@ function AuditLogsPage() {
           onChange={(_, newVal) => setActiveTab(newVal)}
           textColor="inherit"
           TabIndicatorProps={{
-            style: { backgroundColor: activeTab === 0 ? '#00D4FF' : '#FF1744', height: 3, borderRadius: 3 },
+            style: { backgroundColor: activeTab === 0 ? 'var(--action)' : 'var(--danger)', height: 3, borderRadius: 3 },
           }}
           sx={{
             minHeight: 44,
@@ -693,7 +670,7 @@ function AuditLogsPage() {
                 {/* Category Pills */}
                 <Grid item xs={12}>
                   <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', alignItems: 'center' }}>
-                    <Typography variant="caption" sx={{ color: isLight ? '#64748B' : '#64748B', fontWeight: 600, mr: 0.5 }}>
+                    <Typography variant="caption" sx={{ color: 'var(--muted)', fontWeight: 600, mr: 0.5 }}>
                       Category:
                     </Typography>
                     {categories.map((cat) => {
@@ -751,22 +728,22 @@ function AuditLogsPage() {
                 <TableHead>
                   <TableRow sx={{ backgroundColor: isLight ? '#F1F5F9' : 'rgba(0, 0, 0, 0.4)' }}>
                     <TableCell sx={{ color: isLight ? '#475569' : '#94A3B8', fontWeight: 700, fontSize: '0.8125rem', py: 1.5, borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.08)' }}>
-                      ACTION & EVENT
+                      Event
                     </TableCell>
                     <TableCell sx={{ color: isLight ? '#475569' : '#94A3B8', fontWeight: 700, fontSize: '0.8125rem', py: 1.5, borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.08)' }}>
-                      OPERATOR / ACTOR
+                      Account
                     </TableCell>
                     <TableCell sx={{ color: isLight ? '#475569' : '#94A3B8', fontWeight: 700, fontSize: '0.8125rem', py: 1.5, borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.08)' }}>
-                      STATUS
+                      Status
                     </TableCell>
                     <TableCell sx={{ color: isLight ? '#475569' : '#94A3B8', fontWeight: 700, fontSize: '0.8125rem', py: 1.5, borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.08)' }}>
-                      RESOURCE / DETAILS
+                      Resource or reason
                     </TableCell>
                     <TableCell sx={{ color: isLight ? '#475569' : '#94A3B8', fontWeight: 700, fontSize: '0.8125rem', py: 1.5, borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.08)' }}>
-                      TIMESTAMP
+                      Time
                     </TableCell>
                     <TableCell align="right" sx={{ color: isLight ? '#475569' : '#94A3B8', fontWeight: 700, fontSize: '0.8125rem', py: 1.5, borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.08)' }}>
-                      DETAILS
+                      Details
                     </TableCell>
                   </TableRow>
                 </TableHead>
@@ -882,7 +859,7 @@ function AuditLogsPage() {
                           </TableCell>
 
                           {/* Resource / Details Preview */}
-                          <TableCell sx={{ py: 1.5, maxWidth: 320 }}>
+                          <TableCell sx={{ py: 1.5, maxWidth: 'clamp(160px, 100cqi - 705px, 385px)' }}>
                             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                               {resourceName ? (
                                 <Typography
@@ -1063,7 +1040,7 @@ function AuditLogsPage() {
                             }}
                           />
                           <Box>
-                            <Typography variant="body2" fontWeight={700} sx={{ color: '#F1F5F9', fontSize: '0.85rem' }}>
+                            <Typography variant="body2" fontWeight={700} sx={{ color: 'var(--ink)', fontSize: '0.875rem' }}>
                               {ev.event_type}
                             </Typography>
                             <Typography variant="caption" sx={{ color: 'var(--muted)', display: 'block', mt: 0.25 }}>
@@ -1143,7 +1120,7 @@ function AuditLogsPage() {
                 </Typography>
                 <Grid container spacing={1.5}>
                   <Grid item xs={6}>
-                    <Typography variant="caption" sx={{ color: isLight ? '#64748B' : '#64748B' }}>User / Account:</Typography>
+                    <Typography variant="caption" sx={{ color: 'var(--muted)' }}>User / Account:</Typography>
                     <Typography variant="body2" fontWeight={600} sx={{ color: isLight ? '#0F172A' : '#F1F5F9' }}>
                       {selectedLog.username || 'System Worker'}
                     </Typography>
@@ -1182,7 +1159,7 @@ function AuditLogsPage() {
                     startIcon={copiedPayload ? <Check sx={{ fontSize: 14 }} /> : <ContentCopy sx={{ fontSize: 14 }} />}
                     onClick={() => handleCopyJson(selectedLog.details)}
                     sx={{
-                      color: copiedPayload ? '#00E676' : '#94A3B8',
+                      color: copiedPayload ? 'var(--ok)' : 'var(--action)',
                       fontSize: '0.8125rem',
                       textTransform: 'none',
                       py: 0.2,
