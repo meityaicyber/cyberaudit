@@ -54,7 +54,7 @@ a { color: var(--action); text-underline-offset: .18em; }
 .tools button:hover { text-decoration: underline; }
 .tools button:disabled { opacity: .55; cursor: default; }
 .identity { background: var(--paper); gap: 14px; padding-block: 14px; color: var(--ink); }
-.identity strong { display: block; font-size: 1.35rem; line-height: 1.25; }
+.identity strong { display: block; font-size: 1.375rem; line-height: 1.25; letter-spacing: -.015em; }
 .identity .brand-icon { color: var(--action); font-size: 2.7rem; }
 .agency { color: var(--muted); font-size: .9rem; margin-top: 3px; }
 .account { margin-left: auto; gap: 16px; font-size: .9rem; }
@@ -86,8 +86,8 @@ a { color: var(--action); text-underline-offset: .18em; }
 }
 .nav-head { justify-content: space-between; padding: 5px 12px 5px 20px; }
 .side section { border-top: 1px solid var(--line); padding: 9px 0; }
-.group-title { font-size: .775rem; font-weight: 700; color: var(--muted); padding: 4px 20px 7px; text-transform: uppercase; letter-spacing: .06em; }
-.side a { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; border-left: 4px solid transparent; padding: 10px 12px 10px 16px; font-size: .925rem; }
+.group-title { font-size: .75rem; font-weight: 650; color: var(--muted); padding: 4px 20px 7px; text-transform: uppercase; letter-spacing: .06em; }
+.side a { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; border-left: 4px solid transparent; padding: 10px 12px 10px 16px; font-size: .9375rem; }
 .side a:hover, .side a[aria-current] { background: var(--tint); color: var(--action); }
 .side a[aria-current] { border-color: var(--action); font-weight: 700; }
 .side a:focus-visible { outline-offset: -3px; }
@@ -179,7 +179,6 @@ a { color: var(--action); text-underline-offset: .18em; }
 }
 @media (max-width: 640px) {
   .login-page .utilities { justify-content: space-between; }
-  .login-page .ministry { max-width: 13ch; overflow: hidden; white-space: nowrap; }
   .login-page .tools button { padding: 0 8px; }
 }
 .tabular-nums, .MuiTableCell-root { font-variant-numeric: tabular-nums; }
@@ -194,7 +193,7 @@ a { color: var(--action); text-underline-offset: .18em; }
 #content .MuiTypography-h4, #content .MuiTypography-h5 {
   -webkit-text-fill-color: currentColor; background-image: none; letter-spacing: normal;
 }
-#content .MuiTypography-h4 { color: var(--ink); font-weight: 700; }
+#content .MuiTypography-h4 { font-weight: 700; }
 #content .MuiTableCell-head, .MuiDialog-root .MuiTableCell-head {
   color: var(--ink); background: var(--band); font-weight: 650; letter-spacing: normal; font-size: .875rem;
 }
@@ -268,7 +267,164 @@ html { scrollbar-gutter: stable; }
   .report-tools .MuiTextField-root { flex-basis: 100%; }
 }
 @media (max-width: 640px) {
-  .login-page .ministry { max-width: none; white-space: normal; }
   .utilities .tools { margin: auto; }
-  .utilities .ministry { text-align: center; width: 100%; }
+  .utilities .ministry { text-align: center; width: 100%; text-wrap: balance; }
+}
+
+
+/* Page hierarchy and actions */
+.sheet main { padding: clamp(18px, 2vw, 32px); }
+#content h1 {
+  color: var(--ink); font-size: 1.625rem; line-height: 1.25;
+  font-weight: 700; letter-spacing: -.018em; overflow-wrap: anywhere;
+}
+#content .page-head {
+  display: flex; align-items: center; flex-wrap: wrap;
+  justify-content: space-between; gap: 14px 20px; margin: 0 0 22px;
+}
+#content .page-head > :first-child { flex: 1 1 320px; min-width: 0; }
+#content .page-head h1 { margin: 0; }
+#content .page-head p { margin: 5px 0 0; max-width: 76ch; color: var(--muted); font-size: .9375rem; line-height: 1.5; }
+#content .page-head > :last-child:not(:first-child) { flex-wrap: wrap; max-width: 100%; }
+#content .page-head .MuiIconButton-root {
+  color: var(--action); border: 1px solid var(--line); border-radius: 5px;
+  background: var(--paper); box-shadow: none; min-width: 38px; min-height: 38px;
+}
+#content .page-head .MuiIconButton-root:hover { background: var(--tint); border-color: var(--action); }
+#content .page-head .MuiButton-root { white-space: nowrap; min-height: 38px; }
+#content .MuiTypography-h6 { font-size: 1.0625rem; font-weight: 650; line-height: 1.4; letter-spacing: normal; }
+#content :is(.MuiTab-root, .MuiButton-root) { font-weight: 600; letter-spacing: normal; }
+#content .MuiTab-root { padding-inline: 14px; line-height: 1.4; }
+#content .MuiTab-root.Mui-selected { color: var(--action); }
+#content .MuiDataGrid-columnHeader { background: var(--band); color: var(--ink); }
+#content .MuiDataGrid-columnHeaderTitle { font-weight: 650; }
+#content :is(.MuiTableCell-head, .MuiDataGrid-columnHeaderTitle) { text-transform: none; line-height: 1.4; }
+#content .MuiTableCell-body, #content .MuiDataGrid-cell { font-size: .875rem; }
+#content .MuiTypography-caption { line-height: 1.45; }
+#content .MuiChip-root { font-weight: 600; }
+#content .MuiTab-root:focus-visible { outline-offset: -3px; }
+@media (min-width: 761px) { .trail { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; } }
+.command .trail a { margin: 0; text-underline-offset: 3px; }
+.trail [aria-current] { font-weight: 600; }
+.side .nav-head { color: var(--ink); }
+.side section { border-color: var(--line); }
+.side a { line-height: 1.45; }
+.side a svg { color: var(--muted); }
+.side a[aria-current] svg, .side a:hover svg { color: var(--action); }
+.side a[aria-current] { font-weight: 650; }
+#content .metric { border-radius: 5px; font-variant-numeric: tabular-nums; }
+#content .summary-row .metric strong { font-weight: 650; }
+#content .report-tools { gap: 12px; }
+#content .report-counts { margin-bottom: 0; }
+
+/* A common reading order for analysis summaries, independent of sidebar width. */
+.analysis-summary { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 0 0 22px; }
+.analysis-summary.risk-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.analysis-stat {
+  display: grid; grid-template-rows: auto 1fr auto; align-items: start;
+  min-width: 0; gap: 6px; text-align: left; color: var(--ink);
+  background: var(--paper); border: 1px solid var(--line); border-radius: 5px;
+  padding: 14px 16px; font: inherit; overflow-wrap: anywhere;
+}
+.analysis-stat > span { font-size: .875rem; font-weight: 600; color: var(--muted); }
+.analysis-stat > strong { font-size: 1.5rem; font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.analysis-stat > small { font-size: .8125rem; color: var(--muted); }
+.analysis-stat .stat-link { display: flex; align-items: center; justify-content: space-between; gap: 4px; color: var(--action); border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; }
+button.analysis-stat:hover { border-color: var(--action); background: var(--tint); }
+#content .risk-tables th { white-space: nowrap; }
+#content .risk-tables .MuiCardContent-root { padding: 14px 16px; gap: 10px; }
+#content .risk-tables .MuiCardContent-root .MuiButton-root { border-color: var(--line); background: var(--paper); color: var(--action); }
+#content .risk-tables .MuiCardContent-root .MuiButton-root:hover { background: var(--tint); }
+@container (max-width: 1170px) {
+  .analysis-summary:not(.risk-summary) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container (max-width: 1430px) {
+  #content .risk-tables > .MuiGrid-item { flex-basis: 100%; max-width: 100%; }
+}
+@container (max-width: 815px) {
+  .analysis-summary.risk-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 640px) {
+  .sheet main { padding: 14px; }
+  #content .page-head { gap: 12px; margin-bottom: 16px; }
+  #content h1 { font-size: 1.375rem; }
+  #content .page-head p { font-size: .875rem; }
+  .analysis-summary:not(.risk-summary) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .analysis-summary { gap: 8px; }
+  .analysis-stat { padding: 12px; }
+  .analysis-stat > strong { font-size: 1.25rem; }
+  #content .page-head .MuiButton-root { padding-inline: 12px; }
+  #content .risk-tables .MuiCardContent-root { padding: 12px; }
+}
+@container (max-width: 360px) {
+  .analysis-summary.risk-summary { grid-template-columns: 1fr; }
+}
+
+/* Short, non-blocking feedback. Keep values readable throughout. */
+@keyframes page-enter { from { opacity: .55; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes menu-marker { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .sheet main > div:first-child, .entry-panel { animation: page-enter 180ms ease-out; }
+  .side a, .tools button, .metric, .analysis-stat, .format-controls button, .report-actions button,
+  #content .MuiTableRow-root, #content .MuiDataGrid-row, #content .drop-area {
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .side a[aria-current] { position: relative; border-left-color: transparent; }
+  .side a[aria-current]::before {
+    content: ''; position: absolute; inset: 0 auto 0 -4px; width: 4px;
+    background: var(--action); animation: menu-marker 160ms ease-out;
+  }
+  .stat-link svg, .login-main button[type=submit] .MuiButton-endIcon { transition: transform 160ms ease-out; }
+  .analysis-stat:is(:hover,:focus-visible) .stat-link svg,
+  .login-main button[type=submit]:hover .MuiButton-endIcon { transform: translateX(3px); }
+  .workspace > .side { transition: width 180ms ease-out; }
+
+}
+
+.risk-summary .analysis-stat { grid-template-rows: auto auto 1fr auto; }
+#content .risk-navigation { margin: 0 0 20px; border-bottom: 1px solid var(--line); }
+#content .risk-navigation .MuiTab-root { min-width: 0; min-height: 44px; padding-inline: 12px; }
+#content .risk-navigation .MuiTab-root:hover { background: var(--tint); }
+#content .risk-tables .MuiTableCell-root:first-child { min-width: 180px; }
+#content .risk-tables .MuiTableCell-root { vertical-align: middle; }
+#content .risk-tables .MuiTableContainer-root { scrollbar-gutter: stable; }
+#content .MuiTableCell-body .MuiTypography-body2 { line-height: 1.45; }
+#content .analysis-stat .stat-link { font-size: .875rem; }
+#content .page-head .MuiButton-outlined { background: var(--paper); color: var(--action); border: 1px solid var(--line); }
+#content .page-head .MuiButton-outlined:hover { background: var(--tint); }
+#content .page-head .MuiButton-root { border-radius: 5px; }
+#content .page-head .MuiButton-containedPrimary { background: var(--action); color: var(--paper); }
+#content .reports-head { margin-bottom: 4px; }
+#content .user-grid .MuiDataGrid-cell { display: flex; align-items: center; }
+#content .user-grid .MuiDataGrid-cell:focus-within { outline-offset: -3px; }
+#content .account-card { overflow-wrap: anywhere; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .risk-panel, .summary-row, .analysis-summary { animation: page-enter 200ms ease-out; }
+}
+
+#content .forecast-head { align-items: flex-start; }
+#content .forecast-head > :first-child { flex-basis: 460px; }
+#content .forecast-head > :last-child:not(:first-child) { gap: 8px; }
+#content .forecast-head .MuiChip-root { max-width: 100%; }
+.forecast-help { border: 1px solid var(--line); background: var(--paper); border-radius: 5px; margin-bottom: 16px; }
+.forecast-help summary { display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--action); padding: 12px 16px; font-weight: 600; font-size: .9375rem; }
+.forecast-help summary::-webkit-details-marker { display: none; }
+.forecast-help summary:hover { background: var(--tint); }
+.help-chevron { margin-left: auto; transition: transform 180ms ease; }
+.forecast-help[open] .help-chevron { transform: rotate(180deg); }
+.forecast-help ol { margin: 0; padding: 0 24px 16px 48px; max-width: 92ch; color: var(--muted); font-size: .9375rem; line-height: 1.55; }
+.forecast-help li + li { margin-top: 8px; }
+.forecast-help strong { color: var(--ink); }
+@container (max-width: 1060px) {
+  #content .recent-table .MuiTableCell-root { padding-inline: 9px; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .forecast-help[open] ol { animation: page-enter 160ms ease-out; }
+}
+
+.section-loading { padding: 20px; border-block-start: 2px solid var(--action); background: var(--paper); color: var(--muted); }
+@media screen and (max-width: 760px) {
+  .identity strong { font-size: 1.125rem; }
+  .identity .agency { font-size: .8125rem; }
+  .account { font-size: .875rem; }
 }
