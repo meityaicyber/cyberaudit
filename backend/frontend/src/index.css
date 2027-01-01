@@ -37,7 +37,7 @@ button, input { font: inherit; }
 button { cursor: pointer; }
 a { color: var(--action); text-underline-offset: .18em; }
 :focus-visible, .Mui-focusVisible {
-  outline: 3px solid #d17900 !important;
+  outline: 3px solid #a14e00 !important;
   outline-offset: 2px;
   box-shadow: 0 0 0 2px white !important;
 }
@@ -71,7 +71,10 @@ a { color: var(--action); text-underline-offset: .18em; }
 .side { background: var(--paper); width: min(15rem, 100vw); flex: none; }
 /* Keep the menu column continuous while its links stick below the scrolling masthead. */
 @media screen {
-  .workspace { background: var(--paper); }
+  .workspace:has(> .side) {
+    background: linear-gradient(var(--paper), var(--paper)) left top / var(--rail, 15rem) 100% no-repeat;
+  }
+  .workspace:has(> .compact) { --rail: 64px; }
   .workspace > .side {
     position: sticky;
     top: 0;
@@ -80,7 +83,6 @@ a { color: var(--action); text-underline-offset: .18em; }
     max-height: 100dvh;
     overflow-y: auto;
   }
-  .workspace > .sheet { background: var(--color-bg-base); }
   .side + .sheet { border-left: 1px solid var(--line); }
   .MuiDrawer-paper > .side { min-height: 100%; }
 }
@@ -225,7 +227,7 @@ a { color: var(--action); text-underline-offset: .18em; }
   #content .MuiTableCell-root { padding: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 @media print {
   .utilities, .side, .command, .account, .portal-foot, .MuiSnackbar-root { display: none; }
@@ -360,15 +362,113 @@ button.analysis-stat:hover { border-color: var(--action); background: var(--tint
   .analysis-summary.risk-summary { grid-template-columns: 1fr; }
 }
 
-/* Short, non-blocking feedback. Keep values readable throughout. */
-@keyframes page-enter { from { opacity: .55; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@keyframes menu-marker { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
-@media screen and (prefers-reduced-motion: no-preference) {
-  .sheet main > div:first-child, .entry-panel { animation: page-enter 180ms ease-out; }
-  .side a, .tools button, .metric, .analysis-stat, .format-controls button, .report-actions button,
-  #content .MuiTableRow-root, #content .MuiDataGrid-row, #content .drop-area {
-    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+/* The stationary grid and moving wash sit below the portal, never over its data. */
+@media screen and (forced-colors: none) {
+  #root { min-height: 100vh; isolation: isolate; background: var(--color-bg-base); }
+  #root::before, #root::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
   }
+  #root::before {
+    background:
+      radial-gradient(ellipse 48% 65% at 12% 10%, #12385916, transparent),
+      radial-gradient(ellipse 46% 60% at 92% 28%, #15685e14, transparent),
+      radial-gradient(ellipse 64% 48% at 40% 96%, #526b8314, transparent);
+    opacity: .78;
+  }
+  #root::after {
+    background: radial-gradient(circle, var(--muted) .8px, transparent 1px) center / 24px 24px;
+    mask-image: radial-gradient(ellipse 72% 80% at 54% 42%, black 15%, transparent 100%);
+    opacity: .14;
+  }
+  [data-theme="dark"] #root::after { opacity: .09; }
+}
+@keyframes ambient-drift {
+  0%, 100% { transform: translate3d(-3%, -2%, 0) scale(1.09); }
+  50% { transform: translate3d(3%, 2%, 0) scale(1.09); }
+}
+@keyframes page-enter { from { opacity: 0; transform: translateY(9px); } }
+@keyframes menu-marker { from { transform: scaleY(.25); } }
+@keyframes status-pulse { 50% { opacity: .5; transform: scale(.86); } }
+
+#content :is(.MuiCard-root, .metric, .analysis-stat) {
+  box-shadow: 0 2px 5px #102f500a, 0 1px 2px #102f5008;
+}
+#content .MuiCard-root:is(:hover, :focus-within) { border-color: var(--muted); }
+#content :is(.MuiTableBody-root .MuiTableRow-root, .MuiDataGrid-row):not(.Mui-selected):is(:hover, :focus-within) {
+  background-color: var(--tint);
+}
+#content :is(.MuiTableRow-root, .MuiDataGrid-row):focus-visible { outline-offset: -3px; }
+:root[data-theme="dark"] :focus-visible, :root[data-theme="dark"] .Mui-focusVisible {
+  outline-color: #ffca7d !important;
+  box-shadow: 0 0 0 2px #0f1b29 !important;
+}
+
+/* Preserve the progressbar role, sizing and all determinate progress arcs. */
+body .MuiCircularProgress-indeterminate {
+  display: inline-grid;
+  place-items: center;
+  animation: none;
+  filter: none;
+}
+body .MuiCircularProgress-indeterminate svg { display: none; }
+body .MuiCircularProgress-indeterminate circle { animation: none; }
+body .MuiCircularProgress-indeterminate::before, .section-loading::before {
+  content: "";
+  width: 40%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+}
+.section-loading::before { display: inline-block; width: 9px; margin-right: 10px; color: var(--action); }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  #root::before { animation: ambient-drift 30s ease-in-out infinite; }
+  .entry-panel, #content :is(.metric, .analysis-stat, .MuiCard-root, .drop-area, .page-head),
+  .MuiDialog-root .MuiDialog-paper { animation: page-enter 300ms ease-out; }
+  .section-loading::before, .live-dot, body .MuiCircularProgress-indeterminate::before {
+    animation: status-pulse 2.2s ease-in-out infinite;
+  }
+  .side a, .tools button, .format-controls button, .report-actions button,
+  body :is(.MuiButton-root, .MuiIconButton-root, .MuiTab-root),
+  #content :is(.metric, .analysis-stat, .MuiCard-root, .MuiTableRow-root, .MuiDataGrid-row, .drop-area) {
+    transition: transform 170ms ease-out, opacity 170ms ease-out;
+  }
+  .side a svg { transition: transform 170ms ease-out; }
+  .side a:is(:hover, :focus-visible) svg { transform: translateX(2px); }
+  #content :is(.metric, button.analysis-stat, .drop-area):is(:hover, :focus-visible),
+  body .MuiButton-root:not(.Mui-disabled):is(:hover, :focus-visible) { transform: translateY(-1px); }
+  body .MuiButton-root:not(.Mui-disabled):active { transform: none; }
+  :where(#content) .MuiCard-root { position: relative; }
+  #content .MuiCard-root::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--line);
+    opacity: 0;
+    transition: opacity 170ms ease-out;
+    pointer-events: none;
+  }
+  #content .MuiCard-root:is(:hover, :focus-within)::after { opacity: 1; }
+  /* Fade a narrow rule into the first cell without shifting the row or its text. */
+  #content .MuiTableBody-root .MuiTableCell-root:first-child:not(.MuiTableCell-stickyHeader) {
+    position: relative;
+  }
+  #content .MuiTableBody-root .MuiTableCell-root:first-child::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--action);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 170ms ease-out;
+  }
+  #content .MuiTableBody-root tr:is(:hover, :focus-within) > :first-child::before { opacity: 1; }
   .side a[aria-current] { position: relative; border-left-color: transparent; }
   .side a[aria-current]::before {
     content: ''; position: absolute; inset: 0 auto 0 -4px; width: 4px;
@@ -377,7 +477,7 @@ button.analysis-stat:hover { border-color: var(--action); background: var(--tint
   .stat-link svg, .login-main button[type=submit] .MuiButton-endIcon { transition: transform 160ms ease-out; }
   .analysis-stat:is(:hover,:focus-visible) .stat-link svg,
   .login-main button[type=submit]:hover .MuiButton-endIcon { transform: translateX(3px); }
-  .workspace > .side { transition: width 180ms ease-out; }
+
 
 }
 
@@ -398,9 +498,6 @@ button.analysis-stat:hover { border-color: var(--action); background: var(--tint
 #content .user-grid .MuiDataGrid-cell { display: flex; align-items: center; }
 #content .user-grid .MuiDataGrid-cell:focus-within { outline-offset: -3px; }
 #content .account-card { overflow-wrap: anywhere; }
-@media screen and (prefers-reduced-motion: no-preference) {
-  .risk-panel, .summary-row, .analysis-summary { animation: page-enter 200ms ease-out; }
-}
 
 #content .forecast-head { align-items: flex-start; }
 #content .forecast-head > :first-child { flex-basis: 460px; }
