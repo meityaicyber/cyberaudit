@@ -52,10 +52,10 @@ export default function DataReadinessPanel({ readiness }) {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Assessment sx={{ color: isLight ? '#0284C7' : '#00D4FF', fontSize: 24 }} />
             <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1rem', color: isLight ? '#0F172A' : '#E2E8F0' }}>
-              Historical Data Readiness & Quality Assessment
+              Data coverage and quality
             </Typography>
             <Chip
-              label={populated_monthly_buckets_count >= 5 ? 'Forecast-Ready' : 'Sparse History'}
+              label={populated_monthly_buckets_count >= 5 ? 'Ready for forecasting' : 'Limited history'}
               color={populated_monthly_buckets_count >= 5 ? 'success' : 'warning'}
               size="small"
               sx={{ fontWeight: 600, fontSize: '0.75rem' }}
@@ -136,7 +136,7 @@ export default function DataReadinessPanel({ readiness }) {
         <Collapse in={expanded} timeout="auto" unmountOnExit>
           <Box sx={{ mt: 2.5, pt: 2, borderTop: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.08)' }}>
             <Typography variant="subtitle2" sx={{ fontWeight: 700, color: isLight ? '#0F172A' : '#E2E8F0', mb: 1.5 }}>
-              Target Metric Forecasting Feasibility & Constraint Audit
+              Forecast eligibility by measure
             </Typography>
             <Grid container spacing={1.5}>
               {Object.entries(metric_eligibility).map(([key, val]) => {

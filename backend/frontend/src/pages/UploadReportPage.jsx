@@ -23,7 +23,7 @@ function UploadReportPage() {
   const [agencies, setAgencies] = useState([]);
   const [selectedAgency, setSelectedAgency] = useState('');
 
-  // Single Upload state
+  // Single report state
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState(null);
@@ -613,7 +613,7 @@ function UploadReportPage() {
           name: `ZIP Batch (${zipFile.name})`,
         });
         setZipFile(null);
-        setTabValue(2); // Auto switch to Batch History & Monitor tab
+        setTabValue(2); // Auto switch to Batch history tab
         return;
       }
 
@@ -675,7 +675,7 @@ function UploadReportPage() {
         });
       }
       setPdfFiles([]); // Free memory!
-      setTabValue(2); // Auto switch to Batch History & Monitor tab
+      setTabValue(2); // Auto switch to Batch history tab
     } catch (err) {
       // Error notification handled in startServerBatch
     }
@@ -701,13 +701,13 @@ function UploadReportPage() {
 
     return (
       <Paper elevation={0} sx={{ mt: 4, p: 3, borderRadius: 2, background: 'rgba(0, 212, 255, 0.05)', border: '1px solid rgba(0, 212, 255, 0.2)' }}>
-        <Typography variant="h6" fontWeight={700} gutterBottom sx={{ color: '#00D4FF', display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Typography variant="h6" fontWeight={700} gutterBottom sx={{ color: 'var(--action)', display: 'flex', alignItems: 'center', gap: 1 }}>
           <CheckCircle /> Bulk Processing Report
         </Typography>
         <Box sx={{ display: 'flex', gap: 4, flexWrap: 'wrap', mt: 2 }}>
           <Box>
             <Typography variant="body2" color="text.secondary" fontWeight={600}>Total Files</Typography>
-            <Typography variant="h4" fontWeight={700} sx={{ background: '-webkit-linear-gradient(45deg, #00D4FF, #00E676)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{bulkTotal}</Typography>
+            <Typography variant="h4" fontWeight={700} sx={{ color: 'text.primary' }}>{bulkTotal}</Typography>
           </Box>
           <Box>
             <Typography variant="body2" color="text.secondary" fontWeight={600}>Successful</Typography>
@@ -728,29 +728,29 @@ function UploadReportPage() {
 
   return (
     <Box>
-      <Typography variant="h4" fontWeight={800} sx={{ mb: 1 }}>
-        Upload Reports
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
-        Upload single or bulk PDF or DOCX files for processing and validation
-      </Typography>
+      <Box className="page-head">
+        <div>
+          <h1>Upload reports</h1>
+          <p>Choose a single report or a batch, then confirm the files and audit agency.</p>
+        </div>
+      </Box>
 
-      <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 4 }}>
-        <Tabs value={tabValue} onChange={(e, v) => setTabValue(v)}>
-          <Tab label="Single Upload" />
-          <Tab label="New Bulk Upload" />
+      <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2.5 }}>
+        <Tabs aria-label="Upload options" value={tabValue} onChange={(e, v) => setTabValue(v)}>
+          <Tab label="Single report" />
+          <Tab label="Bulk upload" />
           <Tab
             label={
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <span>Batch History & Monitor</span>
+                <span>Batch history</span>
                 {bulkRunning && (
                   <Box
                     sx={{
                       width: 8,
                       height: 8,
                       borderRadius: '50%',
-                      backgroundColor: '#00E676',
-                      boxShadow: '0 0 8px #00E676',
+                      backgroundColor: 'var(--ok)',
+                      boxShadow: 'none',
                     }}
                   />
                 )}
@@ -761,14 +761,14 @@ function UploadReportPage() {
       </Box>
 
       {/* Common Agency Select */}
-      <Box sx={{ mb: 4, maxWidth: 400 }}>
+      {tabValue !== 2 && <Box sx={{ mb: 2.5, maxWidth: 480 }}>
         <FormControl fullWidth variant="outlined">
-          <InputLabel id="agency-select-label">Select Agency (Optional)</InputLabel>
+          <InputLabel id="agency-select-label">Audit agency (optional)</InputLabel>
           <Select
             labelId="agency-select-label"
             value={selectedAgency}
             onChange={(e) => setSelectedAgency(e.target.value)}
-            label="Select Agency (Optional)"
+            label="Audit agency (optional)"
             disabled={uploading || bulkRunning}
           >
             <MenuItem value=""><em>None</em></MenuItem>
@@ -779,23 +779,23 @@ function UploadReportPage() {
             ))}
           </Select>
         </FormControl>
-      </Box>
+      </Box>}
 
       {/* --- SINGLE UPLOAD TAB --- */}
       {tabValue === 0 && (
         <Card className="fade-in-up">
            {/* Same contents as before... */}
-           <CardContent sx={{ p: 4 }}>
-            <Paper {...getRootProps()} elevation={0} sx={{
+           <CardContent sx={{ p: { xs: 2, md: 3 } }}>
+            <Paper {...getRootProps()} className="drop-area" elevation={0} sx={{
                 p: 6, textAlign: 'center', cursor: uploading ? 'not-allowed' : 'pointer',
                 borderRadius: 3, border: '2px dashed', borderColor: isDragActive ? '#00D4FF' : isDragReject ? '#FF1744' : 'rgba(255,255,255,0.12)',
                 background: isDragActive ? 'rgba(0, 212, 255, 0.05)' : 'rgba(0, 0, 0, 0.15)', transition: 'all 0.3s ease',
                 '&:hover': { borderColor: 'rgba(0, 212, 255, 0.4)', background: 'rgba(0, 212, 255, 0.03)' },
               }}>
               <input {...getInputProps()} />
-              <CloudUpload sx={{ fontSize: 64, color: isDragActive ? '#00D4FF' : 'text.secondary', mb: 2, filter: isDragActive ? 'drop-shadow(0 0 12px rgba(0,212,255,0.5))' : 'none' }} />
-              <Typography variant="h6" fontWeight={600} sx={{ mb: 1 }}>{isDragActive ? 'Drop the file here' : 'Drag & drop a file here, or click to browse'}</Typography>
-              <Typography variant="body2" color="text.secondary">Supported formats: PDF, DOCX — Max size: 500MB</Typography>
+              <CloudUpload sx={{ fontSize: 44, color: isDragActive ? '#00D4FF' : 'text.secondary', mb: 2, filter: isDragActive ? 'drop-shadow(0 0 12px rgba(0,212,255,0.5))' : 'none' }} />
+              <Typography variant="h6" fontWeight={600} sx={{ mb: 1 }}>{isDragActive ? 'Drop the file here' : 'Select a file or drop it here'}</Typography>
+              <Typography variant="body2" color="text.secondary">PDF or DOCX — Max size: 500MB</Typography>
             </Paper>
 
             {uploading && (
@@ -811,7 +811,7 @@ function UploadReportPage() {
                 <LinearProgress 
                   variant={progress < 100 ? "determinate" : "indeterminate"} 
                   value={progress < 100 ? progress : undefined} 
-                  sx={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(0, 212, 255, 0.1)', '& .MuiLinearProgress-bar': { background: 'linear-gradient(90deg, #00D4FF, #00E676)' } }} 
+                  sx={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(0, 212, 255, 0.1)', '& .MuiLinearProgress-bar': { background: 'var(--action)' } }} 
                 />
                 {pipelineLog && (
                   <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'text.secondary', fontStyle: 'italic' }}>
@@ -830,7 +830,7 @@ function UploadReportPage() {
                 </Alert>
                 <Paper elevation={0} sx={{ p: 3, borderRadius: 2, background: 'rgba(0, 230, 118, 0.05)', border: '1px solid rgba(0, 230, 118, 0.15)' }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
-                    <Description sx={{ color: '#00E676', fontSize: 32 }} />
+                    <Description sx={{ color: 'var(--ok)', fontSize: 32 }} />
                     <Box>
                       <Typography variant="body1" fontWeight={600}>{result.original_filename}</Typography>
                       <Typography variant="caption" color="text.secondary">{(result.file_size / 1024).toFixed(1)} KB</Typography>
@@ -851,13 +851,13 @@ function UploadReportPage() {
       {/* --- BULK UPLOAD TAB --- */}
       {tabValue === 1 && (
         <Card className="fade-in-up">
-          <CardContent sx={{ p: 4 }}>
+          <CardContent sx={{ p: { xs: 2, md: 3 } }}>
             {activeBatchId && bulkRunning && (
               <Alert
                 severity="info"
                 action={
                   <Button color="inherit" size="small" onClick={() => setTabValue(2)}>
-                    View Live Monitor
+                    View upload progress
                   </Button>
                 }
                 sx={{ mb: 3, borderRadius: 2 }}
@@ -901,8 +901,8 @@ function UploadReportPage() {
                 
                 {/* NEW SERVER PATH SECTION */}
                 <Box sx={{ mb: 4, p: 3, border: '1px solid rgba(0,212,255,0.3)', borderRadius: 2, background: 'rgba(0, 212, 255, 0.05)' }}>
-                  <Typography variant="subtitle2" fontWeight={600} gutterBottom sx={{ color: '#00D4FF' }}>
-                    Process Files Already on Server
+                  <Typography variant="subtitle2" fontWeight={600} gutterBottom sx={{ color: 'var(--action)' }}>
+                    Process files stored on the server
                   </Typography>
                   <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
                     <TextField 
@@ -915,7 +915,7 @@ function UploadReportPage() {
                       size="small"
                     />
                     <Button variant="contained" onClick={handleServerPathSubmit} disabled={bulkRunning || folderLoading || !serverPath}>
-                      Load Path
+                      Load files
                     </Button>
                   </Box>
                 </Box>
@@ -968,7 +968,7 @@ function UploadReportPage() {
                       component="label"
                       startIcon={folderLoading ? <CircularProgress size={18} color="inherit" /> : <FolderZip />}
                       disabled={bulkRunning || folderLoading}
-                      sx={{ borderColor: 'rgba(0, 212, 255, 0.4)', color: '#00D4FF' }}
+                      sx={{ borderColor: 'rgba(0, 212, 255, 0.4)', color: 'var(--action)' }}
                     >
                       {folderLoading ? 'Reading Files...' : 'Select ZIP Archive'}
                       <input
@@ -1009,9 +1009,9 @@ function UploadReportPage() {
                     }}
                   >
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                      <FolderZip sx={{ fontSize: 44, color: '#00D4FF' }} />
+                      <FolderZip sx={{ fontSize: 44, color: 'var(--action)' }} />
                       <Box>
-                        <Typography variant="subtitle1" fontWeight={700} sx={{ color: '#00D4FF' }}>
+                        <Typography variant="subtitle1" fontWeight={700} sx={{ color: 'var(--action)' }}>
                           {zipFile.name}
                         </Typography>
                         <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mt: 0.5, flexWrap: 'wrap' }}>
@@ -1019,7 +1019,7 @@ function UploadReportPage() {
                             size="small"
                             label={`${(zipFile.size / (1024 * 1024)).toFixed(2)} MB`}
                             variant="outlined"
-                            sx={{ borderColor: 'rgba(0, 212, 255, 0.4)', color: '#00D4FF', fontWeight: 600 }}
+                            sx={{ borderColor: 'rgba(0, 212, 255, 0.4)', color: 'var(--action)', fontWeight: 600 }}
                           />
                           <Chip
                             size="small"
@@ -1050,9 +1050,9 @@ function UploadReportPage() {
 
                 {folderLoading && (
                   <Paper elevation={0} sx={{ mt: 2, p: 3, borderRadius: 2, background: 'rgba(0, 212, 255, 0.05)', border: '1px solid rgba(0, 212, 255, 0.15)', display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <CircularProgress size={28} sx={{ color: '#00D4FF' }} />
+                    <CircularProgress size={28} sx={{ color: 'var(--action)' }} />
                     <Box>
-                      <Typography variant="body1" fontWeight={600} sx={{ color: '#00D4FF' }}>
+                      <Typography variant="body1" fontWeight={600} sx={{ color: 'var(--action)' }}>
                         Loading your files, please wait...
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
@@ -1118,8 +1118,8 @@ function UploadReportPage() {
                     </Button>
                   )}
                   {(bulkRunning || bulkPaused) && !bulkFinished && (
-                    <Button variant="contained" color="error" size="large" onClick={() => { pauseBulkUpload(); setBulkFinished(true); setBulkRunning(false); }}>
-                      Stop
+                    <Button variant="outlined" size="large" onClick={() => setTabValue(2)}>
+                      Manage batch
                     </Button>
                   )}
                   
@@ -1147,7 +1147,7 @@ function UploadReportPage() {
                         height: 8,
                         borderRadius: 4,
                         backgroundColor: 'rgba(0, 212, 255, 0.1)',
-                        '& .MuiLinearProgress-bar': { background: 'linear-gradient(90deg, #00D4FF, #00E676)' }
+                        '& .MuiLinearProgress-bar': { background: 'var(--action)' }
                       }}
                     />
                   </Box>
@@ -1159,7 +1159,7 @@ function UploadReportPage() {
                   <Typography variant="body2" sx={{ mb: 1 }}>
                     Processed {bulkProgress} of {bulkTotal} files
                   </Typography>
-                  <LinearProgress variant="determinate" value={bulkTotal > 0 ? (bulkProgress / bulkTotal) * 100 : 0} sx={{ height: 10, borderRadius: 5, mb: 3, backgroundColor: 'rgba(0, 212, 255, 0.1)', '& .MuiLinearProgress-bar': { background: 'linear-gradient(90deg, #00D4FF, #00E676)' } }} />
+                  <LinearProgress variant="determinate" value={bulkTotal > 0 ? (bulkProgress / bulkTotal) * 100 : 0} sx={{ height: 10, borderRadius: 5, mb: 3, backgroundColor: 'rgba(0, 212, 255, 0.1)', '& .MuiLinearProgress-bar': { background: 'var(--action)' } }} />
                   
                   <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(0,0,0,0.1)' }}>
                     <Table size="small">
@@ -1221,7 +1221,7 @@ function UploadReportPage() {
             maxWidth: 520,
             textAlign: 'center',
             boxShadow: isLight ? '0 16px 48px rgba(0, 0, 0, 0.15)' : '0 16px 48px rgba(0, 0, 0, 0.8), 0 0 32px rgba(0, 212, 255, 0.25)',
-            backdropFilter: 'blur(16px)',
+            backdropFilter: 'none',
           },
         }}
       >
@@ -1233,7 +1233,7 @@ function UploadReportPage() {
               size={76}
               thickness={4}
               sx={{
-                color: isLight ? '#0284C7' : '#00D4FF',
+                color: isLight ? '#174F84' : '#9ACBFF',
                 filter: isLight ? 'none' : 'drop-shadow(0 0 10px rgba(0, 212, 255, 0.7))',
               }}
             />
@@ -1250,7 +1250,7 @@ function UploadReportPage() {
                   justifyContent: 'center',
                 }}
               >
-                <Typography variant="body2" component="div" fontWeight={700} sx={{ color: isLight ? '#0284C7' : '#00D4FF', fontSize: '1rem' }}>
+                <Typography variant="body2" component="div" fontWeight={700} sx={{ color: isLight ? '#174F84' : '#9ACBFF', fontSize: '1rem' }}>
                   {`${uploadTransferProgress}%`}
                 </Typography>
               </Box>
@@ -1267,7 +1267,7 @@ function UploadReportPage() {
 
           <Box sx={{ width: '100%', mb: 2.5 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-              <Typography variant="caption" sx={{ color: '#00D4FF', fontWeight: 600 }}>
+              <Typography variant="caption" sx={{ color: 'var(--action)', fontWeight: 600 }}>
                 {stagingDetails || 'Uploading files...'}
               </Typography>
               {uploadTransferStats && (
@@ -1284,7 +1284,7 @@ function UploadReportPage() {
                 borderRadius: 4,
                 backgroundColor: 'rgba(255, 255, 255, 0.08)',
                 '& .MuiLinearProgress-bar': {
-                  background: 'linear-gradient(90deg, #00D4FF, #00E676)',
+                  background: 'var(--action)',
                 },
               }}
             />
@@ -1303,7 +1303,7 @@ function UploadReportPage() {
               gap: 1.5,
             }}
           >
-            <CheckCircle sx={{ color: isLight ? '#059669' : '#00E676', fontSize: 22, flexShrink: 0 }} />
+            <CheckCircle sx={{ color: isLight ? '#196642' : '#89D8AB', fontSize: 22, flexShrink: 0 }} />
             <Typography variant="caption" sx={{ color: isLight ? '#334155' : '#E2E8F0', textAlign: 'left', lineHeight: 1.4 }}>
               Once staged, processing continues entirely in the background. You can safely close or leave this page anytime.
             </Typography>

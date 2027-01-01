@@ -41,7 +41,6 @@ import {
   Shield,
   AutoAwesome,
   OpenInNew,
-  CheckCircleOutline,
   Search,
   Clear,
   ContentCopy,
@@ -78,7 +77,7 @@ import {
 } from 'recharts';
 import api from '../api/axios';
 import CyberChartTooltip from '../components/common/charts/CyberChartTooltip';
-import StatSparkline from '../components/common/charts/StatSparkline';
+import { useAuth } from '../contexts/AuthContext';
 import GradientDefs from '../components/common/charts/GradientDefs';
 
 const muiStatusColor = {
@@ -93,7 +92,7 @@ const muiStatusColor = {
 const getActionMeta = (action, isLight = false) => {
   const map = {
     USER_LOGIN: {
-      color: isLight ? '#059669' : '#00E676',
+      color: isLight ? '#196642' : '#89D8AB',
       bg: isLight ? 'rgba(5, 150, 105, 0.1)' : 'rgba(0, 230, 118, 0.12)',
       border: isLight ? 'rgba(5, 150, 105, 0.25)' : 'rgba(0, 230, 118, 0.3)',
       icon: <VpnKey sx={{ fontSize: 13 }} />,
@@ -114,7 +113,7 @@ const getActionMeta = (action, isLight = false) => {
       label: 'Login Failed',
     },
     FILE_UPLOAD: {
-      color: isLight ? '#0284C7' : '#00D4FF',
+      color: isLight ? '#174F84' : '#9ACBFF',
       bg: isLight ? 'rgba(2, 132, 199, 0.1)' : 'rgba(0, 212, 255, 0.12)',
       border: isLight ? 'rgba(2, 132, 199, 0.25)' : 'rgba(0, 212, 255, 0.3)',
       icon: <CloudUpload sx={{ fontSize: 13 }} />,
@@ -128,21 +127,21 @@ const getActionMeta = (action, isLight = false) => {
       label: 'File Delete',
     },
     REPORT_DOWNLOAD: {
-      color: isLight ? '#059669' : '#00E676',
+      color: isLight ? '#196642' : '#89D8AB',
       bg: isLight ? 'rgba(5, 150, 105, 0.1)' : 'rgba(0, 230, 118, 0.12)',
       border: isLight ? 'rgba(5, 150, 105, 0.25)' : 'rgba(0, 230, 118, 0.3)',
       icon: <Download sx={{ fontSize: 13 }} />,
       label: 'Download',
     },
     PIPELINE_START: {
-      color: isLight ? '#6366F1' : '#7C4DFF',
+      color: isLight ? '#4C4B93' : '#B7B9F6',
       bg: isLight ? 'rgba(99, 102, 241, 0.1)' : 'rgba(124, 77, 255, 0.12)',
       border: isLight ? 'rgba(99, 102, 241, 0.25)' : 'rgba(124, 77, 255, 0.3)',
       icon: <Memory sx={{ fontSize: 13 }} />,
       label: 'Pipeline Start',
     },
     PIPELINE_SUCCESS: {
-      color: isLight ? '#059669' : '#00E676',
+      color: isLight ? '#196642' : '#89D8AB',
       bg: isLight ? 'rgba(5, 150, 105, 0.1)' : 'rgba(0, 230, 118, 0.12)',
       border: isLight ? 'rgba(5, 150, 105, 0.25)' : 'rgba(0, 230, 118, 0.3)',
       icon: <CheckCircle sx={{ fontSize: 13 }} />,
@@ -156,28 +155,28 @@ const getActionMeta = (action, isLight = false) => {
       label: 'Pipeline Failed',
     },
     USER_CREATE: {
-      color: isLight ? '#0284C7' : '#00D4FF',
+      color: isLight ? '#174F84' : '#9ACBFF',
       bg: isLight ? 'rgba(2, 132, 199, 0.1)' : 'rgba(0, 212, 255, 0.12)',
       border: isLight ? 'rgba(2, 132, 199, 0.25)' : 'rgba(0, 212, 255, 0.3)',
       icon: <PersonAdd sx={{ fontSize: 13 }} />,
       label: 'User Created',
     },
     BATCH_CREATE: {
-      color: isLight ? '#0284C7' : '#00D4FF',
+      color: isLight ? '#174F84' : '#9ACBFF',
       bg: isLight ? 'rgba(2, 132, 199, 0.1)' : 'rgba(0, 212, 255, 0.12)',
       border: isLight ? 'rgba(2, 132, 199, 0.25)' : 'rgba(0, 212, 255, 0.3)',
       icon: <Layers sx={{ fontSize: 13 }} />,
       label: 'Batch Created',
     },
     ANOMALY_RUN: {
-      color: isLight ? '#D97706' : '#FF9100',
+      color: isLight ? '#884500' : '#FFCA7D',
       bg: isLight ? 'rgba(217, 119, 6, 0.1)' : 'rgba(255, 145, 0, 0.12)',
       border: isLight ? 'rgba(217, 119, 6, 0.25)' : 'rgba(255, 145, 0, 0.3)',
       icon: <BugReport sx={{ fontSize: 13 }} />,
       label: 'Anomaly Run',
     },
     CLUSTERING_RUN: {
-      color: isLight ? '#6366F1' : '#7C4DFF',
+      color: isLight ? '#4C4B93' : '#B7B9F6',
       bg: isLight ? 'rgba(99, 102, 241, 0.1)' : 'rgba(124, 77, 255, 0.12)',
       border: isLight ? 'rgba(99, 102, 241, 0.25)' : 'rgba(124, 77, 255, 0.3)',
       icon: <AutoAwesome sx={{ fontSize: 13 }} />,
@@ -207,138 +206,13 @@ const formatTimeAgo = (dateStr) => {
 /* ───────────────────────────────────────────────────────────
    1. Interactive KPI Stat Card
 ─────────────────────────────────────────────────────────── */
-function StatCard({
-  title,
-  value,
-  icon,
-  color,
-  delta,
-  sparkData,
-  isSelected,
-  onClick,
-  delay = 0,
-  isLight = false,
-}) {
+function StatCard({ title, value, icon, color, isSelected, onClick }) {
   return (
-    <Card
-      className="fade-in-up"
-      onClick={onClick}
-      sx={{
-        animationDelay: `${delay}ms`,
-        position: 'relative',
-        overflow: 'hidden',
-        height: '100%',
-        backgroundColor: isSelected
-          ? isLight
-            ? 'rgba(2, 132, 199, 0.07)'
-            : 'rgba(16, 28, 54, 0.95)'
-          : isLight
-          ? '#FFFFFF'
-          : 'rgba(13, 21, 39, 0.7)',
-        backdropFilter: 'blur(16px)',
-        border: isSelected
-          ? `1.5px solid ${color}`
-          : isLight
-          ? '1px solid rgba(15, 23, 42, 0.08)'
-          : '1px solid rgba(255, 255, 255, 0.07)',
-        boxShadow: isSelected
-          ? isLight
-            ? '0 8px 24px rgba(15, 23, 42, 0.08)'
-            : `0 12px 36px rgba(0, 0, 0, 0.5), 0 0 24px ${color}30`
-          : isLight
-          ? '0 4px 16px -2px rgba(15, 23, 42, 0.05)'
-          : '0 8px 30px rgba(0, 0, 0, 0.35)',
-        cursor: onClick ? 'pointer' : 'default',
-        transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
-        '&:hover': {
-          borderColor: isSelected ? color : `${color}80`,
-          boxShadow: isLight
-            ? '0 10px 24px -4px rgba(15, 23, 42, 0.1)'
-            : `0 12px 36px rgba(0, 0, 0, 0.5), 0 0 20px ${color}20`,
-          transform: 'translateY(-2px)',
-        },
-      }}
-    >
-      <CardContent sx={{ p: 2.75 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
-          <Box>
-            <Typography
-              variant="caption"
-              sx={{
-                color: isLight ? '#64748B' : '#94A3B8',
-                fontWeight: 700,
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
-                display: 'block',
-                mb: 0.5,
-              }}
-            >
-              {title}
-            </Typography>
-            <Typography
-              variant="h3"
-              sx={{
-                fontWeight: 800,
-                color: isLight ? '#0F172A' : '#F1F5F9',
-                fontVariantNumeric: 'tabular-nums',
-                letterSpacing: '-0.02em',
-                lineHeight: 1.1,
-              }}
-            >
-              {value}
-            </Typography>
-          </Box>
-          <Box
-            sx={{
-              p: 1.25,
-              borderRadius: 2.5,
-              background: `${color}15`,
-              border: `1px solid ${color}30`,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: `0 0 15px ${color}20`,
-            }}
-          >
-            {React.cloneElement(icon, { sx: { fontSize: 26, color } })}
-          </Box>
-        </Box>
-
-        {/* Micro Sparkline and Delta indicator */}
-        <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', mt: 1 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-            {delta && (
-              <Chip
-                label={delta}
-                size="small"
-                sx={{
-                  height: 20,
-                  fontSize: '0.68rem',
-                  fontWeight: 700,
-                  backgroundColor: `${color}18`,
-                  color: color,
-                  border: `1px solid ${color}35`,
-                  borderRadius: 1.5,
-                }}
-              />
-            )}
-          </Box>
-          {sparkData && <StatSparkline data={sparkData} color={color} width={88} height={28} />}
-        </Box>
-      </CardContent>
-
-      {/* Indicator accent strip */}
-      <Box
-        sx={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          height: isSelected ? 4 : 3,
-          background: isSelected ? color : `linear-gradient(90deg, ${color}, transparent 80%)`,
-        }}
-      />
-    </Card>
+    <button className="metric" type="button" aria-pressed={isSelected} onClick={onClick}>
+      <span>{title}</span>
+      {React.cloneElement(icon, { sx: { fontSize: 21, color } })}
+      <strong>{value == null ? 'Unavailable' : value.toLocaleString('en-IN')}</strong>
+    </button>
   );
 }
 
@@ -346,7 +220,7 @@ const getFileIcon = (filename, isLight = false) => {
   const ext = filename?.split('.').pop()?.toLowerCase();
   if (ext === 'pdf') return <PictureAsPdf sx={{ color: isLight ? '#DC2626' : '#FF1744', fontSize: 22 }} />;
   if (ext === 'docx' || ext === 'doc')
-    return <Article sx={{ color: isLight ? '#0284C7' : '#00D4FF', fontSize: 22 }} />;
+    return <Article sx={{ color: isLight ? '#174F84' : '#9ACBFF', fontSize: 22 }} />;
   return <InsertDriveFile sx={{ color: isLight ? '#64748B' : '#94A3B8', fontSize: 22 }} />;
 };
 
@@ -354,14 +228,15 @@ const getFileIcon = (filename, isLight = false) => {
    Main Dashboard Page Component
 ─────────────────────────────────────────────────────────── */
 function DashboardPage() {
+  const { isAdmin } = useAuth();
   const navigate = useNavigate();
   const theme = useTheme();
   const isLight = theme.palette.mode === 'light';
 
   // Theme-adaptive color tokens
-  const primaryColor = isLight ? '#0284C7' : '#00D4FF';
-  const successColor = isLight ? '#059669' : '#00E676';
-  const warningColor = isLight ? '#D97706' : '#FF9100';
+  const primaryColor = isLight ? '#174F84' : '#9ACBFF';
+  const successColor = isLight ? '#196642' : '#89D8AB';
+  const warningColor = isLight ? '#884500' : '#FFCA7D';
   const errorColor = isLight ? '#DC2626' : '#FF1744';
   const textPrimary = isLight ? '#0F172A' : '#F1F5F9';
   const textSecondary = isLight ? '#475569' : '#94A3B8';
@@ -371,10 +246,10 @@ function DashboardPage() {
 
   const statusPalette = useMemo(
     () => ({
-      VALIDATED: { color: isLight ? '#059669' : '#00E676', label: 'Validated', bg: isLight ? 'rgba(5, 150, 105, 0.1)' : 'rgba(0, 230, 118, 0.1)' },
-      UPLOADED: { color: isLight ? '#0284C7' : '#00D4FF', label: 'Uploaded', bg: isLight ? 'rgba(2, 132, 199, 0.1)' : 'rgba(0, 212, 255, 0.1)' },
-      PIPELINE_RUNNING: { color: isLight ? '#6366F1' : '#7C4DFF', label: 'Processing', bg: isLight ? 'rgba(99, 102, 241, 0.1)' : 'rgba(124, 77, 255, 0.1)' },
-      QUARANTINED: { color: isLight ? '#D97706' : '#FF9100', label: 'Quarantined', bg: isLight ? 'rgba(217, 119, 6, 0.1)' : 'rgba(255, 145, 0, 0.1)' },
+      VALIDATED: { color: isLight ? '#196642' : '#89D8AB', label: 'Validated', bg: isLight ? 'rgba(5, 150, 105, 0.1)' : 'rgba(0, 230, 118, 0.1)' },
+      UPLOADED: { color: isLight ? '#174F84' : '#9ACBFF', label: 'Uploaded', bg: isLight ? 'rgba(2, 132, 199, 0.1)' : 'rgba(0, 212, 255, 0.1)' },
+      PIPELINE_RUNNING: { color: isLight ? '#4C4B93' : '#B7B9F6', label: 'Processing', bg: isLight ? 'rgba(99, 102, 241, 0.1)' : 'rgba(124, 77, 255, 0.1)' },
+      QUARANTINED: { color: isLight ? '#884500' : '#FFCA7D', label: 'Quarantined', bg: isLight ? 'rgba(217, 119, 6, 0.1)' : 'rgba(255, 145, 0, 0.1)' },
       REJECTED: { color: isLight ? '#DC2626' : '#FF1744', label: 'Rejected', bg: isLight ? 'rgba(220, 38, 38, 0.1)' : 'rgba(255, 23, 68, 0.1)' },
       FAILED: { color: isLight ? '#DC2626' : '#FF1744', label: 'Failed', bg: isLight ? 'rgba(220, 38, 38, 0.1)' : 'rgba(255, 23, 68, 0.1)' },
     }),
@@ -390,11 +265,9 @@ function DashboardPage() {
   const [activeDonutSlice, setActiveDonutSlice] = useState(null);
   const [donutUnit, setDonutUnit] = useState('count'); // 'count' | 'percent'
   const [expandedRowId, setExpandedRowId] = useState(null);
-  const [velocityTimeRange, setVelocityTimeRange] = useState('7d'); // '7d' | '30d'
 
   // Operations hub tab ('REPORTS' | 'AUDIT_LOGS' | 'COMBINED')
   const [activeHubTab, setActiveHubTab] = useState('REPORTS');
-  const [miniStreamOpen, setMiniStreamOpen] = useState(false);
 
   // Audit activity states
   const [activityCategory, setActivityCategory] = useState('ALL');
@@ -407,7 +280,7 @@ function DashboardPage() {
       const response = await api.get('/api/dashboard/stats');
       setStats(response.data);
     } catch (err) {
-      console.error('Failed to fetch stats:', err);
+      setStats(null);
     } finally {
       setLoading(false);
     }
@@ -440,7 +313,7 @@ function DashboardPage() {
   const uploadedCount = stats?.reports_by_status?.UPLOADED || 0;
   const totalReports = stats?.total_reports || 0;
 
-  // Donut chart data
+  // Report status breakdown
   const pieData = useMemo(() => {
     return Object.keys(stats?.reports_by_status || {})
       .map((key) => ({
@@ -451,27 +324,6 @@ function DashboardPage() {
       }))
       .filter((item) => item.value > 0);
   }, [stats, statusPalette, isLight]);
-
-  // Dynamic Ingestion Timeline
-  const velocityData = useMemo(() => {
-    if (velocityTimeRange === '7d') {
-      return [
-        { date: 'Day -6', Ingested: 0, Validated: 0 },
-        { date: 'Day -5', Ingested: 0, Validated: 0 },
-        { date: 'Day -4', Ingested: 0, Validated: 0 },
-        { date: 'Day -3', Ingested: 0, Validated: 0 },
-        { date: 'Day -2', Ingested: 0, Validated: 0 },
-        { date: 'Yesterday', Ingested: 0, Validated: 0 },
-        { date: 'Today', Ingested: totalReports || 1, Validated: validatedCount || 1 },
-      ];
-    }
-    return [
-      { date: 'Week 1', Ingested: 0, Validated: 0 },
-      { date: 'Week 2', Ingested: 0, Validated: 0 },
-      { date: 'Week 3', Ingested: 0, Validated: 0 },
-      { date: 'Week 4', Ingested: totalReports || 1, Validated: validatedCount || 1 },
-    ];
-  }, [velocityTimeRange, totalReports, validatedCount]);
 
   // Filtered recent uploads table
   const filteredUploads = useMemo(() => {
@@ -505,12 +357,15 @@ function DashboardPage() {
     });
   }, [stats?.recent_activity, activityCategory]);
 
+  if (!loading && !stats) {
+    return <Box role="alert">Unable to load the audit overview. <Button onClick={fetchStats}>Try again</Button></Box>;
+  }
   if (loading) {
     return (
       <Box>
         <Grid container spacing={2.5} sx={{ mb: 3 }}>
           {[1, 2, 3, 4, 5].map((i) => (
-            <Grid item xs={12} sm={6} md={2.4} key={i}>
+            <Grid item xs={12} sm={6} lg={2.4} md={4} key={i}>
               <Skeleton
                 variant="rounded"
                 height={125}
@@ -548,58 +403,18 @@ function DashboardPage() {
     );
   }
 
-  const validationRate = totalReports > 0 ? Math.round((validatedCount / totalReports) * 100) : 100;
   const highlightedData = activeDonutSlice || null;
 
   return (
     <Box>
       {/* ── Hero Welcome Bar ── */}
-      <Box
-        sx={{
-          mb: 3.5,
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-end',
-          flexWrap: 'wrap',
-          gap: 2,
-        }}
-      >
-        <Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 0.5 }}>
-            <Typography
-              variant="h4"
-              sx={{
-                fontWeight: 800,
-                background: isLight
-                  ? 'linear-gradient(135deg, #0284C7 0%, #059669 100%)'
-                  : 'linear-gradient(135deg, #00D4FF 0%, #00E676 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              Security Operations Overview
-            </Typography>
-            <Chip
-              label="Standardization Pipeline v2.4"
-              size="small"
-              sx={{
-                height: 22,
-                fontSize: '0.65rem',
-                fontWeight: 700,
-                backgroundColor: isLight ? 'rgba(2, 132, 199, 0.08)' : 'rgba(0, 212, 255, 0.1)',
-                color: primaryColor,
-                border: isLight ? '1px solid rgba(2, 132, 199, 0.25)' : '1px solid rgba(0, 212, 255, 0.25)',
-              }}
-            />
-          </Box>
-          <Typography variant="body2" sx={{ color: textSecondary, maxWidth: 700 }}>
-            Unified view of security audit ingestion, VLM schema normalization, and ML vulnerability forecasting.
-          </Typography>
-        </Box>
-
-        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
-          <Tooltip title="Refresh dashboard telemetry" arrow>
+      <Box className="page-head">
+        <div>
+          <h1>Audit overview</h1>
+          <p>Select a report status to filter recent uploads.</p>
+        </div>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, alignItems: 'center' }}>
+          <Tooltip title="Refresh overview" arrow>
             <IconButton
               size="small"
               onClick={fetchStats}
@@ -635,7 +450,7 @@ function DashboardPage() {
               },
             }}
           >
-            Trend Forecast
+            Trends
           </Button>
 
           <Button
@@ -655,462 +470,82 @@ function DashboardPage() {
               boxShadow: isLight ? '0 4px 14px rgba(2, 132, 199, 0.28)' : '0 4px 18px rgba(0, 212, 255, 0.35)',
             }}
           >
-            Upload New Report
+            Upload reports
           </Button>
         </Box>
       </Box>
 
       {/* ── 1. Interactive KPI Stat Cards Row ── */}
-      <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={6} md={2.4}>
-          <StatCard
-            title="Total Audits Ingested"
-            value={totalReports}
+      <div className="summary-row">
+        <StatCard
+            title="All reports"
+            value={stats.total_reports}
             icon={<Description />}
             color={primaryColor}
-            delta="+100% Ingested"
-            sparkData={[1, 1, 2, 2, 3, 3, totalReports || 1]}
             isSelected={activeHubTab === 'REPORTS' && statusFilter === 'ALL'}
             onClick={() => {
               setActiveHubTab('REPORTS');
               setStatusFilter('ALL');
             }}
-            delay={0}
-            isLight={isLight}
           />
-        </Grid>
-        <Grid item xs={12} sm={6} md={2.4}>
-          <StatCard
-            title="Validated Reports"
-            value={validatedCount}
+        <StatCard
+            title="Validated"
+            value={stats.reports_by_status ? validatedCount : null}
             icon={<CheckCircle />}
             color={successColor}
-            delta={`${validationRate}% Pass Rate`}
-            sparkData={[0, 0, 1, 1, 1, 1, validatedCount || 1]}
             isSelected={activeHubTab === 'REPORTS' && statusFilter === 'VALIDATED'}
             onClick={() => {
               setActiveHubTab('REPORTS');
               setStatusFilter(statusFilter === 'VALIDATED' ? 'ALL' : 'VALIDATED');
             }}
-            delay={60}
-            isLight={isLight}
           />
-        </Grid>
-        <Grid item xs={12} sm={6} md={2.4}>
-          <StatCard
-            title="Flagged / Rejected"
-            value={rejectedCount}
+        <StatCard
+            title="Rejected"
+            value={stats.reports_by_status ? rejectedCount : null}
             icon={<Warning />}
             color={errorColor}
-            delta="0 Anomalies"
-            sparkData={[0, 0, 0, 0, 0, 0, rejectedCount || 0]}
             isSelected={activeHubTab === 'REPORTS' && statusFilter === 'REJECTED'}
             onClick={() => {
               setActiveHubTab('REPORTS');
               setStatusFilter(statusFilter === 'REJECTED' ? 'ALL' : 'REJECTED');
             }}
-            delay={120}
-            isLight={isLight}
           />
-        </Grid>
-        <Grid item xs={12} sm={6} md={2.4}>
-          <StatCard
-            title="Live Audit Events"
-            value={stats?.audit_summary?.total_events || stats?.recent_activity?.length || 0}
+        <StatCard
+            title="Quarantined"
+            value={stats.reports_by_status ? stats.reports_by_status.QUARANTINED ?? 0 : null}
+            icon={<Security />}
+            color={warningColor}
+            isSelected={activeHubTab === 'REPORTS' && statusFilter === 'QUARANTINED'}
+            onClick={() => {
+              setActiveHubTab('REPORTS');
+              setStatusFilter(statusFilter === 'QUARANTINED' ? 'ALL' : 'QUARANTINED');
+            }}
+          />
+        <StatCard
+            title="Activity events"
+            value={stats.audit_summary?.total_events}
             icon={<History />}
-            color={isLight ? '#0284C7' : '#38BDF8'}
-            delta={`${stats?.audit_summary?.success_rate ?? 100}% Integrity`}
-            sparkData={[15, 30, 45, 75, 120, 170, stats?.audit_summary?.total_events || 200]}
+            color={isLight ? '#174F84' : '#9ACBFF'}
             isSelected={activeHubTab === 'AUDIT_LOGS'}
             onClick={() => {
               setActiveHubTab('AUDIT_LOGS');
               const el = document.getElementById('operations-hub-section');
               if (el) el.scrollIntoView({ behavior: 'smooth' });
             }}
-            delay={180}
-            isLight={isLight}
           />
-        </Grid>
-        <Grid item xs={12} sm={6} md={2.4}>
-          <StatCard
-            title="Security Alerts"
-            value={stats?.audit_summary?.security_alerts || 0}
-            icon={<Security />}
-            color={warningColor}
-            delta="Active Guard"
-            sparkData={[5, 10, 15, 25, 40, 80, stats?.audit_summary?.security_alerts || 260]}
-            onClick={() => navigate('/audit-logs')}
-            delay={240}
-            isLight={isLight}
-          />
-        </Grid>
-      </Grid>
-
-      {/* ── 1.5 Real-Time Forensic Audit & Compliance Health Bar ── */}
-      <Card
-        className="fade-in-up"
-        sx={{
-          mb: 3.5,
-          backgroundColor: cardBg,
-          backdropFilter: 'blur(16px)',
-          border: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(0, 212, 255, 0.22)',
-          borderRadius: 2.5,
-          position: 'relative',
-          overflow: 'hidden',
-          boxShadow: cardShadow,
-        }}
-      >
-        <Box
-          sx={{
-            p: 2,
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 2,
-          }}
-        >
-          {/* Status Label */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box
-              sx={{
-                width: 38,
-                height: 38,
-                borderRadius: 2,
-                backgroundColor: isLight ? 'rgba(2, 132, 199, 0.08)' : 'rgba(0, 212, 255, 0.1)',
-                border: isLight ? '1px solid rgba(2, 132, 199, 0.3)' : '1px solid rgba(0, 212, 255, 0.35)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: primaryColor,
-                boxShadow: isLight ? '0 0 10px rgba(2, 132, 199, 0.15)' : '0 0 12px rgba(0, 212, 255, 0.2)',
-              }}
-            >
-              <Security sx={{ fontSize: 22 }} />
-            </Box>
-            <Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Typography variant="subtitle2" fontWeight={800} sx={{ color: textPrimary, fontSize: '0.88rem' }}>
-                  Forensic Compliance & Audit Defense Active
-                </Typography>
-                <Chip
-                  label="ISO 27001 & CERT-In"
-                  size="small"
-                  sx={{
-                    height: 20,
-                    fontSize: '0.62rem',
-                    fontWeight: 700,
-                    bgcolor: isLight ? 'rgba(5, 150, 105, 0.1)' : 'rgba(0, 230, 118, 0.12)',
-                    color: successColor,
-                    border: isLight ? '1px solid rgba(5, 150, 105, 0.25)' : '1px solid rgba(0, 230, 118, 0.3)',
-                  }}
-                />
-              </Box>
-              <Typography variant="caption" sx={{ color: textSecondary }}>
-                Every report ingestion, model execution, operator access, and deletion is cryptographically tracked.
-              </Typography>
-            </Box>
-          </Box>
-
-          {/* Quick Stats Pills */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-              <Typography variant="caption" sx={{ color: textSecondary, fontWeight: 700 }}>
-                AUDIT LOGS:
-              </Typography>
-              <Typography variant="body2" sx={{ color: primaryColor, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>
-                {stats?.audit_summary?.total_events || stats?.recent_activity?.length || 0} Events
-              </Typography>
-            </Box>
-
-            <Divider
-              orientation="vertical"
-              flexItem
-              sx={{
-                borderColor: isLight ? 'rgba(15, 23, 42, 0.1)' : 'rgba(255,255,255,0.08)',
-                height: 20,
-                alignSelf: 'center',
-              }}
-            />
-
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-              <Typography variant="caption" sx={{ color: textSecondary, fontWeight: 700 }}>
-                SYSTEM HEALTH:
-              </Typography>
-              <Typography variant="body2" sx={{ color: successColor, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>
-                {stats?.audit_summary?.success_rate ?? 100}%
-              </Typography>
-            </Box>
-
-            <Divider
-              orientation="vertical"
-              flexItem
-              sx={{
-                borderColor: isLight ? 'rgba(15, 23, 42, 0.1)' : 'rgba(255,255,255,0.08)',
-                height: 20,
-                alignSelf: 'center',
-              }}
-            />
-
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-              <Typography variant="caption" sx={{ color: textSecondary, fontWeight: 700 }}>
-                SECURITY ALERTS:
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: (stats?.audit_summary?.security_alerts || 0) > 0 ? errorColor : successColor,
-                  fontWeight: 800,
-                }}
-              >
-                {stats?.audit_summary?.security_alerts || 0}
-              </Typography>
-            </Box>
-
-            <Button
-              size="small"
-              variant="outlined"
-              endIcon={<ArrowForward sx={{ fontSize: 13 }} />}
-              onClick={() => navigate('/audit-logs')}
-              sx={{
-                color: primaryColor,
-                borderColor: isLight ? 'rgba(2, 132, 199, 0.4)' : 'rgba(0, 212, 255, 0.4)',
-                bgcolor: isLight ? 'rgba(2, 132, 199, 0.08)' : 'rgba(0, 212, 255, 0.08)',
-                fontSize: '0.74rem',
-                fontWeight: 700,
-                py: 0.4,
-                px: 1.5,
-                borderRadius: 2,
-                ml: 1,
-                '&:hover': {
-                  borderColor: primaryColor,
-                  bgcolor: isLight ? 'rgba(2, 132, 199, 0.15)' : 'rgba(0, 212, 255, 0.18)',
-                },
-              }}
-            >
-              Audit Center
-            </Button>
-          </Box>
-        </Box>
-
-        {/* ── LIVE AUDIT TELEMETRY STREAM TICKER ── */}
-        <Box
-          sx={{
-            px: 2,
-            py: 1.25,
-            backgroundColor: isLight ? '#F8FAFC' : 'rgba(7, 11, 18, 0.8)',
-            borderTop: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255, 255, 255, 0.06)',
-            display: 'flex',
-            flexDirection: { xs: 'column', md: 'row' },
-            alignItems: { xs: 'flex-start', md: 'center' },
-            justifyContent: 'space-between',
-            gap: 1.5,
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-              <Box
-                sx={{
-                  width: 7,
-                  height: 7,
-                  borderRadius: '50%',
-                  bgcolor: successColor,
-                  boxShadow: `0 0 8px ${successColor}`,
-                }}
-              />
-              <Typography
-                variant="caption"
-                sx={{ color: successColor, fontWeight: 800, fontSize: '0.68rem', letterSpacing: '0.05em' }}
-              >
-                LIVE STREAM:
-              </Typography>
-            </Box>
-
-            {/* Latest 3 Events Ribbon */}
-            {(stats?.recent_activity || []).slice(0, 3).map((item) => {
-              const meta = getActionMeta(item.action, isLight);
-              const isFailed = item.status === 'FAILED';
-              return (
-                <Box
-                  key={item.log_id}
-                  onClick={() => setSelectedAuditLog(item)}
-                  sx={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 0.75,
-                    px: 1.25,
-                    py: 0.35,
-                    borderRadius: 1.5,
-                    backgroundColor: isFailed ? (isLight ? 'rgba(220, 38, 38, 0.1)' : 'rgba(255, 23, 68, 0.12)') : meta.bg,
-                    border: `1px solid ${isFailed ? (isLight ? 'rgba(220, 38, 38, 0.3)' : 'rgba(255, 23, 68, 0.35)') : meta.border}`,
-                    cursor: 'pointer',
-                    transition: 'all 0.2s',
-                    '&:hover': {
-                      transform: 'translateY(-1px)',
-                      boxShadow: `0 0 10px ${meta.color}40`,
-                    },
-                  }}
-                >
-                  {meta.icon}
-                  <Typography
-                    variant="caption"
-                    sx={{ color: isFailed ? errorColor : meta.color, fontWeight: 700, fontSize: '0.7rem' }}
-                  >
-                    {meta.label}
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: textSecondary, fontSize: '0.68rem', fontFamily: 'monospace' }}>
-                    {item.username || 'System'}
-                  </Typography>
-                  <Chip
-                    label={formatTimeAgo(item.created_at)}
-                    size="small"
-                    sx={{
-                      height: 16,
-                      fontSize: '0.6rem',
-                      fontWeight: 700,
-                      backgroundColor: isLight ? 'rgba(15, 23, 42, 0.06)' : 'rgba(255, 255, 255, 0.06)',
-                      color: isLight ? '#475569' : '#CBD5E1',
-                    }}
-                  />
-                </Box>
-              );
-            })}
-          </Box>
-
-          {/* Quick Stream Preview Switcher */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Button
-              size="small"
-              startIcon={miniStreamOpen ? <ExpandLess sx={{ fontSize: 14 }} /> : <ExpandMore sx={{ fontSize: 14 }} />}
-              onClick={() => setMiniStreamOpen(!miniStreamOpen)}
-              sx={{
-                color: textSecondary,
-                fontSize: '0.7rem',
-                fontWeight: 650,
-                textTransform: 'none',
-                py: 0.2,
-                px: 1.25,
-                borderRadius: 1.5,
-                bgcolor: isLight ? '#FFFFFF' : 'rgba(255, 255, 255, 0.03)',
-                border: isLight ? '1px solid rgba(15, 23, 42, 0.1)' : '1px solid rgba(255, 255, 255, 0.08)',
-                '&:hover': {
-                  color: primaryColor,
-                  bgcolor: isLight ? 'rgba(2, 132, 199, 0.06)' : 'rgba(0, 212, 255, 0.08)',
-                  borderColor: primaryColor,
-                },
-              }}
-            >
-              {miniStreamOpen ? 'Hide Quick Stream' : 'Quick Stream (5)'}
-            </Button>
-          </Box>
-        </Box>
-
-        {/* Collapsible Mini Quick Stream */}
-        <Collapse in={miniStreamOpen} timeout="auto" unmountOnExit>
-          <Box
-            sx={{
-              p: 2,
-              backgroundColor: isLight ? '#FFFFFF' : 'rgba(5, 8, 14, 0.95)',
-              borderTop: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255, 255, 255, 0.06)',
-            }}
-          >
-            <Table size="small">
-              <TableHead>
-                <TableRow sx={{ backgroundColor: isLight ? '#F8FAFC' : 'transparent' }}>
-                  <TableCell sx={{ color: textSecondary, fontSize: '0.68rem', fontWeight: 700, py: 0.75 }}>ACTION</TableCell>
-                  <TableCell sx={{ color: textSecondary, fontSize: '0.68rem', fontWeight: 700, py: 0.75 }}>OPERATOR</TableCell>
-                  <TableCell sx={{ color: textSecondary, fontSize: '0.68rem', fontWeight: 700, py: 0.75 }}>STATUS</TableCell>
-                  <TableCell sx={{ color: textSecondary, fontSize: '0.68rem', fontWeight: 700, py: 0.75 }}>TARGET RESOURCE</TableCell>
-                  <TableCell sx={{ color: textSecondary, fontSize: '0.68rem', fontWeight: 700, py: 0.75 }}>TIME</TableCell>
-                  <TableCell align="right" sx={{ color: textSecondary, fontSize: '0.68rem', fontWeight: 700, py: 0.75 }}>INSPECT</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {(stats?.recent_activity || []).slice(0, 5).map((log) => {
-                  const meta = getActionMeta(log.action, isLight);
-                  const isSuccess = log.status === 'SUCCESS';
-                  const res =
-                    log.details?.filename ||
-                    log.details?.resource ||
-                    log.details?.target_username ||
-                    log.details?.created_username ||
-                    log.report_id ||
-                    'System Operation';
-                  return (
-                    <TableRow key={log.log_id} hover onClick={() => setSelectedAuditLog(log)} sx={{ cursor: 'pointer' }}>
-                      <TableCell sx={{ py: 0.85 }}>
-                        <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, color: meta.color, fontWeight: 700, fontSize: '0.72rem' }}>
-                          {meta.icon}
-                          {meta.label}
-                        </Box>
-                      </TableCell>
-                      <TableCell sx={{ py: 0.85, color: textPrimary, fontSize: '0.75rem', fontWeight: 650 }}>
-                        {log.username || 'System'}
-                      </TableCell>
-                      <TableCell sx={{ py: 0.85 }}>
-                        <Chip
-                          label={log.status}
-                          size="small"
-                          sx={{
-                            height: 18,
-                            fontSize: '0.62rem',
-                            fontWeight: 700,
-                            bgcolor: isSuccess
-                              ? isLight
-                                ? 'rgba(5, 150, 105, 0.1)'
-                                : 'rgba(0, 230, 118, 0.12)'
-                              : isLight
-                              ? 'rgba(220, 38, 38, 0.1)'
-                              : 'rgba(255, 23, 68, 0.15)',
-                            color: isSuccess ? successColor : errorColor,
-                          }}
-                        />
-                      </TableCell>
-                      <TableCell sx={{ py: 0.85, color: textSecondary, fontSize: '0.72rem', fontFamily: 'monospace' }}>
-                        {res}
-                      </TableCell>
-                      <TableCell sx={{ py: 0.85, color: textSecondary, fontSize: '0.72rem' }}>
-                        {formatTimeAgo(log.created_at)}
-                      </TableCell>
-                      <TableCell align="right" sx={{ py: 0.85 }}>
-                        <Button
-                          size="small"
-                          variant="outlined"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedAuditLog(log);
-                          }}
-                          sx={{
-                            fontSize: '0.68rem',
-                            py: 0.2,
-                            px: 1,
-                            color: primaryColor,
-                            borderColor: isLight ? 'rgba(2, 132, 199, 0.35)' : 'rgba(0, 212, 255, 0.3)',
-                          }}
-                        >
-                          Inspect
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </Box>
-        </Collapse>
-      </Card>
+      </div>
 
       {/* ── 2 & 3. Dual Charts Section ── */}
       <Grid container spacing={2.5} sx={{ mb: 3.5 }}>
         {/* CHART 1: Interactive Standardization Pipeline Donut */}
-        <Grid item xs={12} lg={6.5}>
+        <Grid item xs={12} lg={12}>
           <Card
             className="fade-in-up"
             sx={{
               animationDelay: '300ms',
               height: '100%',
               backgroundColor: cardBg,
-              backdropFilter: 'blur(16px)',
+              backdropFilter: 'none',
               border: cardBorder,
               boxShadow: cardShadow,
             }}
@@ -1120,10 +555,10 @@ function DashboardPage() {
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Box>
                   <Typography variant="h6" fontWeight={700} sx={{ fontSize: '1rem', color: textPrimary }}>
-                    Standardization Processing Pipeline
+                    Reports by status
                   </Typography>
                   <Typography variant="caption" sx={{ color: textSecondary }}>
-                    Click any segment to filter audits by validation state
+                    Breakdown of all audit reports
                   </Typography>
                 </Box>
 
@@ -1138,7 +573,7 @@ function DashboardPage() {
                   <Button
                     onClick={() => setDonutUnit('count')}
                     sx={{
-                      fontSize: '0.7rem',
+                      fontSize: '0.8125rem',
                       py: 0.3,
                       px: 1,
                       color: donutUnit === 'count' ? primaryColor : textSecondary,
@@ -1157,7 +592,7 @@ function DashboardPage() {
                   <Button
                     onClick={() => setDonutUnit('percent')}
                     sx={{
-                      fontSize: '0.7rem',
+                      fontSize: '0.8125rem',
                       py: 0.3,
                       px: 1,
                       color: donutUnit === 'percent' ? primaryColor : textSecondary,
@@ -1210,6 +645,7 @@ function DashboardPage() {
                             onMouseEnter={(_, index) => setActiveDonutSlice(pieData[index])}
                             onMouseLeave={() => setActiveDonutSlice(null)}
                             onClick={(entry) => {
+                              setActiveHubTab('REPORTS');
                               setStatusFilter(statusFilter === entry.key ? 'ALL' : entry.key);
                             }}
                             cursor="pointer"
@@ -1271,14 +707,14 @@ function DashboardPage() {
                         sx={{
                           color: textSecondary,
                           fontWeight: 700,
-                          fontSize: '0.62rem',
+                          fontSize: '0.8125rem',
                           textTransform: 'uppercase',
                           letterSpacing: '0.04em',
                           display: 'block',
                           mt: 0.25,
                         }}
                       >
-                        {highlightedData ? highlightedData.name : 'Total Audits'}
+                        {highlightedData ? highlightedData.name : 'All reports'}
                       </Typography>
                     </Box>
                   </Box>
@@ -1293,7 +729,13 @@ function DashboardPage() {
                       return (
                         <Box
                           key={item.name}
-                          onClick={() => setStatusFilter(isFilterActive ? 'ALL' : item.key)}
+                          component="button"
+                          type="button"
+                          aria-pressed={isFilterActive}
+                          onClick={() => {
+                            setActiveHubTab('REPORTS');
+                            setStatusFilter(isFilterActive ? 'ALL' : item.key);
+                          }}
                           sx={{
                             p: 1.25,
                             borderRadius: 2,
@@ -1329,7 +771,7 @@ function DashboardPage() {
                               />
                               <Typography
                                 variant="body2"
-                                sx={{ fontWeight: 650, color: textPrimary, fontSize: '0.78rem' }}
+                                sx={{ fontWeight: 650, color: textPrimary, fontSize: '0.8125rem' }}
                               >
                                 {item.name}
                               </Typography>
@@ -1346,7 +788,7 @@ function DashboardPage() {
                               >
                                 {item.value}
                               </Typography>
-                              <Typography variant="caption" sx={{ color: textSecondary, fontSize: '0.68rem' }}>
+                              <Typography variant="caption" sx={{ color: textSecondary, fontSize: '0.8125rem' }}>
                                 ({pct}%)
                               </Typography>
                             </Box>
@@ -1370,23 +812,6 @@ function DashboardPage() {
                       );
                     })}
 
-                    <Box
-                      sx={{
-                        p: 1.2,
-                        borderRadius: 2,
-                        backgroundColor: isLight ? 'rgba(2, 132, 199, 0.04)' : 'rgba(0, 212, 255, 0.04)',
-                        border: isLight ? '1px solid rgba(2, 132, 199, 0.15)' : '1px solid rgba(0, 212, 255, 0.12)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 1,
-                        mt: 0.5,
-                      }}
-                    >
-                      <CheckCircleOutline sx={{ color: successColor, fontSize: 18, flexShrink: 0 }} />
-                      <Typography variant="caption" sx={{ color: textSecondary, fontSize: '0.7rem' }}>
-                        Malware gate active. ISO 27001 & CERT-In standard schemas validated.
-                      </Typography>
-                    </Box>
                   </Box>
                 </Grid>
               </Grid>
@@ -1394,160 +819,7 @@ function DashboardPage() {
           </Card>
         </Grid>
 
-        {/* CHART 2: Ingestion Velocity & Timeline Trend */}
-        <Grid item xs={12} lg={5.5}>
-          <Card
-            className="fade-in-up"
-            sx={{
-              animationDelay: '400ms',
-              height: '100%',
-              backgroundColor: cardBg,
-              backdropFilter: 'blur(16px)',
-              border: cardBorder,
-              boxShadow: cardShadow,
-            }}
-          >
-            <CardContent sx={{ p: 3 }}>
-              {/* Header */}
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Box>
-                  <Typography variant="h6" fontWeight={700} sx={{ fontSize: '1rem', color: textPrimary }}>
-                    Ingestion Velocity & Throughput
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: textSecondary }}>
-                    Audit report processing volume over time
-                  </Typography>
-                </Box>
-
-                <ButtonGroup
-                  size="small"
-                  sx={{
-                    bgcolor: isLight ? '#F1F5F9' : 'rgba(255, 255, 255, 0.03)',
-                    borderRadius: 1.5,
-                  }}
-                >
-                  <Button
-                    onClick={() => setVelocityTimeRange('7d')}
-                    sx={{
-                      fontSize: '0.7rem',
-                      py: 0.3,
-                      px: 1,
-                      color: velocityTimeRange === '7d' ? primaryColor : textSecondary,
-                      bgcolor:
-                        velocityTimeRange === '7d'
-                          ? isLight
-                            ? 'rgba(2, 132, 199, 0.12)'
-                            : 'rgba(0, 212, 255, 0.12)'
-                          : 'transparent',
-                      borderColor: isLight ? 'rgba(15, 23, 42, 0.08) !important' : 'rgba(255,255,255,0.08) !important',
-                      fontWeight: velocityTimeRange === '7d' ? 700 : 500,
-                    }}
-                  >
-                    7D
-                  </Button>
-                  <Button
-                    onClick={() => setVelocityTimeRange('30d')}
-                    sx={{
-                      fontSize: '0.7rem',
-                      py: 0.3,
-                      px: 1,
-                      color: velocityTimeRange === '30d' ? primaryColor : textSecondary,
-                      bgcolor:
-                        velocityTimeRange === '30d'
-                          ? isLight
-                            ? 'rgba(2, 132, 199, 0.12)'
-                            : 'rgba(0, 212, 255, 0.12)'
-                          : 'transparent',
-                      borderColor: isLight ? 'rgba(15, 23, 42, 0.08) !important' : 'rgba(255,255,255,0.08) !important',
-                      fontWeight: velocityTimeRange === '30d' ? 700 : 500,
-                    }}
-                  >
-                    30D
-                  </Button>
-                </ButtonGroup>
-              </Box>
-
-              <Divider
-                sx={{
-                  mb: 2.5,
-                  borderColor: isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.06)',
-                }}
-              />
-
-              {/* Area Timeline Chart */}
-              <Box sx={{ height: 215, width: '100%' }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={velocityData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                    <GradientDefs />
-                    <CartesianGrid
-                      strokeDasharray="3 3"
-                      stroke={isLight ? 'rgba(15, 23, 42, 0.06)' : 'rgba(255, 255, 255, 0.05)'}
-                      vertical={false}
-                    />
-                    <XAxis
-                      dataKey="date"
-                      stroke={textSecondary}
-                      fontSize={11}
-                      tickLine={false}
-                      axisLine={{ stroke: isLight ? 'rgba(15, 23, 42, 0.1)' : 'rgba(255, 255, 255, 0.08)' }}
-                    />
-                    <YAxis
-                      stroke={textSecondary}
-                      fontSize={11}
-                      tickLine={false}
-                      axisLine={false}
-                      allowDecimals={false}
-                    />
-                    <RechartsTooltip content={<CyberChartTooltip unit="reports" />} />
-                    <Area
-                      type="monotone"
-                      dataKey="Ingested"
-                      stroke={primaryColor}
-                      strokeWidth={2}
-                      fillOpacity={1}
-                      fill={isLight ? 'url(#cyberCyanGradientLight)' : 'url(#cyberCyanGradient)'}
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="Validated"
-                      stroke={successColor}
-                      strokeWidth={2}
-                      fillOpacity={1}
-                      fill={isLight ? 'url(#cyberMintGradientLight)' : 'url(#cyberMintGradient)'}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </Box>
-
-              {/* Bottom Quick Telemetry Bar */}
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  pt: 2,
-                  mt: 1,
-                  borderTop: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255, 255, 255, 0.05)',
-                }}
-              >
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Speed sx={{ color: primaryColor, fontSize: 18 }} />
-                  <Typography variant="caption" sx={{ color: textPrimary, fontWeight: 650 }}>
-                    VLM OCR Latency: <span style={{ color: successColor, fontWeight: 700 }}>1.8s / page</span>
-                  </Typography>
-                </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Timeline sx={{ color: isLight ? '#6366F1' : '#7C4DFF', fontSize: 18 }} />
-                  <Typography variant="caption" sx={{ color: textPrimary, fontWeight: 650 }}>
-                    Success Rate: <span style={{ color: primaryColor, fontWeight: 700 }}>100%</span>
-                  </Typography>
-                </Box>
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
       </Grid>
-
       {/* ── Operations & Telemetry Hub Switcher ── */}
       <Box
         id="operations-hub-section"
@@ -1564,7 +836,7 @@ function DashboardPage() {
           <ButtonGroup
             sx={{
               backgroundColor: cardBg,
-              backdropFilter: 'blur(16px)',
+              backdropFilter: 'none',
               border: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255, 255, 255, 0.08)',
               borderRadius: 2.5,
               p: 0.5,
@@ -1595,7 +867,7 @@ function DashboardPage() {
                 },
               }}
             >
-              Recent Reports ({filteredUploads.length})
+              Recent reports ({filteredUploads.length})
             </Button>
 
             <Button
@@ -1622,7 +894,7 @@ function DashboardPage() {
                 },
               }}
             >
-              Live Audit Stream ({stats?.recent_activity?.length || 0}) ⚡ LIVE
+              Activity ({stats?.recent_activity?.length || 0})
             </Button>
 
             <Button
@@ -1631,9 +903,9 @@ function DashboardPage() {
                 borderRadius: '8px !important',
                 px: 1.5,
                 py: 0.8,
-                fontSize: '0.75rem',
+                fontSize: '0.8125rem',
                 fontWeight: activeHubTab === 'COMBINED' ? 700 : 500,
-                color: activeHubTab === 'COMBINED' ? (isLight ? '#6366F1' : '#7C4DFF') : textSecondary,
+                color: activeHubTab === 'COMBINED' ? (isLight ? '#4C4B93' : '#B7B9F6') : textSecondary,
                 backgroundColor:
                   activeHubTab === 'COMBINED'
                     ? isLight
@@ -1645,34 +917,34 @@ function DashboardPage() {
                 display: { xs: 'none', md: 'inline-flex' },
               }}
             >
-              Dual View
+              Both
             </Button>
           </ButtonGroup>
         </Box>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Chip
-            label={`${stats?.audit_summary?.total_events || 0} Total Events Logged`}
+            label={'Security alerts: ' + (stats.audit_summary?.security_alerts ?? 'Unavailable')}
             size="small"
             sx={{
               bgcolor: isLight ? 'rgba(2, 132, 199, 0.08)' : 'rgba(0, 212, 255, 0.08)',
               color: primaryColor,
               border: isLight ? '1px solid rgba(2, 132, 199, 0.25)' : '1px solid rgba(0, 212, 255, 0.25)',
-              fontSize: '0.72rem',
+              fontSize: '0.8125rem',
               fontWeight: 700,
             }}
           />
         </Box>
       </Box>
 
-      {/* ── 4. Recent Audit Ingestions Table with Search & Accordion ── */}
+      {/* ── 4. Recent reports Table with Search & Accordion ── */}
       {(activeHubTab === 'REPORTS' || activeHubTab === 'COMBINED') && (
         <Card
           className="fade-in-up"
           sx={{
             animationDelay: '500ms',
             backgroundColor: cardBg,
-            backdropFilter: 'blur(16px)',
+            backdropFilter: 'none',
             border: cardBorder,
             boxShadow: cardShadow,
             mb: activeHubTab === 'COMBINED' ? 3.5 : 0,
@@ -1695,7 +967,7 @@ function DashboardPage() {
                 <Shield sx={{ color: primaryColor, fontSize: 24 }} />
                 <Box>
                   <Typography variant="h6" fontWeight={700} sx={{ fontSize: '0.98rem', color: textPrimary }}>
-                    Recent Audit Ingestions
+                    Recent reports
                   </Typography>
                   <Typography variant="caption" sx={{ color: textSecondary }}>
                     {filteredUploads.length} of {stats?.recent_uploads?.length || 0} reports shown • Click row to expand inspection details
@@ -1717,7 +989,7 @@ function DashboardPage() {
                         size="small"
                         onClick={() => setStatusFilter(st)}
                         sx={{
-                          fontSize: '0.72rem',
+                          fontSize: '0.8125rem',
                           fontWeight: 700,
                           height: 26,
                           cursor: 'pointer',
@@ -1766,12 +1038,13 @@ function DashboardPage() {
                 >
                   <Search sx={{ color: textSecondary, fontSize: 16, mr: 0.75 }} />
                   <InputBase
-                    placeholder="Filter table..."
+                    placeholder="Find a recent report"
+                    inputProps={{ "aria-label": "Filter recent reports" }}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
                       color: textPrimary,
-                      fontSize: '0.78rem',
+                      fontSize: '0.8125rem',
                       width: '100%',
                       '& input::placeholder': { color: textSecondary },
                     }}
@@ -1789,29 +1062,29 @@ function DashboardPage() {
                   onClick={() => navigate('/reports')}
                   sx={{
                     color: primaryColor,
-                    fontSize: '0.75rem',
+                    fontSize: '0.8125rem',
                     fontWeight: 650,
                     textTransform: 'none',
                     whiteSpace: 'nowrap',
                     '&:hover': { backgroundColor: isLight ? 'rgba(2, 132, 199, 0.08)' : 'rgba(0, 212, 255, 0.08)' },
                   }}
                 >
-                  View Explorer
+                  All reports
                 </Button>
               </Box>
             </Box>
 
             {/* Table Content */}
-            <TableContainer>
+            <TableContainer className="recent-table">
               <Table>
                 <TableHead>
                   <TableRow sx={{ backgroundColor: isLight ? '#F8FAFC' : 'rgba(7, 11, 18, 0.65)' }}>
                     <TableCell sx={{ width: 48 }}></TableCell>
-                    <TableCell sx={{ color: textSecondary, fontWeight: 700 }}>Report File & Agency</TableCell>
+                    <TableCell sx={{ color: textSecondary, fontWeight: 700 }}>Report and agency</TableCell>
                     <TableCell sx={{ color: textSecondary, fontWeight: 700 }}>Size</TableCell>
-                    <TableCell sx={{ color: textSecondary, fontWeight: 700 }}>Validation State</TableCell>
-                    <TableCell sx={{ color: textSecondary, fontWeight: 700 }}>Ingestion Timestamp</TableCell>
-                    <TableCell align="right" sx={{ color: textSecondary, fontWeight: 700 }}>Quick Actions</TableCell>
+                    <TableCell sx={{ color: textSecondary, fontWeight: 700 }}>Status</TableCell>
+                    <TableCell sx={{ color: textSecondary, fontWeight: 700 }}>Uploaded</TableCell>
+                    <TableCell align="right" sx={{ color: textSecondary, fontWeight: 700 }}>Actions</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -1830,7 +1103,7 @@ function DashboardPage() {
                                 setStatusFilter('ALL');
                                 setSearchQuery('');
                               }}
-                              sx={{ mt: 1.5, color: primaryColor, fontSize: '0.75rem', textTransform: 'none' }}
+                              sx={{ mt: 1.5, color: primaryColor, fontSize: '0.8125rem', textTransform: 'none' }}
                             >
                               Clear all filters
                             </Button>
@@ -1887,10 +1160,11 @@ function DashboardPage() {
                                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                     <Typography
                                       variant="body2"
-                                      fontWeight={650}
+                                      title={report.original_filename}
+                                      fontWeight={600}
                                       sx={{
                                         color: textPrimary,
-                                        maxWidth: { xs: 200, sm: 320, md: 400 },
+                                        maxWidth: 'clamp(140px, 100cqi - 730px, 400px)',
                                         overflow: 'hidden',
                                         textOverflow: 'ellipsis',
                                         whiteSpace: 'nowrap',
@@ -1903,15 +1177,15 @@ function DashboardPage() {
                                       size="small"
                                       sx={{
                                         height: 18,
-                                        fontSize: '0.62rem',
+                                        fontSize: '0.8125rem',
                                         fontWeight: 700,
                                         bgcolor: isLight ? 'rgba(15, 23, 42, 0.06)' : 'rgba(255,255,255,0.05)',
                                         color: textSecondary,
                                       }}
                                     />
                                   </Box>
-                                  <Typography variant="caption" sx={{ color: textSecondary, display: 'block' }}>
-                                    Agency: {report.agency_name || 'Standard Client (CERT-In Audit)'}
+                                  <Typography variant="caption" title={report.agency_name} sx={{ color: textSecondary, display: 'block', maxWidth: 'clamp(180px, 100cqi - 680px, 460px)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                    {report.agency_name || 'Agency not recorded'}
                                   </Typography>
                                 </Box>
                               </Box>
@@ -1935,7 +1209,7 @@ function DashboardPage() {
                                 size="small"
                                 sx={{
                                   fontWeight: 700,
-                                  fontSize: '0.7rem',
+                                  fontSize: '0.8125rem',
                                   height: 24,
                                   borderRadius: 1.5,
                                 }}
@@ -1946,7 +1220,7 @@ function DashboardPage() {
                             <TableCell>
                               <Typography
                                 variant="body2"
-                                sx={{ color: textSecondary, fontSize: '0.78rem', fontVariantNumeric: 'tabular-nums' }}
+                                sx={{ color: textSecondary, fontSize: '0.8125rem', fontVariantNumeric: 'tabular-nums' }}
                               >
                                 {new Date(report.created_at).toLocaleDateString(undefined, {
                                   year: 'numeric',
@@ -1958,10 +1232,10 @@ function DashboardPage() {
                               </Typography>
                             </TableCell>
 
-                            {/* Quick Actions */}
+                            {/* Actions */}
                             <TableCell align="right">
                               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 1 }}>
-                                <Tooltip title="View Standardized Report Findings" arrow>
+                                <Tooltip title="View findings" arrow>
                                   <Button
                                     size="small"
                                     variant="outlined"
@@ -1974,7 +1248,7 @@ function DashboardPage() {
                                       color: primaryColor,
                                       borderColor: isLight ? 'rgba(2, 132, 199, 0.35)' : 'rgba(0, 212, 255, 0.35)',
                                       bgcolor: isLight ? 'rgba(2, 132, 199, 0.06)' : 'rgba(0, 212, 255, 0.05)',
-                                      fontSize: '0.72rem',
+                                      fontSize: '0.8125rem',
                                       fontWeight: 650,
                                       py: 0.3,
                                       px: 1.2,
@@ -1990,7 +1264,7 @@ function DashboardPage() {
                                   </Button>
                                 </Tooltip>
 
-                                <Tooltip title="Download original report file" arrow>
+                                <Tooltip title="Download original report" arrow>
                                   <IconButton
                                     size="small"
                                     onClick={(e) => handleDownload(report.report_id, report.original_filename, e)}
@@ -2056,7 +1330,7 @@ function DashboardPage() {
                                         size="small"
                                         sx={{
                                           height: 20,
-                                          fontSize: '0.65rem',
+                                          fontSize: '0.8125rem',
                                           bgcolor: isLight ? 'rgba(5, 150, 105, 0.1)' : 'rgba(0, 230, 118, 0.1)',
                                           color: successColor,
                                           fontWeight: 700,
@@ -2067,7 +1341,7 @@ function DashboardPage() {
                                         size="small"
                                         sx={{
                                           height: 20,
-                                          fontSize: '0.65rem',
+                                          fontSize: '0.8125rem',
                                           bgcolor: isLight ? 'rgba(2, 132, 199, 0.1)' : 'rgba(0, 212, 255, 0.1)',
                                           color: primaryColor,
                                           fontWeight: 700,
@@ -2085,7 +1359,7 @@ function DashboardPage() {
                                       sx={{
                                         color: primaryColor,
                                         borderColor: isLight ? 'rgba(2, 132, 199, 0.4)' : 'rgba(0, 212, 255, 0.4)',
-                                        fontSize: '0.75rem',
+                                        fontSize: '0.8125rem',
                                         fontWeight: 650,
                                         textTransform: 'none',
                                         borderRadius: 1.5,
@@ -2101,12 +1375,12 @@ function DashboardPage() {
                                       sx={{
                                         color: textSecondary,
                                         borderColor: isLight ? 'rgba(15, 23, 42, 0.15)' : 'rgba(255, 255, 255, 0.12)',
-                                        fontSize: '0.75rem',
+                                        fontSize: '0.8125rem',
                                         textTransform: 'none',
                                         borderRadius: 1.5,
                                       }}
                                     >
-                                      Full Registry
+                                      All reports
                                     </Button>
                                   </Box>
                                 </Box>
@@ -2131,7 +1405,7 @@ function DashboardPage() {
           sx={{
             mt: activeHubTab === 'COMBINED' ? 3.5 : 0,
             backgroundColor: cardBg,
-            backdropFilter: 'blur(16px)',
+            backdropFilter: 'none',
             border: cardBorder,
             boxShadow: cardShadow,
             borderRadius: 3,
@@ -2169,7 +1443,7 @@ function DashboardPage() {
                 <Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <Typography variant="h6" fontWeight={700} sx={{ fontSize: '0.98rem', color: textPrimary }}>
-                      Live Security & Operational Audit Stream
+                      Recent activity
                     </Typography>
                     <Box
                       sx={{
@@ -2194,14 +1468,14 @@ function DashboardPage() {
                       />
                       <Typography
                         variant="caption"
-                        sx={{ color: successColor, fontWeight: 800, fontSize: '0.62rem' }}
+                        sx={{ color: successColor, fontWeight: 800, fontSize: '0.8125rem' }}
                       >
-                        LIVE
+                        Recent
                       </Typography>
                     </Box>
                   </Box>
                   <Typography variant="caption" sx={{ color: textSecondary }}>
-                    Real-time event tracking across report pipelines, logins, administrative changes, and security gates
+                    Recent sign-ins, report processing and account changes.
                   </Typography>
                 </Box>
               </Box>
@@ -2213,7 +1487,7 @@ function DashboardPage() {
                   { key: 'FILES', label: 'Uploads & Files' },
                   { key: 'AUTH', label: 'Auth & Access' },
                   { key: 'PIPELINE', label: 'AI Pipeline' },
-                  { key: 'SECURITY', label: 'Security Alerts' },
+                  { key: 'SECURITY', label: 'Security alerts' },
                 ].map((cat) => {
                   const isActive = activityCategory === cat.key;
                   return (
@@ -2224,7 +1498,7 @@ function DashboardPage() {
                       onClick={() => setActivityCategory(cat.key)}
                       sx={{
                         cursor: 'pointer',
-                        fontSize: '0.72rem',
+                        fontSize: '0.8125rem',
                         fontWeight: 700,
                         backgroundColor: isActive
                           ? isLight
@@ -2262,7 +1536,7 @@ function DashboardPage() {
                   </IconButton>
                 </Tooltip>
 
-                <Button
+                {isAdmin() && <Button
                   size="small"
                   variant="outlined"
                   endIcon={<ArrowForward sx={{ fontSize: 13 }} />}
@@ -2271,7 +1545,7 @@ function DashboardPage() {
                     color: primaryColor,
                     borderColor: isLight ? 'rgba(2, 132, 199, 0.35)' : 'rgba(0, 212, 255, 0.35)',
                     bgcolor: isLight ? 'rgba(2, 132, 199, 0.06)' : 'rgba(0, 212, 255, 0.06)',
-                    fontSize: '0.72rem',
+                    fontSize: '0.8125rem',
                     fontWeight: 700,
                     py: 0.4,
                     px: 1.25,
@@ -2283,8 +1557,7 @@ function DashboardPage() {
                     },
                   }}
                 >
-                  Full Audit Trail
-                </Button>
+                  Full activity log</Button>}
               </Box>
             </Box>
 
@@ -2297,7 +1570,7 @@ function DashboardPage() {
                       sx={{
                         color: textSecondary,
                         fontWeight: 700,
-                        fontSize: '0.72rem',
+                        fontSize: '0.8125rem',
                         py: 1.25,
                         borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.06)',
                       }}
@@ -2308,7 +1581,7 @@ function DashboardPage() {
                       sx={{
                         color: textSecondary,
                         fontWeight: 700,
-                        fontSize: '0.72rem',
+                        fontSize: '0.8125rem',
                         py: 1.25,
                         borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.06)',
                       }}
@@ -2319,7 +1592,7 @@ function DashboardPage() {
                       sx={{
                         color: textSecondary,
                         fontWeight: 700,
-                        fontSize: '0.72rem',
+                        fontSize: '0.8125rem',
                         py: 1.25,
                         borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.06)',
                       }}
@@ -2330,7 +1603,7 @@ function DashboardPage() {
                       sx={{
                         color: textSecondary,
                         fontWeight: 700,
-                        fontSize: '0.72rem',
+                        fontSize: '0.8125rem',
                         py: 1.25,
                         borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.06)',
                       }}
@@ -2341,7 +1614,7 @@ function DashboardPage() {
                       sx={{
                         color: textSecondary,
                         fontWeight: 700,
-                        fontSize: '0.72rem',
+                        fontSize: '0.8125rem',
                         py: 1.25,
                         borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.06)',
                       }}
@@ -2353,7 +1626,7 @@ function DashboardPage() {
                       sx={{
                         color: textSecondary,
                         fontWeight: 700,
-                        fontSize: '0.72rem',
+                        fontSize: '0.8125rem',
                         py: 1.25,
                         borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.06)',
                       }}
@@ -2412,7 +1685,7 @@ function DashboardPage() {
                                 border: `1px solid ${cfg.border}`,
                                 color: cfg.color,
                                 fontWeight: 700,
-                                fontSize: '0.7rem',
+                                fontSize: '0.8125rem',
                               }}
                             >
                               {cfg.icon}
@@ -2427,7 +1700,7 @@ function DashboardPage() {
                                 sx={{
                                   width: 22,
                                   height: 22,
-                                  fontSize: '0.65rem',
+                                  fontSize: '0.8125rem',
                                   fontWeight: 700,
                                   bgcolor:
                                     log.username === 'admin'
@@ -2449,7 +1722,7 @@ function DashboardPage() {
                               </Avatar>
                               <Typography
                                 variant="body2"
-                                sx={{ fontWeight: 650, color: textPrimary, fontSize: '0.78rem' }}
+                                sx={{ fontWeight: 650, color: textPrimary, fontSize: '0.8125rem' }}
                               >
                                 {log.username || 'System'}
                               </Typography>
@@ -2471,7 +1744,7 @@ function DashboardPage() {
                               sx={{
                                 height: 20,
                                 fontWeight: 700,
-                                fontSize: '0.65rem',
+                                fontSize: '0.8125rem',
                                 backgroundColor: isSuccess
                                   ? isLight
                                     ? 'rgba(5, 150, 105, 0.1)'
@@ -2500,7 +1773,7 @@ function DashboardPage() {
                                 <Typography
                                   variant="body2"
                                   noWrap
-                                  sx={{ color: textPrimary, fontWeight: 650, fontSize: '0.76rem' }}
+                                  sx={{ color: textPrimary, fontWeight: 650, fontSize: '0.8125rem' }}
                                 >
                                   {resourceName}
                                 </Typography>
@@ -2508,7 +1781,7 @@ function DashboardPage() {
                               <Typography
                                 variant="caption"
                                 noWrap
-                                sx={{ color: textSecondary, fontFamily: 'monospace', fontSize: '0.7rem' }}
+                                sx={{ color: textSecondary, fontFamily: 'monospace', fontSize: '0.8125rem' }}
                               >
                                 {ip ? `IP: ${ip} • ` : ''}
                                 {log.details?.reason || JSON.stringify(log.details || {}).substring(0, 60)}
@@ -2521,7 +1794,7 @@ function DashboardPage() {
                             <Tooltip title={new Date(log.created_at).toLocaleString()} arrow>
                               <Typography
                                 variant="body2"
-                                sx={{ color: textSecondary, fontSize: '0.75rem', fontVariantNumeric: 'tabular-nums' }}
+                                sx={{ color: textSecondary, fontSize: '0.8125rem', fontVariantNumeric: 'tabular-nums' }}
                               >
                                 {new Date(log.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                               </Typography>
@@ -2542,7 +1815,7 @@ function DashboardPage() {
                                 color: primaryColor,
                                 borderColor: isLight ? 'rgba(2, 132, 199, 0.3)' : 'rgba(0, 212, 255, 0.3)',
                                 bgcolor: isLight ? 'rgba(2, 132, 199, 0.05)' : 'rgba(0, 212, 255, 0.05)',
-                                fontSize: '0.68rem',
+                                fontSize: '0.8125rem',
                                 fontWeight: 650,
                                 py: 0.2,
                                 px: 0.9,
@@ -2592,7 +1865,7 @@ function DashboardPage() {
                     label={selectedAuditLog.status}
                     size="small"
                     color={selectedAuditLog.status === 'SUCCESS' ? 'success' : 'error'}
-                    sx={{ fontWeight: 800, fontSize: '0.68rem', height: 22 }}
+                    sx={{ fontWeight: 800, fontSize: '0.8125rem', height: 22 }}
                   />
                   <Typography variant="caption" sx={{ color: textSecondary, fontFamily: 'monospace' }}>
                     {selectedAuditLog.log_id}
@@ -2682,7 +1955,7 @@ function DashboardPage() {
                     variant="caption"
                     sx={{ color: primaryColor, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em' }}
                   >
-                    Forensic Payload (JSON)
+                    Event data (JSON)
                   </Typography>
                   <Button
                     size="small"
@@ -2694,7 +1967,7 @@ function DashboardPage() {
                     }}
                     sx={{
                       color: copiedAuditPayload ? successColor : textSecondary,
-                      fontSize: '0.7rem',
+                      fontSize: '0.8125rem',
                       textTransform: 'none',
                     }}
                   >
@@ -2708,7 +1981,7 @@ function DashboardPage() {
                     backgroundColor: isLight ? '#0F172A' : '#030712',
                     border: isLight ? '1px solid rgba(15, 23, 42, 0.15)' : '1px solid rgba(255, 255, 255, 0.08)',
                     fontFamily: 'monospace',
-                    fontSize: '0.78rem',
+                    fontSize: '0.8125rem',
                     color: '#34D399',
                     overflowX: 'auto',
                     maxHeight: 280,

@@ -1,12 +1,14 @@
 import React, { createContext, useState, useContext, useRef, useEffect, useCallback } from 'react';
 import { useSnackbar } from 'notistack';
 import api from '../api/axios';
+import { useAuth } from './AuthContext';
 
 const BulkUploadContext = createContext();
 
 export const useBulkUpload = () => useContext(BulkUploadContext);
 
 export const BulkUploadProvider = ({ children }) => {
+  const { user, loading } = useAuth();
   const { enqueueSnackbar } = useSnackbar();
 
   // -------------------------------------------------------------------------
@@ -250,13 +252,15 @@ export const BulkUploadProvider = ({ children }) => {
   };
 
   useEffect(() => {
+    // An anonymous batch request would redirect the sign-in page back to itself.
+    if (loading || !user) return;
     checkActiveServerBatch();
     return () => {
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
     };
-  }, [checkActiveServerBatch]);
+  }, [checkActiveServerBatch, loading, user]);
 
   // -------------------------------------------------------------------------
   // Server-Side Batch Control Actions

@@ -116,16 +116,16 @@ function UserManagementPage() {
   const columns = [
     {
       field: 'username',
-      headerName: 'User',
+      headerName: 'User', minWidth: 180,
       flex: 1,
       renderCell: (params) => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, height: '100%' }}>
           <Person sx={{ color: 'text.secondary' }} />
-          <Box sx={{ lineHeight: 1.2 }}>
-            <Typography variant="body2" fontWeight={600}>
+          <Box sx={{ lineHeight: 1.2, minWidth: 0 }}>
+            <Typography noWrap title={params.value} variant="body2" fontWeight={600}>
               {params.value}
             </Typography>
-            <Typography variant="caption" color="text.secondary">
+            <Typography noWrap display="block" title={params.row.full_name} variant="caption" color="text.secondary">
               {params.row.full_name || '—'}
             </Typography>
           </Box>
@@ -134,17 +134,17 @@ function UserManagementPage() {
     },
     {
       field: 'email',
-      headerName: 'Email',
+      headerName: 'Email', minWidth: 185,
       flex: 1,
       renderCell: (params) => (
-        <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', height: '100%' }}>
+        <Typography variant="body2" noWrap title={params.value} color="text.secondary">
           {params.value}
         </Typography>
       )
     },
     {
       field: 'roles',
-      headerName: 'Roles',
+      headerName: 'Roles', minWidth: 120,
       flex: 1,
       renderCell: (params) => (
         <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', alignItems: 'center', height: '100%' }}>
@@ -153,8 +153,8 @@ function UserManagementPage() {
               key={r}
               label={r}
               size="small"
-              color={r === 'ADMIN' ? 'error' : r === 'AUDITOR' ? 'primary' : 'default'}
-              sx={{ fontWeight: 600, fontSize: '0.65rem' }}
+              variant="outlined" color="primary"
+              sx={{ fontWeight: 600, fontSize: '0.8125rem' }}
             />
           ))}
         </Box>
@@ -163,11 +163,11 @@ function UserManagementPage() {
     {
       field: 'is_active',
       headerName: 'Status',
-      width: 120,
+      width: 105,
       renderCell: (params) => (
         <Box sx={{ display: 'flex', alignItems: 'center', height: '100%' }}>
           <Chip
-            label={params.value ? 'Active' : 'Inactive'}
+            variant="outlined" label={params.value ? 'Active' : 'Inactive'}
             color={params.value ? 'success' : 'default'}
             size="small"
             sx={{ fontWeight: 600 }}
@@ -178,7 +178,7 @@ function UserManagementPage() {
     {
       field: 'created_at',
       headerName: 'Created',
-      width: 150,
+      width: 120,
       renderCell: (params) => (
         <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', height: '100%' }}>
           {new Date(params.value).toLocaleDateString()}
@@ -188,17 +188,17 @@ function UserManagementPage() {
     {
       field: 'actions',
       headerName: 'Actions',
-      width: 120,
+      width: 98,
       sortable: false,
       renderCell: (params) => (
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', height: '100%', width: '100%' }}>
           <Tooltip title="Edit">
-            <IconButton size="small" onClick={() => handleOpenEdit(params.row)} sx={{ color: '#00D4FF' }}>
+            <IconButton aria-label={'Edit ' + params.row.username} size="small" onClick={() => handleOpenEdit(params.row)} sx={{ color: 'var(--action)' }}>
               <Edit fontSize="small" />
             </IconButton>
           </Tooltip>
           <Tooltip title="Deactivate">
-            <IconButton size="small" onClick={() => handleDelete(params.row.user_id)} sx={{ color: '#FF1744' }}>
+            <IconButton aria-label={'Deactivate ' + params.row.username} size="small" onClick={() => handleDelete(params.row.user_id)} sx={{ color: 'var(--danger)' }}>
               <Delete fontSize="small" />
             </IconButton>
           </Tooltip>
@@ -209,29 +209,26 @@ function UserManagementPage() {
 
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-        <Box>
-          <Typography variant="h4" fontWeight={800} sx={{ mb: 0.5 , background: '-webkit-linear-gradient(45deg, #00D4FF, #00E676)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent'}}>
-            User Management
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Manage system users and their roles
-          </Typography>
-        </Box>
+      <Box className="page-head">
+        <div>
+          <h1>Users and roles</h1>
+          <p>Manage user accounts, assigned roles and access to the portal.</p>
+        </div>
         <Button
           id="btn-create-user"
           variant="contained"
           startIcon={<Add />}
           onClick={handleOpenCreate}
         >
-          Add User
+          Add user
         </Button>
       </Box>
 
       <Card className="fade-in-up" sx={{ flexGrow: 1 }}>
         <CardContent sx={{ p: 0 }}>
           <Box sx={{ height: 600, width: '100%' }}>
-          <DataGrid
+          <DataGrid className="user-grid"
+            rowHeight={68}
             rows={users}
             columns={columns}
             getRowId={(row) => row.user_id}
@@ -271,7 +268,7 @@ function UserManagementPage() {
           sx: {
             background: isLight ? '#FFFFFF' : 'rgba(17, 24, 39, 0.95)',
             border: isLight ? '1px solid rgba(15, 23, 42, 0.1)' : '1px solid rgba(255, 255, 255, 0.1)',
-            backdropFilter: 'blur(20px)',
+            backdropFilter: 'none',
             borderRadius: 3,
           },
         }}

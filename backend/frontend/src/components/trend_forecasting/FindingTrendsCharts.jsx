@@ -48,7 +48,7 @@ const GlassTooltip = ({ active, payload, label, unit = '', modelLabel = 'AI Fore
             </Typography>
           </Box>
         ))}
-        <Typography variant="caption" sx={{ color: isLight ? '#64748B' : '#64748B', fontSize: '0.65rem', display: 'block', mt: 0.8, fontStyle: 'italic' }}>
+        <Typography variant="caption" sx={{ color: 'var(--muted)', fontSize: '0.75rem', display: 'block', mt: 0.8, fontStyle: 'italic' }}>
           Click point to drill down into underlying audit findings
         </Typography>
       </Box>
@@ -78,17 +78,17 @@ function ChartWrapper({ title, icon, modelInfo, horizonBadge, helpText, children
               {title}
             </Typography>
           </Box>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, minWidth: 0, flexWrap: 'wrap', '& .MuiChip-root': { maxWidth: '100%' } }}>
             {horizonBadge && (
               <Chip
                 label={horizonBadge}
                 size="small"
                 sx={{
                   height: 22,
-                  fontSize: '0.65rem',
+                  fontSize: '0.75rem',
                   fontWeight: 600,
                   bgcolor: 'rgba(0, 212, 255, 0.08)',
-                  color: '#00D4FF',
+                  color: 'var(--action)',
                   border: '1px solid rgba(0, 212, 255, 0.25)',
                 }}
               />
@@ -100,10 +100,10 @@ function ChartWrapper({ title, icon, modelInfo, horizonBadge, helpText, children
                   size="small"
                   sx={{
                     height: 22,
-                    fontSize: '0.65rem',
+                    fontSize: '0.75rem',
                     fontWeight: 700,
                     bgcolor: 'rgba(0, 230, 118, 0.15)',
-                    color: '#00E676',
+                    color: 'var(--ok)',
                     border: '1px solid rgba(0, 230, 118, 0.4)',
                   }}
                 />
@@ -112,8 +112,8 @@ function ChartWrapper({ title, icon, modelInfo, horizonBadge, helpText, children
           </Box>
         </Box>
         {helpText && (
-          <Typography variant="caption" sx={{ color: '#94A3B8', fontSize: '0.73rem', display: 'block', mt: 0.3 }}>
-            💡 <strong style={{ color: '#CBD5E1' }}>Plain English:</strong> {helpText}
+          <Typography variant="caption" sx={{ color: 'var(--muted)', fontSize: '0.73rem', display: 'block', mt: 0.3 }}>
+            💡 <strong style={{ color: 'var(--ink)' }}>Plain English:</strong> {helpText}
           </Typography>
         )}
       </CardContent>
@@ -225,10 +225,10 @@ export default function FindingTrendsCharts({ metrics, forecastResults, onDrilld
     <Box sx={{ mb: 4 }}>
       {/* Section Header */}
       <Box sx={{ mb: 2 }}>
-        <Typography variant="h6" sx={{ fontWeight: 800, color: '#E2E8F0', display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Timeline sx={{ color: '#00D4FF' }} /> Key Strategic Vulnerability Trends & {modelShortName} Forecasts
+        <Typography variant="h6" sx={{ fontWeight: 800, color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Timeline sx={{ color: 'var(--action)' }} /> Key Strategic Vulnerability Trends & {modelShortName} Forecasts
         </Typography>
-        <Typography variant="caption" sx={{ color: '#94A3B8' }}>
+        <Typography variant="caption" sx={{ color: 'var(--muted)' }}>
           Displaying historical trends dynamically projected across a <strong>{activeHorizon}-month forecast horizon</strong> using <strong>{engineName}</strong>. Click any point to view underlying audit findings.
         </Typography>
       </Box>
@@ -257,10 +257,10 @@ export default function FindingTrendsCharts({ metrics, forecastResults, onDrilld
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                <XAxis dataKey="period" stroke="#64748B" fontSize={11} />
-                <YAxis stroke="#64748B" fontSize={11} />
+                <XAxis minTickGap={18} tickMargin={6} dataKey="period" stroke="var(--muted)" fontSize={11} />
+                <YAxis tickMargin={6} stroke="var(--muted)" fontSize={11} />
                 <RechartsTooltip content={<GlassTooltip modelLabel={modelShortName} />} />
-                <Legend />
+                <Legend formatter={value => <span style={{ color: 'var(--ink)', overflowWrap: 'anywhere' }}>{value}</span>} />
                 <Area type="monotone" dataKey="actual" name="Historical Actual" stroke="#00D4FF" fill="url(#actualGrad)" strokeWidth={2} />
                 <Area type="monotone" dataKey="forecast" name={`${modelShortName} Prediction`} stroke="#00E676" strokeDasharray="5 5" fill="url(#forecastGrad)" strokeWidth={2} />
                 <Area type="monotone" dataKey="upper_80" name="80% Upper Bound" stroke="#00E676" strokeOpacity={0.25} fill="transparent" strokeDasharray="2 2" />
@@ -282,10 +282,10 @@ export default function FindingTrendsCharts({ metrics, forecastResults, onDrilld
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={combinedSeverityData} onClick={handlePointClick}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                <XAxis dataKey="period" stroke="#64748B" fontSize={11} />
-                <YAxis stroke="#64748B" fontSize={11} />
+                <XAxis minTickGap={18} tickMargin={6} dataKey="period" stroke="var(--muted)" fontSize={11} />
+                <YAxis tickMargin={6} stroke="var(--muted)" fontSize={11} />
                 <RechartsTooltip content={<GlassTooltip />} />
-                <Legend />
+                <Legend formatter={value => <span style={{ color: 'var(--ink)', overflowWrap: 'anywhere' }}>{value}</span>} />
                 <Area type="monotone" dataKey="critical" name="Critical" stackId="1" stroke="#FF1744" fill="#FF1744" fillOpacity={0.65} />
                 <Area type="monotone" dataKey="high" name="High" stackId="1" stroke="#FF9100" fill="#FF9100" fillOpacity={0.65} />
                 <Area type="monotone" dataKey="medium" name="Medium" stackId="1" stroke="#FFD600" fill="#FFD600" fillOpacity={0.65} />
@@ -307,10 +307,10 @@ export default function FindingTrendsCharts({ metrics, forecastResults, onDrilld
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={combinedNewVsClosedData} onClick={handlePointClick}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                <XAxis dataKey="period" stroke="#64748B" fontSize={11} />
-                <YAxis stroke="#64748B" fontSize={11} />
+                <XAxis minTickGap={18} tickMargin={6} dataKey="period" stroke="var(--muted)" fontSize={11} />
+                <YAxis tickMargin={6} stroke="var(--muted)" fontSize={11} />
                 <RechartsTooltip content={<GlassTooltip />} />
-                <Legend />
+                <Legend formatter={value => <span style={{ color: 'var(--ink)', overflowWrap: 'anywhere' }}>{value}</span>} />
                 <Bar dataKey="new_count" name="New Findings Discovered" fill="#00D4FF" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="closed_count" name="Verified Retest Closures" fill="#00E676" radius={[4, 4, 0, 0]} />
               </BarChart>
@@ -329,10 +329,10 @@ export default function FindingTrendsCharts({ metrics, forecastResults, onDrilld
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={combinedCweData} onClick={handlePointClick}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                <XAxis dataKey="period" stroke="#64748B" fontSize={11} />
-                <YAxis stroke="#64748B" fontSize={11} />
+                <XAxis minTickGap={18} tickMargin={6} dataKey="period" stroke="var(--muted)" fontSize={11} />
+                <YAxis tickMargin={6} stroke="var(--muted)" fontSize={11} />
                 <RechartsTooltip content={<GlassTooltip />} />
-                <Legend />
+                <Legend formatter={value => <span style={{ color: 'var(--ink)', overflowWrap: 'anywhere' }}>{value}</span>} />
                 {cweKeys.map((cweKey, i) => {
                   const colors = ['#00D4FF', '#00E676', '#FF9100', '#E040FB', '#FF1744'];
                   return (

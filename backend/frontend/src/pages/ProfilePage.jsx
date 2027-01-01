@@ -48,25 +48,25 @@ function ProfilePage() {
 
   return (
     <Box>
-      <Typography variant="h4" fontWeight={800} sx={{ mb: 1 , background: '-webkit-linear-gradient(45deg, #00D4FF, #00E676)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent'}}>
-        Profile
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
-        View and manage your account information
-      </Typography>
+      <Box className="page-head">
+        <div>
+          <h1>My profile</h1>
+          <p>Review your account details and update your contact information.</p>
+        </div>
+      </Box>
 
       <Grid container spacing={3}>
         {/* Profile Card */}
         <Grid item xs={12} md={4}>
-          <Card className="fade-in-up">
+          <Card className="account-card">
             <CardContent sx={{ p: 4, textAlign: 'center' }}>
               <Avatar
                 sx={{
-                  width: 96,
-                  height: 96,
+                  width: 72,
+                  height: 72,
                   mx: 'auto',
                   mb: 2,
-                  background: 'linear-gradient(135deg, #00D4FF, #7C4DFF)',
+                  background: 'var(--tint)', color: 'var(--action)',
                   fontSize: '2.5rem',
                   fontWeight: 800,
                 }}
@@ -85,7 +85,7 @@ function ProfilePage() {
                   <Chip
                     key={role}
                     label={role}
-                    color={role === 'ADMIN' ? 'error' : role === 'AUDITOR' ? 'primary' : 'default'}
+                    variant="outlined" color="primary"
                     sx={{ fontWeight: 600 }}
                   />
                 ))}
@@ -131,7 +131,7 @@ function ProfilePage() {
           <Card className="fade-in-up" sx={{ animationDelay: '100ms' }}>
             <CardContent sx={{ p: 4 }}>
               <Typography variant="h6" fontWeight={700} sx={{ mb: 3 }}>
-                Edit Profile
+                Edit profile
               </Typography>
 
               <form onSubmit={handleSubmit(onSubmit)}>

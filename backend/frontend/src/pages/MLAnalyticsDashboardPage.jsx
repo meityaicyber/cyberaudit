@@ -25,20 +25,20 @@ function ChartCard({ title, icon, action, children, delay = 0, sx: sxProp = {}, 
   const isLight = theme.palette.mode === 'light';
   return (
     <Card className="fade-in-up" sx={{ animationDelay: `${delay}ms`, minHeight: 440, height: '100%', display: 'flex', flexDirection: 'column', ...sxProp }}>
-      <CardContent sx={{ p: 2, pb: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.05)' }}>
+      <CardContent sx={{ p: 2, pb: 1, display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'space-between', alignItems: 'center', borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.05)' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Box className="drag-handle" {...dragHandleProps} sx={{ cursor: 'grab', display: 'flex', alignItems: 'center', color: 'text.secondary', '&:active': { cursor: 'grabbing' } }}>
             <DragIndicator sx={{ fontSize: 20 }} />
           </Box>
-          {icon && React.cloneElement(icon, { sx: { color: isLight ? '#0284C7' : '#00D4FF', fontSize: 20 } })}
+          {icon && React.cloneElement(icon, { sx: { color: isLight ? '#174F84' : '#9ACBFF', fontSize: 20 } })}
           <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '0.9rem' }}>
             {title}
           </Typography>
         </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 'auto', flexWrap: 'wrap' }}>
           {action}
           {onExpand && (
-            <IconButton size="small" onClick={onExpand} sx={{ color: 'text.secondary', '&:hover': { color: '#00D4FF', bgcolor: 'rgba(0,212,255,0.1)' } }}>
+            <IconButton size="small" aria-label={'Expand ' + title} onClick={onExpand} sx={{ color: 'text.secondary', '&:hover': { color: 'var(--action)', bgcolor: 'rgba(0,212,255,0.1)' } }}>
               <OpenInFull sx={{ fontSize: 18 }} />
             </IconButton>
           )}
@@ -123,8 +123,8 @@ export default function MLAnalyticsDashboardPage() {
   if (loading) {
     return (
       <Box>
-        <Typography variant="h4" fontWeight={800} sx={{ mb: 4, background: '-webkit-linear-gradient(45deg, #00D4FF, #00E676)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent'}}>
-          AI Risk Analytics
+        <Typography variant="h4" fontWeight={800} sx={{ mb: 4, color: 'text.primary'}}>
+          Risk analysis
         </Typography>
         <Grid container spacing={3}>
           <Grid item xs={12} md={6}><Skeleton variant="rounded" height={420} sx={{ borderRadius: 3 }} /></Grid>
@@ -135,14 +135,16 @@ export default function MLAnalyticsDashboardPage() {
   }
 
   const topTask = prioritize?.data?.[0];
-  const outlierList = anomalies?.data?.filter(a => a.is_anomaly) || [];
+  const evaluated = anomalies?.total_reports ?? anomalies?.data?.length;
+  const flagged = anomalies?.anomalies_detected ?? (evaluated && anomalies?.data?.length === evaluated
+    ? anomalies.data.filter(report => report.is_anomaly).length : null);
 
   const renderWidget = (key) => {
     switch(key) {
     case 'prioritize':
       return (
         <ChartCard
-          title="Prioritized Action Queue (TOPSIS)"
+          title="Priority queue"
           icon={<ReportProblem />}
           delay={300}
           onExpand={() => setExpandedWidget('prioritize')}
@@ -155,9 +157,9 @@ export default function MLAnalyticsDashboardPage() {
               sx={{
                 borderColor: 'rgba(0, 212, 255, 0.3)',
                 bgcolor: 'rgba(0, 212, 255, 0.08)',
-                color: '#00D4FF',
+                color: 'var(--action)',
                 fontWeight: 600,
-                fontSize: '0.72rem',
+                fontSize: '0.8125rem',
                 py: 0.3,
                 px: 1.2,
                 borderRadius: 1.5,
@@ -165,7 +167,7 @@ export default function MLAnalyticsDashboardPage() {
                 '&:hover': { bgcolor: 'rgba(0, 212, 255, 0.16)', borderColor: '#00D4FF' }
               }}
             >
-              Full View
+              View all
             </Button>
           }
         >
@@ -176,8 +178,8 @@ export default function MLAnalyticsDashboardPage() {
                   <TableRow>
                     <TableCell sx={{ color: 'text.secondary', fontWeight: 800 }}>Vulnerability</TableCell>
                     <TableCell sx={{ color: 'text.secondary', fontWeight: 800 }}>CVSS</TableCell>
-                    <TableCell sx={{ color: 'text.secondary', fontWeight: 800 }}>Days Open</TableCell>
-                    <TableCell sx={{ color: 'text.secondary', fontWeight: 800 }}>Priority Score</TableCell>
+                    <TableCell sx={{ color: 'text.secondary', fontWeight: 800 }}>Days open</TableCell>
+                    <TableCell sx={{ color: 'text.secondary', fontWeight: 800 }}>Priority score</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -187,13 +189,13 @@ export default function MLAnalyticsDashboardPage() {
                     prioritize?.data?.slice(0, 10).map((task) => (
                       <TableRow key={task.finding_id} hover sx={{ '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' } }}>
                         <TableCell sx={{ maxWidth: 220 }}>
-                          <Typography noWrap variant="body2" fontWeight={700} color="#F1F5F9">{task.title}</Typography>
+                          <Typography title={task.title} variant="body2" fontWeight={600} sx={{ overflowWrap: 'anywhere' }}>{task.title}</Typography>
                           {task.agency_name && (
                             <Typography noWrap variant="caption" color="text.secondary">{task.agency_name}</Typography>
                           )}
                         </TableCell>
                         <TableCell>
-                          <Typography variant="body2" fontWeight={800} sx={{ color: task.cvss >= 9 ? '#FF1744' : task.cvss >= 7 ? '#FF9100' : '#00E676' }}>
+                          <Typography variant="body2" fontWeight={800} sx={{ color: task.cvss >= 9 ? 'var(--danger)' : task.cvss >= 7 ? 'var(--warn)' : 'var(--ok)' }}>
                             {task.cvss}
                           </Typography>
                         </TableCell>
@@ -201,7 +203,7 @@ export default function MLAnalyticsDashboardPage() {
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                             <Typography variant="body2">{task.days_open}d</Typography>
                             {task.sla_status === 'BREACHED' && (
-                              <Chip size="small" label="SLA" sx={{ height: 16, fontSize: '0.6rem', bgcolor: 'rgba(255,23,68,0.2)', color: '#FF1744', fontWeight: 800 }} />
+                              <Chip size="small" label="SLA" sx={{ height: 16, fontSize: '0.8125rem', bgcolor: 'rgba(255,23,68,0.2)', color: 'var(--danger)', fontWeight: 800 }} />
                             )}
                           </Box>
                         </TableCell>
@@ -212,12 +214,12 @@ export default function MLAnalyticsDashboardPage() {
                                 sx={{
                                   width: `${Math.min(task.priority_score, 100)}%`,
                                   height: '100%',
-                                  bgcolor: task.priority_score > 70 ? '#FF1744' : task.priority_score > 40 ? '#FF9100' : '#00E676',
+                                  bgcolor: task.priority_score > 70 ? 'var(--danger)' : task.priority_score > 40 ? 'var(--warn)' : 'var(--ok)',
                                   borderRadius: 3
                                 }}
                               />
                             </Box>
-                            <Typography variant="caption" fontWeight={800} sx={{ color: task.priority_score > 70 ? '#FF1744' : task.priority_score > 40 ? '#FF9100' : '#00E676' }}>
+                            <Typography variant="caption" fontWeight={800} sx={{ color: task.priority_score > 70 ? 'var(--danger)' : task.priority_score > 40 ? 'var(--warn)' : 'var(--ok)' }}>
                               {task.priority_score}
                             </Typography>
                           </Box>
@@ -229,16 +231,16 @@ export default function MLAnalyticsDashboardPage() {
               </Table>
             </TableContainer>
           </Box>
-          <Box sx={{ pt: 1, borderTop: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Box sx={{ pt: 1, borderTop: '1px solid var(--line)', display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'space-between', alignItems: 'center' }}>
             <Typography variant="caption" color="text.secondary">
-              Showing top 10 prioritized tasks &bull; {prioritize?.total || prioritize?.data?.length || 0} total tasks in queue
+              Showing {Math.min(10, prioritize?.data?.length ?? 0)} of {prioritize?.total ?? prioritize?.data?.length ?? 0} tasks
             </Typography>
             <Button
               size="small"
               onClick={() => setCurrentTab(1)}
-              sx={{ color: '#00D4FF', fontSize: '0.75rem', fontWeight: 700, textTransform: 'none' }}
+              sx={{ color: 'var(--action)', fontSize: '0.8125rem', fontWeight: 700, textTransform: 'none' }}
             >
-              Configure Weights &gt;
+              Adjust weights
             </Button>
           </Box>
         </ChartCard>
@@ -246,7 +248,7 @@ export default function MLAnalyticsDashboardPage() {
     case 'anomalies':
       return (
         <ChartCard
-          title="Anomalous Reports (Isolation Forest)"
+          title="Flagged reports"
           icon={<ErrorOutline />}
           delay={400}
           onExpand={() => setExpandedWidget('anomalies')}
@@ -259,9 +261,9 @@ export default function MLAnalyticsDashboardPage() {
               sx={{
                 borderColor: 'rgba(255, 23, 68, 0.35)',
                 bgcolor: 'rgba(255, 23, 68, 0.08)',
-                color: '#FF1744',
+                color: 'var(--danger)',
                 fontWeight: 600,
-                fontSize: '0.72rem',
+                fontSize: '0.8125rem',
                 py: 0.3,
                 px: 1.2,
                 borderRadius: 1.5,
@@ -269,7 +271,7 @@ export default function MLAnalyticsDashboardPage() {
                 '&:hover': { bgcolor: 'rgba(255, 23, 68, 0.16)', borderColor: '#FF1744' }
               }}
             >
-              Full View
+              View all
             </Button>
           }
         >
@@ -282,21 +284,21 @@ export default function MLAnalyticsDashboardPage() {
                   <Table size="small">
                     <TableHead>
                       <TableRow>
-                        <TableCell sx={{ color: 'text.secondary', fontWeight: 800 }}>Audit Report</TableCell>
+                        <TableCell sx={{ color: 'text.secondary', fontWeight: 800 }}>Audit report</TableCell>
                         <TableCell sx={{ color: 'text.secondary', fontWeight: 800 }}>Agency</TableCell>
                         <TableCell sx={{ color: 'text.secondary', fontWeight: 800 }}>Status</TableCell>
                         <TableCell sx={{ color: 'text.secondary', fontWeight: 800 }}>Score</TableCell>
-                        <TableCell sx={{ color: 'text.secondary', fontWeight: 800 }}>Primary Anomaly Driver</TableCell>
+                        <TableCell sx={{ color: 'text.secondary', fontWeight: 800 }}>Main contributing factor</TableCell>
                       </TableRow>
                     </TableHead>
                     <TableBody>
                       {(!anomalies?.data || anomalies.data.length === 0) ? (
-                        <TableRow><TableCell colSpan={5} align="center" sx={{ color: 'text.secondary', py: 3 }}>No report records evaluated</TableCell></TableRow>
+                        <TableRow><TableCell colSpan={5} align="center" sx={{ color: 'text.secondary', py: 3 }}>No report evaluations are available.</TableCell></TableRow>
                       ) : (
                         anomalies.data.slice(0, 10).map((report) => (
                         <TableRow key={report.report_id} hover sx={{ '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' } }}>
                           <TableCell sx={{ maxWidth: 200 }}>
-                            <Typography noWrap variant="body2" fontWeight={700} color="#F1F5F9" title={report.report_title}>
+                            <Typography noWrap variant="body2" fontWeight={600} color="text.primary" title={report.report_title}>
                               {report.report_title}
                             </Typography>
                             <Typography variant="caption" color="text.secondary">
@@ -304,28 +306,28 @@ export default function MLAnalyticsDashboardPage() {
                             </Typography>
                           </TableCell>
                           <TableCell sx={{ maxWidth: 150 }}>
-                            <Typography noWrap variant="body2" color="#E2E8F0">
+                            <Typography noWrap variant="body2" color="text.primary">
                               {report.agency_name}
                             </Typography>
                             {report.cert_in_empanelled && (
-                              <Chip size="small" label="CERT-In" sx={{ height: 16, fontSize: '0.6rem', bgcolor: 'rgba(0,212,255,0.15)', color: '#00D4FF', mt: 0.3 }} />
+                              <Chip size="small" label="CERT-In" sx={{ height: 16, fontSize: '0.8125rem', bgcolor: 'rgba(0,212,255,0.15)', color: 'var(--action)', mt: 0.3 }} />
                             )}
                           </TableCell>
                           <TableCell>
                             {report.is_anomaly ? (
-                              <Chip size="small" label="Outlier" color="error" sx={{ height: 20, fontSize: '0.7rem', fontWeight: 800 }} />
+                              <Chip size="small" label="Outlier" color="error" sx={{ height: 20, fontSize: '0.8125rem', fontWeight: 800 }} />
                             ) : (
-                              <Chip size="small" label="Normal" color="success" sx={{ height: 20, fontSize: '0.7rem', fontWeight: 800 }} />
+                              <Chip size="small" label="Normal" color="success" sx={{ height: 20, fontSize: '0.8125rem', fontWeight: 800 }} />
                             )}
                           </TableCell>
                           <TableCell>
-                            <Typography variant="body2" fontWeight={800} sx={{ color: report.is_anomaly ? '#FF1744' : '#00E676' }}>
+                            <Typography variant="body2" fontWeight={800} sx={{ color: report.is_anomaly ? 'var(--danger)' : 'var(--ok)' }}>
                               {report.anomaly_score.toFixed(2)}
                             </Typography>
                           </TableCell>
                           <TableCell sx={{ maxWidth: 180 }}>
                             <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block' }} title={report.primary_drivers?.[0]}>
-                              {report.primary_drivers?.[0] || (report.is_anomaly ? 'Multivariate deviation' : 'Conforms to fleet baseline')}
+                              {report.primary_drivers?.[0] || (report.is_anomaly ? 'Multivariate deviation' : 'Within the expected range')}
                             </Typography>
                           </TableCell>
                         </TableRow>
@@ -335,16 +337,16 @@ export default function MLAnalyticsDashboardPage() {
                   </Table>
                 </TableContainer>
               </Box>
-              <Box sx={{ pt: 1, borderTop: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Box sx={{ pt: 1, borderTop: '1px solid var(--line)', display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'space-between', alignItems: 'center' }}>
                 <Typography variant="caption" color="text.secondary">
-                  Detected {anomalies?.anomalies_detected || 0} outliers across {anomalies?.total_reports || anomalies?.data?.length || 0} evaluated reports
+                  {evaluated && flagged != null ? flagged + ' flagged out of ' + evaluated + ' reports' : 'No evaluation summary available'}
                 </Typography>
                 <Button
                   size="small"
                   onClick={() => setCurrentTab(2)}
-                  sx={{ color: '#FF1744', fontSize: '0.75rem', fontWeight: 700, textTransform: 'none' }}
+                  sx={{ color: 'var(--danger)', fontSize: '0.8125rem', fontWeight: 700, textTransform: 'none' }}
                 >
-                  Deep Telemetry &gt;
+                  View details
                 </Button>
               </Box>
             </Box>
@@ -358,160 +360,46 @@ export default function MLAnalyticsDashboardPage() {
 
   return (
     <Box>
-      {/* ═══════ PAGE TITLE ═══════ */}
-      <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <Assessment sx={{ fontSize: 40, color: '#00D4FF' }} />
-          <Box>
-            <Typography variant="h4" fontWeight={800}>AI Risk Analytics & Intelligence</Typography>
-            <Typography variant="body2" color="text.secondary">
-              Production-Grade MCDA Prioritization, Unsupervised Anomaly Detection, and Neural HDBSCAN Clustering
-            </Typography>
-          </Box>
-        </Box>
+      <Box className="page-head">
+        <div>
+          <h1>Risk analysis</h1>
+          <p>Check priority findings and flagged reports against the original evidence.</p>
+        </div>
       </Box>
 
       {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
 
-      {/* ═══════ SIX UNIFIED ML MODULE TABS ═══════ */}
-      <Box sx={{ borderBottom: 1, borderColor: isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.08)', mb: 3 }}>
-        <Tabs
-          value={currentTab}
-          onChange={(e, val) => setCurrentTab(val)}
-          variant="scrollable"
-          scrollButtons="auto"
-          sx={{
-            '& .MuiTabs-indicator': { backgroundColor: isLight ? '#0284C7' : '#00D4FF', height: 3 },
-            '& .MuiTab-root': {
-              color: 'text.secondary',
-              fontWeight: 700,
-              fontSize: '0.88rem',
-              textTransform: 'none',
-              minHeight: 48,
-              '&.Mui-selected': { color: isLight ? '#0284C7' : '#00D4FF' },
-              '&:hover': { color: isLight ? '#0F172A' : '#E2E8F0' },
-            },
-          }}
-        >
-          <Tab icon={<DashboardIcon sx={{ fontSize: 18 }} />} iconPosition="start" label="Risk Overview & Analytics" />
-          <Tab icon={<ReportProblem sx={{ fontSize: 18 }} />} iconPosition="start" label="Action Prioritization (TOPSIS)" />
-          <Tab icon={<AutoAwesome sx={{ fontSize: 18 }} />} iconPosition="start" label="Report Anomaly Detection (Tri-Model)" />
-          <Tab icon={<BugReport sx={{ fontSize: 18 }} />} iconPosition="start" label="Vulnerability Clustering" />
-          <Tab icon={<Description sx={{ fontSize: 18 }} />} iconPosition="start" label="Report Clustering" />
-          <Tab icon={<History sx={{ fontSize: 18 }} />} iconPosition="start" label="Clustering History" />
-        </Tabs>
-      </Box>
-
-      {/* ═══════ TAB 0: OVERVIEW & ANALYTICS ═══════ */}
+      <Tabs className="risk-navigation" aria-label="Risk analysis tools" value={currentTab}
+        onChange={(_, value) => setCurrentTab(value)} variant="scrollable" scrollButtons="auto">
+        {['Summary', 'Priority queue', 'Flagged reports', 'Finding clusters', 'Report clusters', 'Run history'].map((label, i) => (
+          <Tab key={label} label={label} id={'risk-tab-' + i} aria-controls="risk-panel" />
+        ))}
+      </Tabs>
+      <div key={currentTab} className="risk-panel" id="risk-panel" role="tabpanel" aria-labelledby={'risk-tab-' + currentTab}>
       {currentTab === 0 && (
         <>
-          {/* Surface KPI Strip */}
-          <Grid container spacing={2.5} sx={{ mb: 3 }}>
-            <Grid item xs={12} sm={6} md={3}>
-              <Card sx={{ bgcolor: isLight ? '#FFFFFF' : '#0B1120', border: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.06)', borderRadius: 2, boxShadow: isLight ? '0 4px 16px -2px rgba(15, 23, 42, 0.05)' : 'none' }}>
-                <CardContent sx={{ p: 2 }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Box>
-                      <Typography variant="caption" color="text.secondary" fontWeight={700}>TOP ACTION SCORE</Typography>
-                      <Typography variant="h5" fontWeight={900} sx={{ color: topTask ? '#FF1744' : 'text.secondary', my: 0.3 }}>
-                        {topTask?.priority_score !== undefined ? topTask.priority_score : '0.00'}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {topTask ? (topTask.sla_status === 'BREACHED' ? 'SLA Breached' : 'P1 Immediate Triage') : 'No actions pending'}
-                      </Typography>
-                    </Box>
-                    <Button
-                      size="small"
-                      variant="outlined"
-                      onClick={() => setCurrentTab(1)}
-                      sx={{ borderColor: topTask ? 'rgba(255,23,68,0.3)' : (isLight ? 'rgba(15, 23, 42, 0.15)' : 'rgba(255,255,255,0.1)'), color: topTask ? '#FF1744' : 'text.secondary', fontSize: '0.7rem', fontWeight: 700 }}
-                    >
-                      View Queue
-                    </Button>
-                  </Box>
-                </CardContent>
-              </Card>
-            </Grid>
-
-            <Grid item xs={12} sm={6} md={3}>
-              <Card sx={{ bgcolor: isLight ? '#FFFFFF' : '#0B1120', border: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.06)', borderRadius: 2, boxShadow: isLight ? '0 4px 16px -2px rgba(15, 23, 42, 0.05)' : 'none' }}>
-                <CardContent sx={{ p: 2 }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Box>
-                      <Typography variant="caption" color="text.secondary" fontWeight={700}>CRITICAL QUEUE</Typography>
-                      <Typography variant="h5" fontWeight={900} sx={{ color: (prioritize?.summary?.p1_count ?? 0) > 0 ? (isLight ? '#D97706' : '#FF9100') : 'text.secondary', my: 0.3 }}>
-                        {prioritize?.summary?.p1_count ?? 0} Urgent
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {(prioritize?.summary?.p1_count ?? 0) > 0 ? 'SLA breach risk' : 'No SLA breach risk'}
-                      </Typography>
-                    </Box>
-                    <Button
-                      size="small"
-                      variant="outlined"
-                      onClick={() => setCurrentTab(1)}
-                      sx={{ borderColor: (prioritize?.summary?.p1_count ?? 0) > 0 ? (isLight ? 'rgba(217, 119, 6, 0.4)' : 'rgba(255,145,0,0.3)') : (isLight ? 'rgba(15, 23, 42, 0.15)' : 'rgba(255,255,255,0.1)'), color: (prioritize?.summary?.p1_count ?? 0) > 0 ? (isLight ? '#D97706' : '#FF9100') : 'text.secondary', fontSize: '0.7rem', fontWeight: 700 }}
-                    >
-                      Configure
-                    </Button>
-                  </Box>
-                </CardContent>
-              </Card>
-            </Grid>
-
-            <Grid item xs={12} sm={6} md={3}>
-              <Card sx={{ bgcolor: isLight ? '#FFFFFF' : '#0B1120', border: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.06)', borderRadius: 2, boxShadow: isLight ? '0 4px 16px -2px rgba(15, 23, 42, 0.05)' : 'none' }}>
-                <CardContent sx={{ p: 2 }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Box>
-                      <Typography variant="caption" color="text.secondary" fontWeight={700}>FLAGGED OUTLIERS</Typography>
-                      <Typography variant="h5" fontWeight={900} sx={{ color: isLight ? '#0284C7' : '#00D4FF', my: 0.3 }}>
-                        {anomalies?.anomalies_detected ?? 0} Reports
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">Isolation Forest flags</Typography>
-                    </Box>
-                    <Button
-                      size="small"
-                      variant="outlined"
-                      onClick={() => setCurrentTab(2)}
-                      sx={{ borderColor: isLight ? 'rgba(2, 132, 199, 0.35)' : 'rgba(0,212,255,0.3)', color: isLight ? '#0284C7' : '#00D4FF', fontSize: '0.7rem', fontWeight: 700 }}
-                    >
-                      Inspect
-                    </Button>
-                  </Box>
-                </CardContent>
-              </Card>
-            </Grid>
-
-            <Grid item xs={12} sm={6} md={3}>
-              <Card sx={{ bgcolor: isLight ? '#FFFFFF' : '#0B1120', border: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.06)', borderRadius: 2, boxShadow: isLight ? '0 4px 16px -2px rgba(15, 23, 42, 0.05)' : 'none' }}>
-                <CardContent sx={{ p: 2 }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Box>
-                      <Typography variant="caption" color="text.secondary" fontWeight={700}>NEURAL CLUSTERING</Typography>
-                      <Typography variant="h6" fontWeight={800} sx={{ color: isLight ? '#059669' : '#00E676', my: 0.3 }}>
-                        HDBSCAN SBERT
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">Semantic grouping</Typography>
-                    </Box>
-                    <Button
-                      size="small"
-                      variant="outlined"
-                      onClick={() => setCurrentTab(3)}
-                      sx={{ borderColor: isLight ? 'rgba(5, 150, 105, 0.35)' : 'rgba(0,230,118,0.3)', color: isLight ? '#059669' : '#00E676', fontSize: '0.7rem', fontWeight: 700 }}
-                    >
-                      Clusters
-                    </Button>
-                  </Box>
-                </CardContent>
-              </Card>
-            </Grid>
-          </Grid>
+          <section className="analysis-summary risk-summary" aria-label="Risk summary">
+            {[
+              ['Highest priority score', topTask?.priority_score ?? '—',
+                topTask ? (topTask.sla_status === 'BREACHED' ? 'SLA overdue' : 'Highest ranked finding') : 'No ranked finding', 'View queue', 1],
+              ['Urgent findings', prioritize?.summary?.p1_count ?? '—', 'Priority 1 (P1)', 'Review priorities', 1],
+              ['Overdue findings', prioritize?.summary?.sla_breached_count ?? '—', 'Past the SLA deadline', 'View priorities', 1],
+              ['Flagged reports', flagged ?? '—',
+                evaluated ? 'Of ' + evaluated + ' reports evaluated' : 'No evaluation available', 'Review flags', 2],
+            ].map(([label, value, note, action, tab]) => (
+              <button type="button" key={label} className="analysis-stat" onClick={() => setCurrentTab(tab)}>
+                <span>{label}</span>
+                <strong>{value}</strong>
+                <small>{note}</small>
+                <span className="stat-link">{action}<ArrowForward fontSize="small" /></span>
+              </button>
+            ))}
+          </section>
 
           {/* Draggable Widgets */}
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <SortableContext items={widgets} strategy={rectSortingStrategy}>
-              <Grid container spacing={3}>
+              <Grid className="risk-tables" container spacing={2.5}>
                 {widgets.map(key => (
                   <SortableWidget key={key} id={key} md={widgetWidths[key]}>
                     {renderWidget(key)}
@@ -539,12 +427,14 @@ export default function MLAnalyticsDashboardPage() {
             }}
           >
             <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255,255,255,0.05)', p: 2 }}>
-              <Typography variant="h6" fontWeight={700}>Expanded View</Typography>
-              <IconButton onClick={() => setExpandedWidget(null)} sx={{ color: 'text.secondary' }}>
+              <Typography variant="h6" fontWeight={700} component="span">
+                {expandedWidget === 'prioritize' ? 'Priority queue' : 'Flagged reports'}
+              </Typography>
+              <IconButton aria-label="Close expanded view" onClick={() => setExpandedWidget(null)} sx={{ color: 'text.secondary' }}>
                 <Close />
               </IconButton>
             </DialogTitle>
-            <DialogContent sx={{ p: 3, flex: 1, minHeight: 0 }}>
+            <DialogContent sx={{ p: { xs: 1, sm: 3 }, flex: 1, minHeight: 0, '& th': { whiteSpace: 'nowrap' }, '& td': { overflowWrap: 'anywhere' }, '& table': { minWidth: 750 } }}>
               {expandedWidget === 'prioritize' && (
                 <TableContainer sx={{ height: '100%' }}>
                   <Table>
@@ -553,8 +443,8 @@ export default function MLAnalyticsDashboardPage() {
                         <TableCell>Vulnerability</TableCell>
                         <TableCell>Agency</TableCell>
                         <TableCell>CVSS</TableCell>
-                        <TableCell>Days Open</TableCell>
-                        <TableCell>Priority Score</TableCell>
+                        <TableCell>Days open</TableCell>
+                        <TableCell>Priority score</TableCell>
                         <TableCell>SLA Status</TableCell>
                       </TableRow>
                     </TableHead>
@@ -643,6 +533,7 @@ export default function MLAnalyticsDashboardPage() {
           else setCurrentTab(4);
         }} />
       )}
+      </div>
     </Box>
   );
 }
