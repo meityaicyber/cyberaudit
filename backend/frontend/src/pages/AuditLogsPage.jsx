@@ -368,7 +368,7 @@ function AuditLogsPage() {
                     color: 'var(--ok)',
                   },
                   '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
-                    backgroundColor: '#00E676',
+                    backgroundColor: 'var(--ok)',
                   },
                 }}
               />
@@ -376,16 +376,16 @@ function AuditLogsPage() {
             label={
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                 <Box
+                  aria-hidden="true"
+                  className={autoRefresh ? 'live-dot' : undefined}
                   sx={{
-                    width: 7,
-                    height: 7,
+                    width: 8,
+                    height: 8,
                     borderRadius: '50%',
-                    backgroundColor: autoRefresh ? '#00E676' : '#64748B',
-                    boxShadow: autoRefresh ? '0 0 8px #00E676' : 'none',
-                    animation: autoRefresh ? 'pulse 2s infinite' : 'none',
+                    backgroundColor: autoRefresh ? 'var(--ok)' : 'var(--muted)',
                   }}
                 />
-                <Typography variant="caption" sx={{ color: autoRefresh ? '#E2E8F0' : '#64748B', fontWeight: 600 }}>
+                <Typography variant="caption" sx={{ color: 'var(--ink)', fontWeight: 600 }}>
                   Live Poll (10s)
                 </Typography>
               </Box>
